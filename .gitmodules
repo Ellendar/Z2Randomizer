@@ -5,4 +5,4 @@
 	
 [submodule "RandomizerCore/Asm/z2ft"]
 	path = RandomizerCore/Asm/z2ft
-	url = https://github.com/TheRealQuantam/z2ft.git
+	url = https://github.com/jroweboy/z2ft.git
