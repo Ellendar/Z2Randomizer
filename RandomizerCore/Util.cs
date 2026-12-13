@@ -7,7 +7,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using NLog;
-using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 namespace Z2Randomizer.RandomizerCore;
 
@@ -174,21 +173,6 @@ public class Util
     public static byte[] ReadBinaryResource(string path)
     {
         return Assembly.GetExecutingAssembly().ReadBinaryResource(path);
-    }
-
-    public static PalaceGrouping? AsPalaceGrouping(int? palaceNumber)
-    {
-        return palaceNumber switch
-        {
-            1 => PalaceGrouping.Palace125,
-            2 => PalaceGrouping.Palace125,
-            3 => PalaceGrouping.Palace346,
-            4 => PalaceGrouping.Palace346,
-            5 => PalaceGrouping.Palace125,
-            6 => PalaceGrouping.Palace346,
-            7 => PalaceGrouping.PalaceGp,
-            _ => null
-        };
     }
 }
 

@@ -38,7 +38,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
         get => Group == RoomGroup.VANILLA ? vanillaMap : null;
         set => vanillaMap = value;
     }
-    internal PalaceGrouping? VanillaPalaceGroup => Util.AsPalaceGrouping(VanillaPalaceNumber);
+    internal PalaceGrouping? VanillaPalaceGroup => PalaceGroupingExtension.FromNumber(VanillaPalaceNumber);
 
     public RoomGroup Group { get; set; } = RoomDefinitionFields.DefaultGroup;
     public List<string> Tags { get; set; } = [];
@@ -107,7 +107,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
     /// <summary>The palace assigned during generation. Null before placement.</summary>
     [JsonIgnore] public int? FinalPalaceNumber { get; set; }
     [JsonIgnore] public byte Map { get; set; }
-    [JsonIgnore] public PalaceGrouping? PalaceGroup => Util.AsPalaceGrouping(FinalPalaceNumber);
+    [JsonIgnore] public PalaceGrouping? PalaceGroup => PalaceGroupingExtension.FromNumber(FinalPalaceNumber);
     // Output ROM address assigned after the room has its final palace and map.
     [JsonIgnore] public byte[] NewEnemies { get; set; }
     [JsonIgnore] public Collectable? Collectable { get; set; }

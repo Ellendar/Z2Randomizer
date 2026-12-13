@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using YamlDotNet.Core;
+using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
@@ -352,7 +353,7 @@ public static class RoomFileReader
             throw new FormatException("A base ROM is required to load this vanilla room.");
         }
 
-        var sourceGroup = Util.AsPalaceGrouping(vanillaPalaceNumber)!.Value;
+        var sourceGroup = PalaceGroupingExtension.FromNumber(vanillaPalaceNumber)!.Value;
         byte[] sourceConnections = destinations ?? vanillaRoomData!.ReadConnections(sourceGroup, map);
         if (destinations == null && fields.GetValueOrDefault("hasDrop").ValueKind == JsonValueKind.True &&
             sourceConnections[1] == 0 && sourceConnections[2] is > 0 and < RoomDefinitionFields.ClosedConnection)

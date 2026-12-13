@@ -62,7 +62,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
     //DEBUG
     public int Generations { get; set; }
 
-    public PalaceGrouping PalaceGroup => Util.AsPalaceGrouping(Number) ?? throw new Exception("Palace number out of range");
+    public PalaceGrouping PalaceGroup => PalaceGroupingExtension.FromNumber(Number) ?? throw new Exception("Palace number out of range");
 
     public bool RequiresThunderbird()
     {

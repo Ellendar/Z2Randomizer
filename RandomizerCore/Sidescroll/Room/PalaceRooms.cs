@@ -223,7 +223,7 @@ public partial class PalaceRooms
     public IEnumerable<Room> VanillaPalaceRoomsByPalaceNumber(int palaceNum)
     {
         int mapMin, mapMax;
-        PalaceGrouping palaceGroup = Util.AsPalaceGrouping(palaceNum) ?? throw new Exception("Invalid vanilla palace room without PalaceGroup set");
+        PalaceGrouping palaceGroup = PalaceGroupingExtension.FromNumber(palaceNum) ?? throw new Exception("Invalid vanilla palace room without PalaceGroup set");
         switch (palaceNum)
         {
             case 1:

@@ -188,7 +188,7 @@ public class RoomSerializationTests
         Assert.AreEqual(vanillaPalace, copy.VanillaPalaceNumber);
         Assert.AreEqual(sourcePalace, copy.TargetPalaceNumber);
         Assert.AreEqual(placedPalace, copy.FinalPalaceNumber);
-        Assert.AreEqual(Util.AsPalaceGrouping(placedPalace), copy.PalaceGroup);
+        Assert.AreEqual(PalaceGroupingExtension.FromNumber(placedPalace), copy.PalaceGroup);
         Assert.AreEqual(definitionHash, copy.GetDeterministicHash());
         using var serialized = JsonDocument.Parse(copy.Serialize());
         Assert.AreEqual(palaceField, serialized.RootElement.GetProperty("targetPalaceNumber").GetRawText());

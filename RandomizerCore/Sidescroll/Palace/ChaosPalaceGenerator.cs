@@ -22,7 +22,7 @@ internal class ChaosPalaceGenerator : PalaceGenerator
         bool duplicateProtection = (props.NoDuplicateRooms || props.NoDuplicateRoomsBySideview) && AllowDuplicatePrevention(props, palaceNumber);
         RoomPool roomPool = new(rooms);
         Palace palace = new(palaceNumber, props.ShufflePalaceItems);
-        var palaceGroup = Util.AsPalaceGrouping(palaceNumber);
+        var palaceGroup = PalaceGroupingExtension.FromNumber(palaceNumber);
 
         palace.Entrance = new(roomPool.Entrances.SampleByPriority(r)!)
         {
