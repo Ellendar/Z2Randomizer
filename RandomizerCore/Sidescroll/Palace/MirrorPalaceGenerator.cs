@@ -157,17 +157,19 @@ public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
 
         if (x < 0) // left-side (will be populated before right-side in the sequence)
         {
-            var mirrorableCandidates = shuffledRoomCandidates.Where(room => room.CanBeMirrored()).ToList();
+            var mirrorableCandidates = shuffledRoomCandidates.Where(room =>
+                room.CanBeMirrored() && (room.LinkedRoomName is not { } companionName ||
+                                         rooms.LinkedRooms[companionName].CanBeMirrored()))
+                .ToList();
             Room? unmirrored = base.SelectRoomForCoord(palace, rooms, roomPool, palaceShape, roomCoords, dropZone, mirrorableCandidates);
             if (unmirrored == null) { return null; }
-            // merge room pre-mirror (relying on LinkedRoomFitInShape doing its job)
-            if (unmirrored.LinkedRoomName != null)
+            Room mirrored = unmirrored.Mirror<PalaceObject, EnemiesPalace125>();
+            // Mirror each segment individually
+            if (unmirrored.LinkedRoomName is { } linkedName)
             {
-                Room linkedRoom = rooms.LinkedRooms[unmirrored.LinkedRoomName];
-                unmirrored = unmirrored.Merge(new Room(linkedRoom));
+                mirrored.LinkedRoom = rooms.LinkedRooms[linkedName].Mirror<PalaceObject, EnemiesPalace125>();
             }
-
-            return unmirrored?.Mirror<PalaceObject, EnemiesPalace125>();
+            return mirrored;
         }
 
         // right-side

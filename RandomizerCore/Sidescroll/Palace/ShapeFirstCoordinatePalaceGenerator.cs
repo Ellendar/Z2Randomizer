@@ -125,19 +125,16 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
                 palace.UnfilledRoomShape = roomExitType;
                 return false;
             }
-            else
-            {
-                newRoom = new(newRoom);
-            }
 
-            newRoom.coords = roomCoords;
+            Room? newLinkedRoom = newRoom.LinkedRoom;
+            newRoom = new Room(newRoom) { coords = roomCoords };
             if (newRoom.LinkedRoomName == null)
             {
                 palace.AllRooms.Add(newRoom);
             }
             else
             {
-                Room linkedRoom = new(roomPool.LinkedRooms[newRoom.LinkedRoomName]);
+                Room linkedRoom = new(newLinkedRoom ?? roomPool.LinkedRooms[newRoom.LinkedRoomName]);
                 newRoom.LinkedRoom = linkedRoom;
                 linkedRoom.LinkedRoom = newRoom;
                 linkedRoom.coords = roomCoords;

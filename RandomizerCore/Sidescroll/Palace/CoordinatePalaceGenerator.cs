@@ -160,8 +160,9 @@ public abstract class CoordinatePalaceGenerator : PalaceGenerator
         //only the primary linked rooms
         foreach (Room primaryRoom in palace.AllRooms.Where(i => i.LinkedRoomName != null && i.Enabled && i.LinkedRoom == null))
         {
-            Room secondaryRoom = new(roomPool.LinkedRooms[primaryRoom.LinkedRoomName!]);
-            Room newPrimaryRoom = new(roomPool.LinkedRooms[primaryRoom.Name]);
+            // Use existing segments so we don't break mirrored rooms
+            Room secondaryRoom = new(primaryRoom.MergedSecondary ?? roomPool.LinkedRooms[primaryRoom.LinkedRoomName!]);
+            Room newPrimaryRoom = new(primaryRoom.MergedPrimary ?? roomPool.LinkedRooms[primaryRoom.Name]);
 
             newPrimaryRoom.coords = primaryRoom.coords;
             newPrimaryRoom.LinkedRoom = secondaryRoom;

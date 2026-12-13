@@ -1357,6 +1357,72 @@ public class RoomPoolTests
 
     #region LinkedRoomFitInShape
 
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task LinkedRoomsMirrorBothSegmentsOnlyWhenBothCanBeMirrored(bool companionDisallowsMirroring)
+    {
+        var primary = CreateMockRoom("Primary", RoomGroup.V4_0, linkedRoomName: "Secondary", hasLeftExit: true);
+        var secondary = CreateMockRoom("Secondary", RoomGroup.V4_0, enabled: false,
+            linkedRoomName: primary.Name, hasRightExit: true, tags: companionDisallowsMirroring ? ["NoMirror"] : []);
+        primary.MirrorSideView = secondary.MirrorSideView = [0x04, 0x60, 0x00, 0x09];
+        primary.Enemies = secondary.Enemies = [0x03, 0x79, 0x04];
+        var props = CreateMockProps(allowV4: true);
+        props.PalaceItemRoomCounts = new int[7];
+        var pool = new RoomPool(CreateMockPalaceRooms(v4Rooms: [primary, secondary]), 1, props);
+
+        var entrance = CreateMockRoom("Entrance", RoomGroup.V4_0, isEntrance: true, hasLeftExit: true, hasRightExit: true);
+        entrance.coords = Coord.Origin;
+        var boss = CreateMockRoom("Boss", RoomGroup.V4_0, isBossRoom: true, hasRightExit: true);
+        boss.coords = new(-2, 0);
+        var palace = new Palace(1, false) { Entrance = entrance, BossRoom = boss };
+        palace.AllRooms.AddRange([entrance, boss]);
+        var shape = new Dictionary<Coord, RoomExitType>
+        {
+            [boss.coords] = boss.CategorizeExits(),
+            [new(-1, 0)] = RoomExitType.HORIZONTAL_PASSTHROUGH,
+            [entrance.coords] = entrance.CategorizeExits(),
+        };
+        var generator = new MirrorRoomTestGenerator();
+
+        bool placed = await generator.PlaceAndSplitRooms(props, palace, pool, shape);
+        if (companionDisallowsMirroring)
+        {
+            Assert.IsFalse(placed);
+            return;
+        }
+
+        Assert.IsTrue(placed);
+        var placedPrimary = palace.AllRooms.Single(room => room.Name == primary.Name);
+        var placedSecondary = palace.AllRooms.Single(room => room.Name == secondary.Name);
+        Assert.AreSame(placedPrimary, entrance.Left);
+        Assert.AreSame(entrance, placedPrimary.Right);
+        Assert.AreSame(placedSecondary, boss.Right);
+        Assert.AreSame(boss, placedSecondary.Left);
+        CollectionAssert.AreEqual(primary.MirrorSideView, placedPrimary.SideView);
+        CollectionAssert.AreEqual(secondary.MirrorSideView, placedSecondary.SideView);
+        CollectionAssert.AreEqual(new byte[] { 0x03, 0x76, 0xC4 }, placedPrimary.Enemies);
+    }
+
+    private sealed class MirrorRoomTestGenerator : MirrorPalaceGenerator
+    {
+        internal async Task<bool> PlaceAndSplitRooms(RandomizerProperties props, Palace palace, RoomPool pool,
+            Dictionary<Coord, RoomExitType> shape)
+        {
+            var random = new Random(0);
+            if (!await FillShape(props, palace, pool, new RoomPool(pool), random, shape,
+                palace.AllRooms.Select(room => room.coords).ToList()))
+            {
+                return false;
+            }
+            await ConnectRooms(palace);
+            return AddSpecialRoomsByReplacement(palace, pool, random, props, GetItemRoomSelectionStrategy());
+        }
+
+        // This fixture checks exit ownership, sideview and enemies independently of palace reachability.
+        public override bool AllReachable(RandomizerProperties props, Palace palace) => true;
+    }
+
     private static Dictionary<Coord, RoomExitType> DropAndLeftEntryShape() => new()
     {
         [new(0, 0)] = RoomExitType.SE_L,
