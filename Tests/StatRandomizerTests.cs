@@ -269,7 +269,7 @@ public class StatRandomizerTests
 
     private static ROM CreateRom(int[]? experience = null)
     {
-        var rom = new ROM(new byte[ROM.VanillaRomSize]);
+        var rom = new ROM(new byte[VanillaRom.Size]);
         rom.Put(RomMap.ATTACK_EFFECTIVENESS_TABLE, 2, 3, 4, 6, 9, 12, 18, 24);
         if (experience != null)
         {

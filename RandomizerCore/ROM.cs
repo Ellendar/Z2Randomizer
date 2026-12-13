@@ -21,12 +21,7 @@ public class ROM
     public const int PrgRomOffs = RomHdrSize;
     public const int PrgRomSize = 0x40000;
     public const int ChrRomOffset = RomHdrSize + PrgRomSize;
-    public const int ChrRomSize = 0x20000;
-    public const int RomSize = ChrRomOffset + ChrRomSize;
-
-    public const int VanillaPrgRomSize = 0x20000;
-    public const int VanillaChrRomOffs = RomHdrSize + VanillaPrgRomSize;
-    public const int VanillaRomSize = VanillaChrRomOffs + ChrRomSize;
+    public const int RomSize = ChrRomOffset + VanillaRom.ChrSize;
 
     public static readonly IReadOnlyList<int> FreeRomBanks = Enumerable.Range(0x10, 0xc).ToList();
 
@@ -138,7 +133,7 @@ public class ROM
             fs = new FileStream(filename, FileMode.Open, FileAccess.Read);
 
             BinaryReader br = new BinaryReader(fs, new ASCIIEncoding());
-            rawdata = ConvertData(br.ReadBytes(VanillaRomSize), expandRom);
+            rawdata = ConvertData(br.ReadBytes(VanillaRom.Size), expandRom);
 
         }
         catch (Exception err)
@@ -162,13 +157,13 @@ public class ROM
         if (!expandRom)
             return data;
 
-        Debug.Assert(data.Length == VanillaRomSize);
+        Debug.Assert(data.Length == VanillaRom.Size);
 
         // Expand the ROM from 128 KB PRG-ROM / 128 KB CHR-ROM to 256/128
         var newdata = new byte[RomSize];
 
-        Array.Copy(data, newdata, VanillaChrRomOffs);
-        Array.Copy(data, VanillaChrRomOffs, newdata, ChrRomOffset, ChrRomSize);
+        Array.Copy(data, newdata, VanillaRom.ChrOffset);
+        Array.Copy(data, VanillaRom.ChrOffset, newdata, ChrRomOffset, VanillaRom.ChrSize);
 
         return newdata;
     }
@@ -3156,34 +3151,5 @@ SetInitialEncounterTimer := $8879
     }
 
     /// Validates the ROM. Tries to fix headerless or bad header ROMs.
-    public static void ValidateVanillaRom(ref byte[] vanillaRomData)
-    {
-        int correctVanillaLengthWithHeader = 1024 * 256 + 0x10;
-        byte[] iNesHeader = [0x4e, 0x45, 0x53, 0x1a, 0x08, 0x10, 0x12, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]; // (gets overriden with ROM expansion)
-        byte[] correctVanillaHash = [0x76, 0x4D, 0x36, 0xFA, 0x8A, 0x24, 0x50, 0x83, 0x4D, 0xA5, 0xE8, 0x19, 0x42, 0x81, 0x03, 0x5A];
-
-        if (vanillaRomData.Length != correctVanillaLengthWithHeader)
-        {
-            if (vanillaRomData.Length == correctVanillaLengthWithHeader - 0x10)
-            {
-                vanillaRomData = [.. iNesHeader, .. vanillaRomData];
-            }
-            else
-            {
-                throw new UserFacingException("Invalid ROM size", "Please provide an unmodified Zelda 2 ROM (US release) with or without header.");
-            }
-        }
-        else
-        {
-            for (int i = 0; i < 0x10; i++)
-            {
-                vanillaRomData[i] = iNesHeader[i];
-            }
-        }
-        var vanillaRomHash = MD5Hash.ComputeHash(vanillaRomData);
-        if (!correctVanillaHash.SequenceEqual(vanillaRomHash))
-        {
-            throw new UserFacingException("Vanilla ROM checksum failure", "Please provide an unmodified Zelda 2 ROM (US release).");
-        }
-    }
+    public static void ValidateVanillaRom(ref byte[] vanillaRomData) => VanillaRom.Validate(ref vanillaRomData);
 }

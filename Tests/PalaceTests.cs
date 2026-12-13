@@ -89,7 +89,7 @@ public class PalaceTests
         center.Right = right;
         right.Left = center;
 
-        var rom = new ROM(new byte[ROM.VanillaRomSize]);
+        var rom = new ROM(new byte[VanillaRom.Size]);
         PalaceRoomRomWriter.WriteConnections(palace.AllRooms, rom);
 
         byte[] ReadSlots(Room room) =>
@@ -130,7 +130,7 @@ public class PalaceTests
         }
         foreach (var placed in palace.AllRooms) { placed.FinalPalaceNumber = 1; }
 
-        var rom = new ROM(new byte[ROM.VanillaRomSize]);
+        var rom = new ROM(new byte[VanillaRom.Size]);
         PalaceRoomRomWriter.WriteConnections(palace.AllRooms, rom);
 
         byte[] slots = rom.GetBytes(RomMap.GetPalaceConnectionAddress(PalaceGrouping.Palace125, room.Map), 4);

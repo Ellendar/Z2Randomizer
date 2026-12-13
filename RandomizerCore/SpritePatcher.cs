@@ -25,7 +25,7 @@ internal class AddressRange
         var length = end - start;
         return pages.Select(page =>
         {
-            int romAddrStart = ROM.VanillaChrRomOffs + page * 0x1000 + (start % 0x2000);
+            int romAddrStart = VanillaRom.ChrOffset + page * 0x1000 + (start % 0x2000);
             return new AddressRange(romAddrStart, length);
         }).ToArray();
     }
@@ -69,11 +69,11 @@ internal class SpritePatcher
             }
 
             int srcOffs = tgtOffs;
-            if (expandRom && tgtOffs + size > ROM.VanillaChrRomOffs)
+            if (expandRom && tgtOffs + size > VanillaRom.ChrOffset)
             {
-                if (tgtOffs < ROM.VanillaChrRomOffs)
+                if (tgtOffs < VanillaRom.ChrOffset)
                 {
-                    int segSize = ROM.VanillaChrRomOffs - tgtOffs;
+                    int segSize = VanillaRom.ChrOffset - tgtOffs;
 
                     for (int i = 0; i < segSize; i++)
                     {
@@ -99,7 +99,7 @@ internal class SpritePatcher
                     size -= segSize;
                 }
 
-                tgtOffs += ROM.ChrRomOffset - ROM.VanillaChrRomOffs;
+                tgtOffs += ROM.ChrRomOffset - VanillaRom.ChrOffset;
             }
 
             for (int i = 0; i < size; i++)
@@ -128,7 +128,7 @@ internal class SpritePatcher
         // NOTE: this isn't written in stone, if anything
         // more should be allowed, let us know.
 
-        if (ROM.VanillaChrRomOffs <= addr)
+        if (VanillaRom.ChrOffset <= addr)
         {
             return (changeItems || !ChrItemAddresses.Contains(addr))
                 && (changeEnemies || !ChrEnemyAddresses.Contains(addr));

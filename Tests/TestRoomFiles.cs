@@ -40,11 +40,12 @@ internal static class TestRoomFiles
 
     internal static VanillaRoomData CreateSyntheticVanillaRoomData()
     {
-        var rom = new ROM(new byte[ROM.VanillaRomSize]);
+        var rom = new ROM(new byte[VanillaRom.Size]);
         AddRoomTables(RomMap.SIDEVIEW_PTR_TABLE_P125, Enemies.Palace125EnemyPtr, 0x8010, 0x98B0);
         AddRoomTables(RomMap.SIDEVIEW_PTR_TABLE_P346, Enemies.Palace346EnemyPtr, 0x8010, 0x98B0);
         AddRoomTables(RomMap.SIDEVIEW_PTR_TABLE_GP, Enemies.GPEnemyPtr, 0xC010, 0xD8B0);
-        return new VanillaRoomData(rom);
+        // The byte[] constructor checks the full vanilla ROM checksum.
+        return new VanillaRoomData(rom.rawdata.AsMemory());
 
         void AddRoomTables(int sideviewTable, int enemyTable, int sideviewBase, int enemyBase)
         {

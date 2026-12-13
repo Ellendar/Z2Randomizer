@@ -1,5 +1,6 @@
 using System;
-using System.Linq;
+using System.Buffers.Binary;
+using Z2Randomizer.RandomizerCore.Enemy;
 using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Room;
@@ -9,16 +10,16 @@ public sealed class VanillaRoomData
 {
     public const byte LastMap = 62;
 
-    private readonly ROM rom;
+    private readonly ReadOnlyMemory<byte> romBytes;
 
     public VanillaRoomData(byte[] baseRom)
     {
-        var bytes = baseRom.ToArray();
-        ROM.ValidateVanillaRom(ref bytes);
-        rom = new ROM(bytes);
+        var bytes = baseRom.AsSpan().ToArray();
+        VanillaRom.Validate(ref bytes);
+        romBytes = bytes;
     }
 
-    internal VanillaRoomData(ROM rom) => this.rom = rom;
+    internal VanillaRoomData(ReadOnlyMemory<byte> bytes) => romBytes = bytes;
 
     public byte[] ReadSideview(PalaceGrouping group, byte map)
     {
@@ -31,9 +32,9 @@ public sealed class VanillaRoomData
     {
         int table = group switch
         {
-            PalaceGrouping.Palace125 => Enemy.Enemies.Palace125EnemyPtr,
-            PalaceGrouping.Palace346 => Enemy.Enemies.Palace346EnemyPtr,
-            PalaceGrouping.PalaceGp => Enemy.Enemies.GPEnemyPtr,
+            PalaceGrouping.Palace125 => Enemies.Palace125EnemyPtr,
+            PalaceGrouping.Palace346 => Enemies.Palace346EnemyPtr,
+            PalaceGrouping.PalaceGp => Enemies.GPEnemyPtr,
             _ => throw new ArgumentOutOfRangeException(nameof(group)),
         };
         int offset = group == PalaceGrouping.PalaceGp ? RomMap.VANILLA_GP_ENEMY_POINTER_BASE : RomMap.VANILLA_PALACE_ENEMY_POINTER_BASE;
@@ -43,30 +44,31 @@ public sealed class VanillaRoomData
     public byte[] ReadConnections(PalaceGrouping group, byte map)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(map, LastMap);
-        return rom.GetBytes(RomMap.GetPalaceConnectionAddress(group, map), 4);
+        return romBytes.Span.Slice(RomMap.GetPalaceConnectionAddress(group, map), 4).ToArray();
     }
 
     public byte ReadItemBits(PalaceGrouping group, byte map)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(map, LastMap);
         int table = RomMap.GetPalaceItemPresenceBitsTable(group);
-        byte bothMaps = rom.GetByte(table + map / 2);
+        byte bothMaps = romBytes.Span[table + map / 2];
         return (byte)(map % 2 == 0 ? bothMaps >> 4 : bothMaps & 0xF);
     }
 
     private byte[] ReadRecord(int pointer, int offset, byte map)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(map, LastMap);
-        int address = offset + rom.GetShort(pointer + 1, pointer);
-        if (address >= ROM.VanillaChrRomOffs)
+        var bytes = romBytes.Span;
+        int address = offset + BinaryPrimitives.ReadUInt16LittleEndian(bytes[pointer..]);
+        if (address >= VanillaRom.ChrOffset)
         {
             throw new FormatException($"Vanilla room map {map} has a pointer outside PRG ROM.");
         }
-        int length = rom.GetByte(address);
-        if (length == 0 || address + length > ROM.VanillaChrRomOffs)
+        int length = bytes[address];
+        if (length == 0 || address + length > VanillaRom.ChrOffset)
         {
             throw new FormatException($"Vanilla room map {map} has an invalid data length.");
         }
-        return rom.GetBytes(address, length);
+        return bytes.Slice(address, length).ToArray();
     }
 }
