@@ -2,6 +2,15 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="using:CrossPlatformUI.Controls"
                     x:DataType="CheckBox">
+    <StreamGeometry x:Key="Z2CheckBoxTick">
+        M1.5,7 L3,5.5 L5.5,8 L9.75,3.75 L12.5,2.5 L11.25,5.25 L5.5,11 Z
+    </StreamGeometry>
+    <StreamGeometry x:Key="Z2CheckBoxQuestion">
+        M3.5,4.75 C3.5,0.25 10.5,0.25 10.5,4.75 C10.5,6.75 8,7 8,8.5
+        H6 C6,6 8.5,6 8.5,4.75 C8.5,2.75 5.5,2.75 5.5,4.75 Z
+        M7,9.5 L8.5,11 L7,12.5 L5.5,11 Z
+    </StreamGeometry>
+
     <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource Z2CheckBoxForeground}" />
         <Setter Property="Background" Value="Transparent" />
@@ -22,12 +31,10 @@
                                     BorderThickness="2" BorderBrush="{DynamicResource Z2CheckBoxOutline}"
                                     VerticalAlignment="Center">
                                 <Panel>
-                                    <Path Name="CheckMark" Data="M1,6 L5,10 L12,2" IsVisible="False"
-                                          Stroke="{DynamicResource Z2CheckBoxAccent}" StrokeThickness="2"
-                                          StrokeLineCap="Round" />
-                                    <Path Name="RandomMark" Data="M3,3 C3,0 10,0 10,3 C10,5 6.5,5 6.5,8 M6.5,11 L6.5,11.5"
-                                          IsVisible="False" Stroke="{DynamicResource Z2CheckBoxAccent}"
-                                          StrokeThickness="1.8" StrokeLineCap="Round" />
+                                    <Path Name="CheckMark" Data="{StaticResource Z2CheckBoxTick}"
+                                          IsVisible="False" Fill="{DynamicResource Z2CheckBoxAccent}" />
+                                    <Path Name="RandomMark" Data="{StaticResource Z2CheckBoxQuestion}"
+                                          IsVisible="False" Fill="{DynamicResource Z2CheckBoxAccent}" />
                                 </Panel>
                             </Border>
                             <ContentPresenter Grid.Column="1" Name="PART_ContentPresenter"
@@ -75,7 +82,7 @@
         </Style>
         <Style Selector="^:disabled /template/ Path#CheckMark, ^:disabled /template/ Path#RandomMark">
             <Setter Property="IsVisible" Value="False" />
-            <Setter Property="Stroke" Value="{DynamicResource Z2CheckBoxOutline}" />
+            <Setter Property="Fill" Value="{DynamicResource Z2CheckBoxOutline}" />
         </Style>
         <Style Selector="^.DisabledMeansChecked:disabled /template/ Path#CheckMark">
             <Setter Property="IsVisible" Value="True" />
