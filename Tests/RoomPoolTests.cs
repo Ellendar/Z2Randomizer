@@ -157,7 +157,7 @@ public class RoomPoolTests
             bool compatible = palace is 3 or 4 or 6;
             var copy = palaceRooms.CopyRoomsEligibleForPalace(palace);
             Assert.AreEqual(compatible, copy.GetRoomByName(primary.Name) != null);
-            Assert.IsNotNull(copy.GetRoomByName(secondary.Name));
+            Assert.AreEqual(compatible, copy.GetRoomByName(secondary.Name) != null);
 
             RoomPool[] pools =
             [
@@ -173,7 +173,7 @@ public class RoomPoolTests
     }
 
     [TestMethod]
-    public void CopyRoomsEligibleForPalace_ChecksBothSegmentsIndividually()
+    public void CopyRoomsEligibleForPalace_UsesThePrimaryFinalBossRestrictionForBothSegments()
     {
         var primary = CreateMockRoom("Final boss primary", RoomGroup.V4_0, isBossRoom: true, linkedRoomName: "Secondary");
         var secondary = CreateMockRoom("Secondary", RoomGroup.NONE, enabled: false, linkedRoomName: primary.Name);
@@ -183,7 +183,7 @@ public class RoomPoolTests
         {
             var copy = palaceRooms.CopyRoomsEligibleForPalace(palace);
             Assert.AreEqual(palace < 6, copy.GetRoomByName(primary.Name) != null);
-            Assert.AreEqual(palace < 7, copy.GetRoomByName(secondary.Name) != null);
+            Assert.AreEqual(palace < 6, copy.GetRoomByName(secondary.Name) != null);
         }
     }
 
@@ -933,10 +933,11 @@ public class RoomPoolTests
 
         var copy = combined.CopyRoomsEligibleForPalace(7);
 
-        copy.RoomsInInputOrder.Select(room => room.Name).Should().Equal("GP primary", "GP room", "GP override");
+        copy.RoomsInInputOrder.Select(room => room.Name).Should().Equal("GP primary", "Secondary", "GP room", "GP override");
         copy.BundledRooms.RoomsInInputOrder.Select(room => room.Name).Should().Equal("GP primary");
         copy.GetRoomByName(primary.Name).Should().BeSameAs(copy.BundledRooms.GetRoomByName(primary.Name));
         copy.GetRoomByName(primary.Name).Should().NotBeSameAs(primary);
+        copy.GetRoomByName(secondary.Name)!.TargetPalaceNumber.Should().BeNull();
         copy.GetRoomByName(gpRoom.Name)!.Enabled.Should().BeFalse();
         copy.GetRoomByName(disabledOverride.Name)!.Overrides.Should().Be(gpRoom.Name);
     }
@@ -1370,8 +1371,11 @@ public class RoomPoolTests
         var primary = CreateMockRoom("Primary", RoomGroup.V4_0, linkedRoomName: "Secondary", hasLeftExit: true);
         var secondary = CreateMockRoom("Secondary", RoomGroup.V4_0, enabled: false,
             linkedRoomName: primary.Name, hasRightExit: true, tags: companionDisallowsMirroring ? ["NoMirror"] : []);
-        primary.MirrorSideView = secondary.MirrorSideView = [0x04, 0x60, 0x00, 0x09];
+        primary.MirrorSideView = [0x04, 0x60, 0x00, 0x09];
+        secondary.MirrorSideView = [0x04, 0x60, 0x00, 0x0A];
         primary.Enemies = secondary.Enemies = [0x03, 0x79, 0x04];
+        primary.ItemPresenceBits = [0b0001];
+        secondary.ItemPresenceBits = [0];
         var props = CreateMockProps(allowV4: true);
         props.PalaceItemRoomCounts = new int[7];
         var pool = new RoomPool(CreateMockPalaceRooms(v4Rooms: [primary, secondary]), 1, props);
@@ -1405,7 +1409,10 @@ public class RoomPoolTests
         Assert.AreSame(placedSecondary, boss.Right);
         Assert.AreSame(boss, placedSecondary.Left);
         CollectionAssert.AreEqual(primary.MirrorSideView, placedPrimary.SideView);
-        CollectionAssert.AreEqual(secondary.MirrorSideView, placedSecondary.SideView);
+        CollectionAssert.AreEqual(secondary.SideView, placedSecondary.SideView);
+        CollectionAssert.AreEqual(secondary.Enemies, placedSecondary.Enemies);
+        CollectionAssert.AreEqual(secondary.ItemPresenceBits, placedSecondary.ItemPresenceBits);
+        Assert.IsTrue(placedSecondary.GetItemBit(0));
         CollectionAssert.AreEqual(new byte[] { 0x03, 0x76, 0xC4 }, placedPrimary.Enemies);
     }
 

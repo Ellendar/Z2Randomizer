@@ -591,6 +591,30 @@ public class KeyLogicTests
     }
 
     [TestMethod]
+    public void FloorKeyFromSecondaryExitIsWrittenToThePrimarySideview()
+    {
+        var rooms = TestRoomFiles.LoadNonVanillaRooms();
+        var primary = new Room(rooms.GetRoomByName("dmInPalaces M15")!) { ItemPresenceBits = [0] };
+        primary.LinkedRoomName = "Secondary";
+        var secondary = new Room("""
+            {"name":"Secondary","author":"Test","enabled":false,"linkedRoomName":"dmInPalaces M15","connections":"1000"}
+            """);
+        primary.LinkedRoom = secondary;
+        secondary.LinkedRoom = primary;
+
+        Assert.IsTrue(secondary.TryAddKeyOnFloor());
+
+        Assert.IsEmpty(secondary.SideView);
+        Assert.IsEmpty(secondary.ItemPresenceBits);
+        Assert.IsTrue(primary.GetItemBit(0));
+        Assert.AreEqual(1, secondary.CountSmallKeys());
+        var sideview = new SideviewEditable<PalaceObject>(primary.SideView);
+        Assert.AreEqual(5, sideview.Commands.Single(command => command.IsItem(Collectable.KEY)).AbsX);
+        primary.SetItemBit(0, false);
+        Assert.AreEqual(0, secondary.CountSmallKeys());
+    }
+
+    [TestMethod]
     [DataRow("dmInPalaces M5")]
     [DataRow("winterSolstice M10")]
     public void FloorKeysUsePlatformsOnBothSidesOfRoom(string roomName)

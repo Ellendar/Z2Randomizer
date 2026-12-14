@@ -2506,9 +2506,6 @@
     "linkedRoomName": "Split top/bottom item room A",
     "enabled": false,
     "group": "V4_0",
-    "targetPalaceNumber": null,
-    "sideview": "31600610F75080F1D200502F60206B20617482C2522F61206B2061748205512C6220A344920F026322717391744802D10E",
-    "enemies": "071A5950466E5E",
     "connections": "1001",
     "suppressWarnings": ["DropTilesInNonDropRoom"]
   },
@@ -3436,9 +3433,6 @@
     "enabled": false,
     "group": "V4_0",
     "tags": ["WalkthroughWall"],
-    "targetPalaceNumber": 7,
-    "sideview": "4B600E08D408980F12D20FD40860C7B006B106B1064100B006B106B106B1064100B00661B3B006B106B1064100B006619380239095430061C94300440063B34100639B410044004400D30E",
-    "enemies": "0717D9334432C4",
     "connections": "1000",
     "suppressWarnings": ["DropTilesInNonDropRoom"]
   },
@@ -3492,9 +3486,6 @@
     "enabled": false,
     "group": "V4_0",
     "tags": ["WalkthroughWall"],
-    "targetPalaceNumber": 7,
-    "sideview": "18600E08E100D080609CA03FBAB1639FD3086D9EDF051023",
-    "enemies": "050B560496",
     "connections": "1100",
     "hasDrop": true,
     "requirements": ["GLOVE"]

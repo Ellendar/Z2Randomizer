@@ -43,7 +43,7 @@ public static class RoomValidator
     /// <summary>
     /// Validate the supplied rooms and return diagnostics in input order within each check pass.
     /// Additional rooms provide name, link, and duplicate-layout context only.
-    /// Pass any linked companions that also need diagnostics as validation inputs.
+    /// Pass any linked rooms that also need diagnostics as validation inputs.
     /// </summary>
     public static IReadOnlyList<RoomDiagnostic> Validate(
         IEnumerable<RoomValidationInput> rooms, IEnumerable<Room>? contextRooms = null)
@@ -93,6 +93,9 @@ public static class RoomValidator
         private readonly ILookup<string, Room> roomsByName = inputs.Select(input => input.Room)
             .Concat(contextRooms).Where(room => !string.IsNullOrWhiteSpace(room.Name))
             .ToLookup(room => room.Name, StringComparer.Ordinal);
+        private readonly ILookup<string, Room> enabledRoomsByLinkedName = inputs.Select(input => input.Room)
+            .Concat(contextRooms).Where(room => room.Enabled && room.LinkedRoomName != null)
+            .ToLookup(room => room.LinkedRoomName!, StringComparer.Ordinal);
         private RoomValidationInput currentInput = null!;
         private bool isMirrored;
 
@@ -109,13 +112,13 @@ public static class RoomValidator
             var duplicateLayouts = validRooms
                 .Where(room => room.SideView is { Length: >= 4 })
                 .ToLookup(room => (room.TargetPalaceNumber == 7, Convert.ToHexString(room.SideView)));
-            // Enabled rooms also bring in the companions they name, even when those companions are disabled.
-            var companionNames = validRooms.Where(room => room.Enabled)
+            // Include rooms linked from enabled rooms when deciding which rooms to validate.
+            var linkedRoomNames = validRooms.Where(room => room.Enabled)
                 .Select(room => room.LinkedRoomName).OfType<string>().ToHashSet(StringComparer.Ordinal);
-            var activeInputs = validInputs.Where(input => input.Room.Enabled || companionNames.Contains(input.Room.Name)).ToArray();
+            var activeInputs = validInputs.Where(input => input.Room.Enabled || linkedRoomNames.Contains(input.Room.Name)).ToArray();
             var regularRoomsWithValidLayouts = new List<RoomValidationInput>();
             // Keep the legacy report order: regular rooms, their mirrors, then Great Palace.
-            foreach (var input in activeInputs.Where(input => input.Room.TargetPalaceNumber != 7))
+            foreach (var input in activeInputs.Where(input => GetPrimaryRoom(input.Room).TargetPalaceNumber != 7))
             {
                 if (!CheckOriginal(input)) { continue; }
                 regularRoomsWithValidLayouts.Add(input);
@@ -126,7 +129,7 @@ public static class RoomValidator
                 currentInput = input;
                 CheckMirror(input.Room);
             }
-            foreach (var input in activeInputs.Where(input => input.Room.TargetPalaceNumber == 7))
+            foreach (var input in activeInputs.Where(input => GetPrimaryRoom(input.Room).TargetPalaceNumber == 7))
             {
                 if (CheckOriginal(input)) { CheckDuplicates(input.Room, duplicateLayouts); }
             }
@@ -140,29 +143,30 @@ public static class RoomValidator
         private bool CheckStructure(Room room)
         {
             int before = diagnostics.Count;
+            bool isPrimaryRoom = GetPrimaryRoom(room) == room;
             if (string.IsNullOrWhiteSpace(room.Name)) { Error("MissingRoomName", "Room is missing a name."); }
             else if (roomsByName[room.Name].Skip(1).Any()) { Error("DuplicateRoomName", "Room name is used more than once."); }
             if (!Enum.IsDefined(room.Group)) { Error("InvalidRoomGroup", "Room group is not recognized."); }
             if (!Enum.IsDefined(room.Boss)) { Error("InvalidBoss", "Room boss is not recognized."); }
-            if (room.TargetPalaceNumber is < 1 or > 7) { Error("InvalidPalaceNumber", "Palace number must be between 1 and 7 when specified."); }
+            if (isPrimaryRoom && room.TargetPalaceNumber is < 1 or > 7) { Error("InvalidPalaceNumber", "Palace number must be between 1 and 7 when specified."); }
 
             if (room.Connections is not { Length: 4 }) { Error("InvalidConnections", "Room must have four connection bytes."); }
-            if (room.ItemPresenceBits is not { Length: 1 } || room.ItemPresenceBits[0] > 0xF) { Error("InvalidBitmask", "Room item bits must fit in four bits."); }
-            else if ((room.IsBossRoom || room.Boss != Boss.NONE) && room.ItemPresenceBits[0] != 0b1111)
-            {
-                Error("InvalidBossItemPresenceBits", "Boss rooms must have all four item-presence bits set (1111).");
-            }
             if (room.LinkRequirements == null) { Error("InvalidRequirements", "Room requirements must be an array."); }
             if (room.LinkedRoomName is { } name)
             {
                 var linkedRooms = roomsByName[name];
                 var linked = linkedRooms.FirstOrDefault();
                 if (linked == null || linkedRooms.Skip(1).Any() || ReferenceEquals(room, linked) ||
-                    !HasReciprocalLink(room, linked) || linked.TargetPalaceNumber != room.TargetPalaceNumber ||
-                    (room.Enabled && linked.Enabled))
+                    !HasReciprocalLink(room, linked) || (room.Enabled && linked.Enabled))
                 {
-                    Error("InvalidLinkedRoom", $"Linked room \"{name}\" must resolve to a distinct, reciprocal segment for the same palace. At most one segment may be enabled.");
+                    Error("InvalidLinkedRoom", $"Linked room \"{name}\" must resolve to a distinct, reciprocal segment. At most one segment may be enabled.");
                 }
+            }
+            if (!isPrimaryRoom) { return diagnostics.Count == before; }
+            if (room.ItemPresenceBits is not { Length: 1 } || room.ItemPresenceBits[0] > 0xF) { Error("InvalidBitmask", "Room item bits must fit in four bits."); }
+            else if ((room.IsBossRoom || room.Boss != Boss.NONE) && room.ItemPresenceBits[0] != 0b1111)
+            {
+                Error("InvalidBossItemPresenceBits", "Boss rooms must have all four item-presence bits set (1111).");
             }
             if (room.TargetPalaceNumber == 7)
             {
@@ -181,6 +185,15 @@ public static class RoomValidator
             }
             catch (ArgumentException exception) { Error("InvalidEnemies", exception.Message); }
             return diagnostics.Count == before;
+        }
+
+        private Room GetPrimaryRoom(Room room)
+        {
+            if (room.Enabled || room.LinkedRoomName is not { } link) { return room; }
+            // An enabled override can be the primary even if the secondary still names the original.
+            return enabledRoomsByLinkedName[room.Name].FirstOrDefault(candidate => HasReciprocalLink(candidate, room))
+                ?? roomsByName[link].FirstOrDefault(candidate => candidate.Enabled)
+                ?? room;
         }
 
         private bool HasReciprocalLink(Room room, Room linked)
@@ -214,9 +227,10 @@ public static class RoomValidator
             var room = input.Room;
             try
             {
-                if (room.TargetPalaceNumber == 7) { return CheckLayout<GreatPalaceObject, EnemiesGreatPalace>(room); }
-                if (room.PalaceGroup == PalaceGrouping.Palace346) { return CheckLayout<PalaceObject, EnemiesPalace346>(room); }
-                return CheckLayout<PalaceObject, EnemiesPalace125>(room);
+                Room primaryRoom = GetPrimaryRoom(room);
+                if (primaryRoom.TargetPalaceNumber == 7) { return CheckLayout<GreatPalaceObject, EnemiesGreatPalace>(room, primaryRoom); }
+                if (primaryRoom.PalaceGroup == PalaceGrouping.Palace346) { return CheckLayout<PalaceObject, EnemiesPalace346>(room, primaryRoom); }
+                return CheckLayout<PalaceObject, EnemiesPalace125>(room, primaryRoom);
             }
             catch (Exception exception) when (IsLayoutDataException(exception))
             {
@@ -235,13 +249,11 @@ public static class RoomValidator
                 {
                     Warning("CannotMirror", "A room with both a drop and an up elevator cannot be mirrored. Consider the NoMirror tag.");
                 }
-                else if (room.PalaceGroup == PalaceGrouping.Palace346)
-                {
-                    CheckLayout<PalaceObject, EnemiesPalace346>(room.Mirror<PalaceObject, EnemiesPalace346>());
-                }
                 else
                 {
-                    CheckLayout<PalaceObject, EnemiesPalace125>(room.Mirror<PalaceObject, EnemiesPalace125>());
+                    Room primaryRoom = GetPrimaryRoom(room);
+                    if (primaryRoom.PalaceGroup == PalaceGrouping.Palace346) { CheckMirroredLayout<EnemiesPalace346>(room, primaryRoom); }
+                    else { CheckMirroredLayout<EnemiesPalace125>(room, primaryRoom); }
                 }
             }
             catch (Exception exception) when (IsLayoutDataException(exception))
@@ -251,51 +263,62 @@ public static class RoomValidator
             finally { isMirrored = false; }
         }
 
+        private void CheckMirroredLayout<T>(Room room, Room primaryRoom) where T : struct, Enum
+        {
+            Room mirroredRoom = room.Mirror<PalaceObject, T>();
+            Room mirroredPrimary = room == primaryRoom ? mirroredRoom : primaryRoom.Mirror<PalaceObject, T>();
+            CheckLayout<PalaceObject, T>(mirroredRoom, mirroredPrimary);
+        }
+
         private static bool IsLayoutDataException(Exception exception) => exception is
             ArgumentException or InvalidOperationException or IndexOutOfRangeException or NotImplementedException or OverflowException;
 
-        private bool CheckLayout<T, U>(Room room) where T : struct, Enum where U : struct, Enum
+        private bool CheckLayout<T, U>(Room room, Room primaryRoom) where T : struct, Enum where U : struct, Enum
         {
-            var sv = new SideviewEditable<T>(room.SideView);
-            var ee = new EnemiesEditable<U>(room.Enemies);
-            bool greatPalace = room.TargetPalaceNumber == 7;
-            if (!isMirrored && ee.Enemies.Count >= 12)
+            var sv = new SideviewEditable<T>(primaryRoom.SideView);
+            var ee = new EnemiesEditable<U>(primaryRoom.Enemies);
+            bool greatPalace = primaryRoom.TargetPalaceNumber == 7;
+            bool isPrimaryRoom = room == primaryRoom;
+            if (isPrimaryRoom)
             {
-                Error("UnsafeEnemyCount", $"Room has {ee.Enemies.Count} enemies. Rooms with 12 enemies can crash the game.");
-                return false;
-            }
-            if (!isMirrored && ee.Enemies.Count > 9)
-            {
-                // Nine is the maximum in vanilla. Testing found that twelve can crash the game.
-                Warning("TooManyEnemies", $"Room has {ee.Enemies.Count} enemies. Vanilla rooms have at most 9.");
-            }
-            bool hasItem = !greatPalace && room.Enabled && sv.HasItem();
-            if (!greatPalace && room.Enabled && hasItem != room.HasItem)
-            {
-                Warning("HasItemMismatch", "Room HasItem does not match its sideview data.",
-                    new("hasItem", hasItem ? "true" : "false"));
-            }
-            CheckPageOverflow(sv, ee);
-            CheckHeaders(room, sv);
-            CheckDoorsAndItems(room, sv, ee);
-            if (room.IsBossRoom && room.TargetPalaceNumber == null)
-            {
-                // Generic final-boss rooms receive the boss of their destination palace.
-                foreach (int palaceNumber in Enumerable.Range(1, 7).Where(room.InPoolForPalace))
+                if (!isMirrored && ee.Enemies.Count >= 12)
                 {
-                    if (Boss.PALACE_DEFAULT.UsesDefeatFlag(palaceNumber))
+                    Error("UnsafeEnemyCount", $"Room has {ee.Enemies.Count} enemies. Rooms with 12 enemies can crash the game.");
+                    return false;
+                }
+                if (!isMirrored && ee.Enemies.Count > 9)
+                {
+                    // Nine is the maximum in vanilla. Testing found that twelve can crash the game.
+                    Warning("TooManyEnemies", $"Room has {ee.Enemies.Count} enemies. Vanilla rooms have at most 9.");
+                }
+                bool hasItem = !greatPalace && room.Enabled && sv.HasItem();
+                if (!greatPalace && room.Enabled && hasItem != room.HasItem)
+                {
+                    Warning("HasItemMismatch", "Room HasItem does not match its sideview data.",
+                        new("hasItem", hasItem ? "true" : "false"));
+                }
+                CheckPageOverflow(sv, ee);
+                CheckHeaders(room, sv);
+                CheckDoorsAndItems(room, sv, ee);
+                if (room.IsBossRoom && room.TargetPalaceNumber == null)
+                {
+                    // Generic final-boss rooms receive the boss of their destination palace.
+                    foreach (int palaceNumber in Enumerable.Range(1, 7).Where(room.InPoolForPalace))
                     {
-                        CheckBossDefeatPage(Boss.PALACE_DEFAULT, sv, ee, palaceNumber);
+                        if (Boss.PALACE_DEFAULT.UsesDefeatFlag(palaceNumber))
+                        {
+                            CheckBossDefeatPage(Boss.PALACE_DEFAULT, sv, ee, palaceNumber);
+                        }
                     }
                 }
-            }
-            else if (room.Boss.UsesDefeatFlag(room.TargetPalaceNumber))
-            {
-                CheckBossDefeatPage(room.Boss, sv, ee, room.TargetPalaceNumber);
+                else if (room.Boss.UsesDefeatFlag(room.TargetPalaceNumber))
+                {
+                    CheckBossDefeatPage(room.Boss, sv, ee, room.TargetPalaceNumber);
+                }
+                CheckForFalseWalls(room, sv);
             }
             if (greatPalace) { CheckDoorsKeyRequirement(room, sv); }
             CheckEnemyPlacements(room, sv, ee);
-            CheckForFalseWalls(room, sv);
 
             bool[,] solidGrid = sv.CreateSolidGrid();
             CheckLeftExit(room, solidGrid);
@@ -316,7 +339,7 @@ public static class RoomValidator
             AddDropTiles(sv, solidGrid, dropTiles);
             var lavaPits = sv.FindAll(o => o.IsLava());
             CheckDropsOverLava(room, sv, lavaPits, openCeilingTiles);
-            if (!greatPalace) { CheckFallingBlockRooms(ee, lavaPits, dropTiles); }
+            if (isPrimaryRoom && !greatPalace) { CheckFallingBlockRooms(ee, lavaPits, dropTiles); }
             RemoveTilesThatAreLavaPits(lavaPits, dropTiles);
             var elevators = sv.FindAll(o => o.IsElevator());
             CheckElevatorsAndDrops(room, sv, solidGrid, elevators, dropTiles);

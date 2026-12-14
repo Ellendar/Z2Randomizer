@@ -51,9 +51,14 @@ internal sealed class ItemPresenceBitsConverter : JsonConverter<byte[]>
 {
     public ItemPresenceBitsConverter() { }
 
-    public override byte[] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-        [RoomDefinitionFields.ReadMask(reader.GetString(), "itemPresenceBits")];
+    public override bool HandleNull => true;
 
-    public override void Write(Utf8JsonWriter writer, byte[] value, JsonSerializerOptions options) =>
-        writer.WriteStringValue(RoomDefinitionFields.FormatMask(value[0]));
+    public override byte[] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+        [RoomDefinitionFields.ReadMask(reader.TokenType == JsonTokenType.String ? reader.GetString() : null, "itemPresenceBits")];
+
+    public override void Write(Utf8JsonWriter writer, byte[] value, JsonSerializerOptions options)
+    {
+        if (value is not { Length: > 0 }) { writer.WriteNullValue(); }
+        else { writer.WriteStringValue(RoomDefinitionFields.FormatMask(value[0])); }
+    }
 }

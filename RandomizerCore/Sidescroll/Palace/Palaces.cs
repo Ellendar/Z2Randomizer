@@ -375,11 +375,14 @@ public class Palaces
 
     private static bool ValidatePalaces(RandomizerProperties props, bool raftIsRequired, List<Palace> palaces)
     {
-        //Enforce aggregate max length of enemy data
-        if (palaces.Where(i => i.Number != 7).Sum(i => i.AllRooms.Sum(j => j.Enemies.Length)) > 0x400
-            || palaces.Where(i => i.Number == 7).Sum(i => i.AllRooms.Sum(j => j.Enemies.Length)) > 0x2A9)
+        // Only enabled rooms write enemy data to the ROM.
+        int regularEnemyBytes = palaces.Where(palace => palace.Number != 7)
+            .SelectMany(palace => palace.AllRooms).Where(room => room.Enabled).Sum(room => room.Enemies.Length);
+        int greatPalaceEnemyBytes = palaces.Where(palace => palace.Number == 7)
+            .SelectMany(palace => palace.AllRooms).Where(room => room.Enabled).Sum(room => room.Enemies.Length);
+        if (regularEnemyBytes > 0x400 || greatPalaceEnemyBytes > 0x2A9)
         {
-            Diag.Trace("palace.validation", $"failed check=enemy-data regular={palaces.Where(i => i.Number != 7).Sum(i => i.AllRooms.Sum(j => j.Enemies.Length))}/1024 gp={palaces.Where(i => i.Number == 7).Sum(i => i.AllRooms.Sum(j => j.Enemies.Length))}/681");
+            Diag.Trace("palace.validation", $"failed check=enemy-data regular={regularEnemyBytes}/1024 gp={greatPalaceEnemyBytes}/681");
             return false;
         }
 

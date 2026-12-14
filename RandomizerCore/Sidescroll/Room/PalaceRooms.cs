@@ -185,7 +185,7 @@ public partial class PalaceRooms
         for (int index = 0; index < RoomsInInputOrder.Count; index++)
         {
             var room = RoomsInInputOrder[index];
-            if (!room.InPoolForPalace(palaceNumber)) { continue; }
+            if (!GetPrimaryRoom(room).InPoolForPalace(palaceNumber)) { continue; }
             copies.Add(new Room(room));
             if (index < bundledCount) { bundledCopyCount++; }
         }
@@ -388,6 +388,10 @@ public partial class PalaceRooms
     {
         return roomsByName.GetValueOrDefault(name);
     }
+
+    internal Room GetPrimaryRoom(Room room) =>
+        !room.Enabled && room.LinkedRoomName is { } name && GetRoomByName(name) is { Enabled: true } primary
+            ? primary : room;
 
     /// <summary>Returns the linked segment, or null if the room has no link. A named link must exist.</summary>
     internal Room? GetLinkedRoom(Room room)

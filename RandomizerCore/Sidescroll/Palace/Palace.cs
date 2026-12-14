@@ -255,7 +255,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
             // Generators already create distinct Room instances. Key placement only
             // writes SideView (transmutation/floor placement) and ItemPresenceBits,
             // so those are the buffers that need to be copied.
-            foreach (Room room in AllRooms)
+            foreach (Room room in AllRooms.Where(room => room.Enabled))
             {
                 room.SideView = room.SideView.ToArray();
                 room.ItemPresenceBits = room.ItemPresenceBits.ToArray();
@@ -1116,7 +1116,8 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
 
     public void RandomizeSmallItems(Random r, bool extraKeys, bool excludeKeys)
     {
-        foreach (Room room in AllRooms)
+        var primaryRooms = AllRooms.Where(room => room.Enabled);
+        foreach (Room room in primaryRooms)
         {
             try
             {
@@ -1168,7 +1169,8 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
     {
         int count = 0;
         int ENEMY_SHUFFLE_LIMIT = 10;
-        foreach (Room room in AllRooms)
+        var primaryRooms = AllRooms.Where(room => room.Enabled).ToArray();
+        foreach (Room room in primaryRooms)
         {
             room.NewEnemies = PalaceEnemyShuffler.Shuffle(room, props.MixLargeAndSmallEnemies, props.GeneratorsAlwaysMatch, r);
             if (props.NoDuplicateRooms)
@@ -1176,22 +1178,20 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
                 Room? duplicateRoom = null;
                 while (duplicateRoom == null && count++ < ENEMY_SHUFFLE_LIMIT)
                 {
-                    duplicateRoom = AllRooms.FirstOrDefault(i =>
+                    duplicateRoom = primaryRooms.FirstOrDefault(i =>
                         Util.byteArrayEqualityComparer.Equals(room.SideView, i.SideView)
                         && Util.byteArrayEqualityComparer.Equals(room.NewEnemies, i.NewEnemies)
                         && i.Enemies.Length > 1
                         && i != room);
                     if (duplicateRoom != null)
                     {
-                        Diag.Trace("palace.enemies", $"Palace {Number} map {room.Map} ({room.Name}) (" + Util.ByteArrayToHexString(room.SideView) + "/" + Util.ByteArrayToHexString(room.NewEnemies) + ") " +
-                            $" is a duplicate of map {duplicateRoom.Map} ({duplicateRoom.Name}) (" + Util.ByteArrayToHexString(duplicateRoom.SideView) + "/" + Util.ByteArrayToHexString(duplicateRoom.Enemies) + ")");
+                        Diag.Trace("palace.enemies", $"Palace {Number} map {room.Map} ({room.Name}) (" + Util.ByteArrayToHexString(room.SideView) + "/" + Util.ByteArrayToHexString(room.NewEnemies) + ") " + $" is a duplicate of map {duplicateRoom.Map} ({duplicateRoom.Name}) (" + Util.ByteArrayToHexString(duplicateRoom.SideView) + "/" + Util.ByteArrayToHexString(duplicateRoom.Enemies) + ")");
                         room.NewEnemies = PalaceEnemyShuffler.Shuffle(room, props.MixLargeAndSmallEnemies, props.GeneratorsAlwaysMatch, r);
                     }
                 }
                 if (count == ENEMY_SHUFFLE_LIMIT)
                 {
-                    logger.Warn($"Palace {Number} map {room.Map} ({room.Name}) (" + Util.ByteArrayToHexString(room.SideView) + "/" + Util.ByteArrayToHexString(room.Enemies) +
-                        ") Exceeded the enemy shuffle limit");
+                    logger.Warn($"Palace {Number} map {room.Map} ({room.Name}) (" + Util.ByteArrayToHexString(room.SideView) + "/" + Util.ByteArrayToHexString(room.Enemies) + ") Exceeded the enemy shuffle limit");
                 }
             }
         }

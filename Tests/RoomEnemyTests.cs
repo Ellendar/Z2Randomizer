@@ -1,5 +1,7 @@
 using Z2Randomizer.RandomizerCore;
+using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+using Random = Z2Randomizer.RandomizerCore.Primitives.Random;
 
 namespace Z2Randomizer.Tests;
 
@@ -70,6 +72,30 @@ public class RoomEnemyTests
         room.PrepareEnemiesForPalace(hardCarock: false);
 
         CollectionAssert.AreEqual(new byte[] { 3, 0x5A, 0x4F }, room.NewEnemies);
+    }
+
+    [TestMethod]
+    public void EnemyShuffleSkipsTheDisabledLinkedSegment()
+    {
+        var primary = CreateRoom(1, "037904");
+        primary.LinkedRoomName = "Secondary";
+        var secondary = new Room("""
+            {"name":"Secondary","author":"Test","enabled":false,"linkedRoomName":"Authored enemies","connections":"1000"}
+            """);
+        primary.LinkedRoom = secondary;
+        secondary.LinkedRoom = primary;
+        var palace = new Palace(1, false);
+        palace.AllRooms.AddRange([secondary, primary]);
+
+        palace.RandomizeEnemies(new RandomizerProperties
+        {
+            MixLargeAndSmallEnemies = false,
+            GeneratorsAlwaysMatch = false,
+            NoDuplicateRooms = true,
+        }, new Random(0));
+
+        Assert.AreEqual(3, primary.NewEnemies.Length);
+        Assert.IsEmpty(secondary.NewEnemies);
     }
 
     private static Room CreateRoom(int palaceNumber, string enemies, bool hasBoss = false, bool hasItem = false)

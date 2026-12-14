@@ -45,7 +45,7 @@ public class RoomPool
     private void BuildPool(List<Room> rooms, PalaceRooms palaceRooms, int palaceNumber, RandomizerProperties props)
     {
         // Incompatible entries cannot enter the pool or remove their override targets.
-        rooms.RemoveAll(room => !room.InPoolForPalace(palaceNumber));
+        rooms.RemoveAll(room => !palaceRooms.GetPrimaryRoom(room).InPoolForPalace(palaceNumber));
         // Remove the targets of all selected overrides before filtering out disabled rooms.
         var overriddenNames = rooms.Select(room => room.Overrides).OfType<string>().ToHashSet(StringComparer.Ordinal);
         rooms.RemoveAll(room => !room.Enabled || UsesOverriddenRoom(room));

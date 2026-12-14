@@ -224,6 +224,7 @@ public static class RoomFileReader
             var fields = definition.Fields;
             var data = definition.Data;
             byte[]? inheritedVanillaConnections = null;
+            Room? overrideTarget = null;
             if (RoomDefinitionFields.OverrideTarget(fields) is { } targetName)
             {
                 if (string.IsNullOrWhiteSpace(definition.Name)) { throw new FormatException("Room needs a name."); }
@@ -246,11 +247,7 @@ public static class RoomFileReader
                     var sourceTarget = sourceTargets.FirstOrDefault();
                     var target = sourceTarget == null ? existingTargets.First() : Resolve(sourceTarget);
                     if (target == null) { return null; }
-                    if (fields.ContainsKey("targetPalaceNumber") &&
-                        RoomDefinitionFields.ReadTargetPalaceNumber(fields) != target.TargetPalaceNumber)
-                    {
-                        throw new FormatException($"An override must keep the targetPalaceNumber of its base room \"{targetName}\".");
-                    }
+                    overrideTarget = target;
 
                     if (target.Group == RoomGroup.VANILLA && !fields.ContainsKey("connections") &&
                         !fields.ContainsKey("vanillaPalaceNumber") && !fields.ContainsKey("vanillaMap"))
@@ -268,6 +265,14 @@ public static class RoomFileReader
                     data = ToElement(merged);
                     fields = RoomDefinitionFields.Read(data);
                 }
+            }
+
+            bool isSecondarySegment = HasEnabledLinkedPrimary(fields);
+            if (!isSecondarySegment) { RoomDefinitionFields.CheckItemPresenceBits(fields); }
+            if (!isSecondarySegment && overrideTarget != null && definition.Fields.ContainsKey("targetPalaceNumber") &&
+                RoomDefinitionFields.ReadTargetPalaceNumber(fields) != overrideTarget.TargetPalaceNumber)
+            {
+                throw new FormatException($"An override must keep the targetPalaceNumber of its base room \"{overrideTarget.Name}\".");
             }
 
             if (fields.TryGetValue("requirements", out var requirements)) { CheckRequirements(requirements, allowComplex: true); }
@@ -294,9 +299,10 @@ public static class RoomFileReader
                 return null;
             }
 
-            RoomDefinitionFields.ReadTargetPalaceNumber(fields);
-            RoomDefinitionFields.CheckRequired(fields, isVanilla);
+            if (!isSecondarySegment) { RoomDefinitionFields.ReadTargetPalaceNumber(fields); }
+            RoomDefinitionFields.CheckRequired(fields, isVanilla, isSecondarySegment);
             var roomData = RoomDefinitionFields.ParseObject(data);
+            if (isSecondarySegment) { RoomDefinitionFields.RemovePrimaryRoomFields(roomData); }
             if (!fields.ContainsKey("group") && defaultGroup is { } fallback)
             {
                 roomData["group"] = fallback.ToString();
@@ -307,7 +313,7 @@ public static class RoomFileReader
                 // Older materialized definitions already supply their destination bytes.
                 byte[]? destinations = inheritedVanillaConnections;
                 if (connectionText is { Length: 8 }) { destinations = connections; }
-                ResolveVanillaFields(roomData, fields, definition.File.VanillaRoomData, connections, destinations);
+                ResolveVanillaFields(roomData, fields, definition.File.VanillaRoomData, connections, destinations, isSecondarySegment);
             }
             else
             {
@@ -316,12 +322,32 @@ public static class RoomFileReader
             return roomData.Deserialize(RoomSerializationContext.Default.Room)!;
         }
 
+        private bool HasEnabledLinkedPrimary(Dictionary<string, JsonElement> fields)
+        {
+            if (RoomDefinitionFields.LinkedPrimaryName(fields) is not { } name) { return false; }
+
+            var sourceTargets = definitionsByName[name];
+            var existingTargets = existingRoomsByName[name];
+            if (sourceTargets.Count() + existingTargets.Count() != 1) { return false; }
+
+            if (sourceTargets.FirstOrDefault() is not { } source) { return existingTargets.First().Enabled; }
+
+            // Both segments can start disabled. In that case either may be enabled by the pool.
+            if (source.Fields.GetValueOrDefault("enabled").ValueKind == JsonValueKind.False ||
+                resolving.Any(definition => ReferenceEquals(definition, source))) { return false; }
+            return Resolve(source) is { Enabled: true };
+        }
+
         /// <summary>Checks whether an override can load independently of a missing target.</summary>
-        private static bool HasRequiredFields(Dictionary<string, JsonElement> fields, RoomGroup? defaultGroup) =>
-            fields.ContainsKey("name") && fields.ContainsKey("author") && fields.ContainsKey("targetPalaceNumber") &&
-            (RoomDefinitionFields.IsVanilla(fields, defaultGroup)
-                ? fields.ContainsKey("vanillaMap") && fields.ContainsKey("vanillaPalaceNumber") && fields.ContainsKey("connections")
-                : fields.ContainsKey("connections") && fields.ContainsKey("sideview") && fields.ContainsKey("enemies"));
+        private static bool HasRequiredFields(Dictionary<string, JsonElement> fields, RoomGroup? defaultGroup)
+        {
+            bool isSecondarySegment = RoomDefinitionFields.LinkedPrimaryName(fields) != null;
+            return fields.ContainsKey("name") && fields.ContainsKey("author") && fields.ContainsKey("connections") &&
+                (isSecondarySegment || fields.ContainsKey("targetPalaceNumber")) &&
+                (RoomDefinitionFields.IsVanilla(fields, defaultGroup)
+                    ? fields.ContainsKey("vanillaMap") && fields.ContainsKey("vanillaPalaceNumber")
+                    : isSecondarySegment || fields.ContainsKey("sideview") && fields.ContainsKey("enemies"));
+        }
 
         private void Report(RoomDefinition definition, string id, RoomDiagnosticSeverity severity, string message) =>
             diagnostics.Add(new(id, severity, definition.File.Filename, definition.Index, definition.Name, false, message));
@@ -336,7 +362,7 @@ public static class RoomFileReader
 
     /// <summary>Fills omitted vanilla bytes and applies the exit mask to the ROM destinations.</summary>
     private static void ResolveVanillaFields(JsonObject roomData, Dictionary<string, JsonElement> fields,
-        VanillaRoomData? vanillaRoomData, byte[]? mask, byte[]? destinations)
+        VanillaRoomData? vanillaRoomData, byte[]? mask, byte[]? destinations, bool isSecondarySegment)
     {
         int vanillaPalaceNumber = RoomDefinitionFields.ReadVanillaPalaceNumber(fields);
         var mapNumber = fields.GetValueOrDefault("vanillaMap");
@@ -345,9 +371,9 @@ public static class RoomFileReader
             throw new FormatException($"A vanilla ROM reference needs a vanillaMap from 0–{VanillaRoomData.LastMap}.");
         }
 
-        bool needsSideview = !fields.ContainsKey("sideview");
-        bool needsEnemies = !fields.ContainsKey("enemies");
-        bool needsItemBits = !fields.ContainsKey("itemPresenceBits");
+        bool needsSideview = !isSecondarySegment && !fields.ContainsKey("sideview");
+        bool needsEnemies = !isSecondarySegment && !fields.ContainsKey("enemies");
+        bool needsItemBits = !isSecondarySegment && !fields.ContainsKey("itemPresenceBits");
         if (vanillaRoomData == null && (destinations == null || needsSideview || needsEnemies || needsItemBits))
         {
             throw new FormatException("A base ROM is required to load this vanilla room.");

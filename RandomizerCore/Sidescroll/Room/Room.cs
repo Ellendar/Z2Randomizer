@@ -46,7 +46,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
 
     private int? cachedElevatorScreen;
 
-    private byte[] sideView;
+    private byte[] sideView = [];
     [JsonPropertyName("sideview"), JsonConverter(typeof(HexStringConverter))]
     public byte[] SideView
     {
@@ -61,11 +61,16 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
     public byte[]? MirrorSideView { get; set; }
 
     [JsonConverter(typeof(HexStringConverter))]
-    public byte[] Enemies { get; set; }
+    public byte[] Enemies { get; set; } = [];
 
     // Open slots carry ROM destinations in vanilla rooms for Palace.CreateTree.
     [JsonConverter(typeof(RoomConnectionConverter))]
     public byte[] Connections { get; set; }
+
+    // Convenient accessor to either the room itself or the primary linked room
+    private Room PrimaryRoom => !Enabled && LinkedRoom is { Enabled: true } primary ? primary : this;
+
+    private bool IsSecondarySegment => !Enabled && LinkedRoomName != null;
 
     /// <summary>The elevator command's page, or -1 if the room has no elevator connection.</summary>
     [JsonIgnore]
@@ -73,9 +78,11 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
     {
         get
         {
-            // A linked segment can share the elevator used by its companion's vertical exit.
-            bool usesElevator = HasUpExit || (HasDownExit && !HasDrop) || HasDroppableElevator || LinkedRoomName != null;
-            if (!usesElevator) { return -1; }
+            Room primary = PrimaryRoom;
+            if (primary != this) { return primary.ElevatorScreen; }
+
+            bool usesElevator = HasUpExit || (HasDownExit && !HasDrop);
+            if (!usesElevator && LinkedRoomName == null) { return -1; }
 
             return cachedElevatorScreen ??= TargetPalaceNumber == 7
                 ? FindElevatorScreen<GreatPalaceObject>()
@@ -187,7 +194,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
         : this(DeserializeDefinition(json))
     {
         int length = SideView.Length == 0 ? 0 : SideView[0];
-        if (length == 0 || SideView.Length != length)
+        if ((length == 0 && !IsSecondarySegment) || SideView.Length != length)
         {
             throw new JsonException($"Room length header {length} does not match actual length for sideview: {SideView.Length}");
         }
@@ -222,6 +229,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
             vanillaMap = null;
         }
         SetConnections(Connections);
+        if (IsSecondarySegment && SideView.Length == 0) { ItemPresenceBits = []; }
         if (MarioRequirements == null || MarioRequirements.IsEmpty())
         {
             MarioRequirements = LinkRequirements;
@@ -230,7 +238,14 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
 
     public string Serialize()
     {
-        return JsonSerializer.Serialize(this, RoomSerializationContext.Default.Room);
+        if (!IsSecondarySegment || SideView.Length != 0)
+        {
+            return JsonSerializer.Serialize(this, RoomSerializationContext.Default.Room);
+        }
+
+        var room = JsonSerializer.SerializeToNode(this, RoomSerializationContext.Default.Room)!.AsObject();
+        RoomDefinitionFields.RemovePrimaryRoomFields(room);
+        return room.ToJsonString();
     }
 
     public int CountExits()
@@ -402,13 +417,17 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
 
     internal int CountSmallKeys()
     {
-        SideviewEditable<PalaceObject> sideview = new(SideView);
+        var bytes = PrimaryRoom.SideView;
+        if (bytes.Length == 0) { return 0; }
+        SideviewEditable<PalaceObject> sideview = new(bytes);
         return sideview.Commands.Count(cmd => cmd.IsItem(RandomizerCore.Collectable.KEY) && GetItemBit(cmd.Page));
     }
 
     public int LockedDoors()
     {
-        SideviewEditable<PalaceObject> sv = new(SideView);
+        var bytes = PrimaryRoom.SideView;
+        if (bytes.Length == 0) { return 0; }
+        SideviewEditable<PalaceObject> sv = new(bytes);
         int doors = sv.Commands
             .Count(cmd => cmd.IsLockedDoor() &&
                           GetItemBit(cmd.Page));
@@ -458,7 +477,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
         sb.Append("Map: " + Map + " Name: " + Name + " Sideview: ");
         sb.Append(BitConverter.ToString(SideView).Replace("-", ""));
         sb.Append(" Enemies: ");
-        sb.Append(BitConverter.ToString(NewEnemies[0] == 0 ? Enemies : NewEnemies).Replace("-", ""));
+        sb.Append(BitConverter.ToString(NewEnemies is [> 0, ..] ? NewEnemies : Enemies).Replace("-", ""));
         return sb.ToString();
     }
 
@@ -798,22 +817,32 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
     {
         Room mirror = new(this);
 
-        SideviewEditable<S> sv = new(SideView);
-        int pages = sv.PageCount;
-
-        if (MirrorSideView != null)
+        if (!IsSecondarySegment && SideView.Length != 0)
         {
-            mirror.SideView = MirrorSideView.ToArray();
-        }
-        else
-        {
-            sv.Mirror();
-            mirror.SideView = sv.Finalize();
-        }
+            SideviewEditable<S> sv = new(SideView);
+            int pages = sv.PageCount;
 
-        var ee = new EnemiesEditable<E>(Enemies);
-        ee.Mirror(pages);
-        mirror.Enemies = ee.Finalize();
+            if (MirrorSideView != null)
+            {
+                mirror.SideView = MirrorSideView.ToArray();
+            }
+            else
+            {
+                sv.Mirror();
+                mirror.SideView = sv.Finalize();
+            }
+
+            var ee = new EnemiesEditable<E>(Enemies);
+            ee.Mirror(pages);
+            mirror.Enemies = ee.Finalize();
+
+            mirror.ItemPresenceBits = [(byte)(
+                 ((ItemPresenceBits[0] & 0b0001) != 0 ? 0b1000 : 0) |
+                 ((ItemPresenceBits[0] & 0b0010) != 0 ? 0b0100 : 0) |
+                 ((ItemPresenceBits[0] & 0b0100) != 0 ? 0b0010 : 0) |
+                 ((ItemPresenceBits[0] & 0b1000) != 0 ? 0b0001 : 0)
+            )];
+        }
 
         if (HasDrop && HasUpExit) { throw new Exception($"Cannot mirror room \"{Name}\" with both drop and an up elevator."); }
 
@@ -824,13 +853,6 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
             HasLeftExit ? (byte)0 : (byte)0xFC,
         ];
         mirror.SetConnections(mirroredConnections);
-
-        mirror.ItemPresenceBits = [(byte)(
-             ((ItemPresenceBits[0] & 0b0001) != 0 ? 0b1000 : 0) |
-             ((ItemPresenceBits[0] & 0b0010) != 0 ? 0b0100 : 0) |
-             ((ItemPresenceBits[0] & 0b0100) != 0 ? 0b0010 : 0) |
-             ((ItemPresenceBits[0] & 0b1000) != 0 ? 0b0001 : 0)
-        )];
 
         return mirror;
     }
@@ -847,7 +869,8 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
     {
         if (!CanGenerateKeys() || HasTag("NoKeyTransform")) { return false; }
 
-        SideviewEditable<PalaceObject> sv = new(SideView);
+        Room primary = PrimaryRoom;
+        SideviewEditable<PalaceObject> sv = new(primary.SideView);
         var minorItems = sv.Commands
             .Where(cmd => cmd.IsMinorItem()
                        && cmd.Extra != RandomizerCore.Collectable.KEY
@@ -860,7 +883,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
         }
 
         replacement.Extra = RandomizerCore.Collectable.KEY;
-        SideView = sv.Finalize();
+        primary.SideView = sv.Finalize();
         return true;
     }
 
@@ -868,8 +891,9 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
     {
         if (!CanGenerateKeys() || HasTag("NoKeyCreation")) { return false; }
 
-        SideviewEditable<PalaceObject> sv = new(SideView);
-        var ee = new EnemiesEditable<EnemiesPalace125>(Enemies);
+        Room primary = PrimaryRoom;
+        SideviewEditable<PalaceObject> sv = new(primary.SideView);
+        var ee = new EnemiesEditable<EnemiesPalace125>(primary.Enemies);
 
         var doors = sv.Commands.Where(cmd => cmd.IsLockedDoor());
         var items = sv.Commands.Where(cmd => cmd.IsItem());
@@ -890,7 +914,8 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
             {
                 var newKey = SideviewMapCommand<PalaceObject>.CreateCollectable(x, floor, RandomizerCore.Collectable.KEY);
                 sv.Commands.Add(newKey);
-                SideView = sv.Finalize();
+                primary.SideView = sv.Finalize();
+                primary.SetItemBit(x / 16, true);
                 return true;
             }
             return false;
@@ -902,7 +927,6 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
             int x = 5;
             if (TryCreateKey(solidGrid, x))
             {
-                SetItemBit(0, true);
                 return true;
             }
         }
@@ -913,7 +937,6 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
             int x = 58;
             if (TryCreateKey(solidGrid, x))
             {
-                SetItemBit(3, true);
                 return true;
             }
         }
@@ -926,7 +949,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
         ArgumentOutOfRangeException.ThrowIfGreaterThan(page, 3);
         ArgumentOutOfRangeException.ThrowIfNegative(page);
 
-        return (ItemPresenceBits[0] & (0b1000 >> page)) != 0;
+        return (PrimaryRoom.ItemPresenceBits[0] & (0b1000 >> page)) != 0;
     }
 
     public void SetItemBit(int page, bool value)

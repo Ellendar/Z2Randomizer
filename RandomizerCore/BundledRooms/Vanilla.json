@@ -861,7 +861,6 @@
     "vanillaPalaceNumber": 5,
     "vanillaMap": 50,
     "group": "vanilla",
-    "targetPalaceNumber": null,
     "connections": "0001"
   },
   {
@@ -1666,7 +1665,6 @@
     "vanillaMap": 45,
     "group": "vanilla",
     "tags": ["WalkthroughWall"],
-    "targetPalaceNumber": 7,
     "connections": "0101",
     "hasDrop": true,
     "requirements": ["GLOVE"]
@@ -1846,7 +1844,6 @@
     "vanillaMap": 41,
     "group": "vanilla",
     "tags": ["WalkthroughWall"],
-    "targetPalaceNumber": 7,
     "connections": "0001",
     "suppressWarnings": ["DropTilesInNonDropRoom"]
   },

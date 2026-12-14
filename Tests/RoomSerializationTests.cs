@@ -96,6 +96,61 @@ public class RoomSerializationTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void DisabledSegmentHasNoRoomDataWhenPrimaryIsInAnotherFile(bool hasOldFields)
+    {
+        const string primary = """
+            {"name":"Primary","author":"Test","linkedRoomName":"Secondary","targetPalaceNumber":7,
+             "connections":"1000","sideview":"04600F08","mirrorSideview":"04600F09",
+             "enemies":"035A04","itemPresenceBits":"0101"}
+            """;
+        const string secondary = """
+            name: Secondary
+            author: Test
+            linked_room_name: Primary
+            enabled: false
+            connections: "0001"
+            """;
+        const string oldFields = """
+
+            target_palace_number: 1
+            sideview: "ignored"
+            mirror_sideview: "ignored"
+            enemies: "ignored"
+            enemy_shuffle: []
+            item_presence_bits: "ignored"
+            """;
+        var rooms = new List<RoomValidationInput>();
+        var diagnostics = new List<RoomDiagnostic>();
+
+        RoomFileReader.Read([("secondary.yaml", secondary + (hasOldFields ? oldFields : "")),
+            ("primary.json", primary)], rooms, diagnostics);
+
+        Assert.IsEmpty(diagnostics, string.Join(Environment.NewLine, diagnostics));
+        var secondaryRoom = rooms[0].Room;
+        var enabled = rooms[1].Room;
+        Assert.AreEqual("Secondary", secondaryRoom.Name);
+        Assert.IsTrue(secondaryRoom.HasRightExit);
+        Assert.IsFalse(secondaryRoom.HasLeftExit);
+        Assert.IsNull(secondaryRoom.TargetPalaceNumber);
+        Assert.IsEmpty(secondaryRoom.SideView);
+        Assert.IsNull(secondaryRoom.MirrorSideView);
+        Assert.IsEmpty(secondaryRoom.Enemies);
+        Assert.IsEmpty(secondaryRoom.ItemPresenceBits);
+        Assert.AreEqual(7, enabled.TargetPalaceNumber);
+        Assert.AreEqual(0b0101, enabled.ItemPresenceBits[0]);
+        Assert.AreEqual("04600F08", Convert.ToHexString(enabled.SideView));
+        CollectionAssert.AreEqual(Convert.FromHexString("04600F09"), enabled.MirrorSideView);
+        Assert.AreEqual("035A04", Convert.ToHexString(enabled.Enemies));
+        using var serialized = JsonDocument.Parse(secondaryRoom.Serialize());
+        foreach (string field in new[] { "sideview", "mirrorSideview", "enemies", "targetPalaceNumber", "itemPresenceBits" })
+        {
+            Assert.IsFalse(serialized.RootElement.TryGetProperty(field, out _), field);
+        }
+    }
+
+    [TestMethod]
     public void OmittedOptionalFieldsMatchExplicitDefaultsInBothFormats()
     {
         const string explicitDefaults = """

@@ -123,13 +123,34 @@ internal static class RoomDefinitionFields
     internal static string? OverrideTarget(Dictionary<string, JsonElement> fields) =>
         fields.GetValueOrDefault("overrides") is { ValueKind: JsonValueKind.String } target ? target.GetString() : null;
 
+    internal static string? LinkedPrimaryName(Dictionary<string, JsonElement> fields) =>
+        fields.GetValueOrDefault("enabled").ValueKind == JsonValueKind.False &&
+        fields.GetValueOrDefault("linkedRoomName") is { ValueKind: JsonValueKind.String } linkedName &&
+        !string.IsNullOrWhiteSpace(linkedName.GetString()) ? linkedName.GetString() : null;
+
+    internal static IReadOnlyList<string> PrimaryRoomFields { get; } =
+        ["sideview", "mirrorSideview", "enemies", "enemyShuffle", "targetPalaceNumber", "itemPresenceBits"];
+
+    internal static void RemovePrimaryRoomFields(JsonObject room)
+    {
+        foreach (string field in PrimaryRoomFields) { room.Remove(field); }
+    }
+
+    internal static void CheckItemPresenceBits(Dictionary<string, JsonElement> fields)
+    {
+        if (fields.TryGetValue("itemPresenceBits", out var bits))
+        {
+            ReadMask(bits.ValueKind == JsonValueKind.String ? bits.GetString() : null, "itemPresenceBits");
+        }
+    }
+
     /// <summary>Checks the required name, author, sideview data, and enemy fields.</summary>
     /// <remarks>
     /// Vanilla definitions may leave their byte data for ROM lookup. Callers check
     /// targetPalaceNumber and connections separately and resolve inherited fields before
     /// applying this check to an override.
     /// </remarks>
-    internal static void CheckRequired(Dictionary<string, JsonElement> fields, bool vanilla)
+    internal static void CheckRequired(Dictionary<string, JsonElement> fields, bool vanilla, bool isSecondarySegment = false)
     {
         if (fields.GetValueOrDefault("name") is not { ValueKind: JsonValueKind.String } name ||
             string.IsNullOrWhiteSpace(name.GetString()))
@@ -141,8 +162,11 @@ internal static class RoomDefinitionFields
         {
             throw new FormatException("Room needs an author field.");
         }
-        CheckData("sideview");
-        CheckData("enemies");
+        if (!isSecondarySegment)
+        {
+            CheckData("sideview");
+            CheckData("enemies");
+        }
 
         void CheckData(string field)
         {
@@ -198,11 +222,6 @@ internal static class RoomDefinitionFields
             room.Add(canonicalName, converted);
         }
 
-        if (room.ContainsKey("itemPresenceBits"))
-        {
-            string? bits = room["itemPresenceBits"] is JsonValue value && value.TryGetValue<string>(out string? text) ? text : null;
-            ReadMask(bits, "itemPresenceBits");
-        }
         NormalizeLegacyVanillaOrigin(input, room);
         if (input.ContainsKey("hasBoss") || input.ContainsKey("isThunderBirdRoom"))
         {

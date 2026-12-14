@@ -275,9 +275,6 @@
     "linkedRoomName": "Top-Bottom Segmented Item Room A1",
     "enabled": false,
     "tags": ["SGL"],
-    "targetPalaceNumber": null,
-    "sideview": "3B600F08D00ED20843004409602FD10DD200502E4145310F0023C1687C1224157C3305A2216172F15080F1D205D204D302D300440057097020D10E",
-    "enemies": "0772D970593CC5",
     "connections": "1100"
   },
   {
@@ -297,9 +294,6 @@
     "linkedRoomName": "Left-Right Segmented Item Room A1",
     "enabled": false,
     "tags": ["SGL"],
-    "targetPalaceNumber": null,
-    "sideview": "31600F08F75000F1D500A2454100900F0083C14500D40E8605D708207340234700D302D304D3045077D200A0418109D104",
-    "enemies": "057B997559",
     "connections": "0110"
   },
   {
@@ -913,12 +907,8 @@
     "overrides": "L7 Bottom Side",
     "enabled": false,
     "tags": ["SGL"],
-    "targetPalaceNumber": 7,
-    "sideview": "166005081023D408609E6F9F8B3190C1D280639CDD0E",
-    "enemies": "090B567E4508800496",
     "connections": "0001",
     "hasDrop": false,
-    "itemPresenceBits": "1111",
     "requirements": []
   },
   {
@@ -941,9 +931,6 @@
     "overrides": "Reverse L7 Bottom Side",
     "enabled": false,
     "tags": ["SGL"],
-    "targetPalaceNumber": 7,
-    "sideview": "18600E08E100D080609C6D9FD308803190C16D9EDF051023",
-    "enemies": "090B56718508400496",
     "connections": "1000",
     "hasDrop": false,
     "requirements": []

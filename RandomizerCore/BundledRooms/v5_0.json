@@ -36,9 +36,6 @@
     "linkedRoomName": "Elevator peek item room Left",
     "enabled": false,
     "group": "V5_0",
-    "targetPalaceNumber": null,
-    "sideview": "37600E08D00848096020217F407F602FD2082E8BA54671C2940F00D20FF25000F1B071D208430022C8420022C8420022C8420022C84200",
-    "enemies": "0774D879447C18",
     "connections": "0011"
   },
   {
@@ -154,9 +151,6 @@
     "linkedRoomName": "P5 Item Peek Room Right",
     "enabled": false,
     "group": "V5_0",
-    "targetPalaceNumber": null,
-    "sideview": "19600808E1006D0980C2D50FD508A045910F0083C1D57E8105",
-    "enemies": "091E067A0C785A4D45",
     "connections": "1000"
   },
   {

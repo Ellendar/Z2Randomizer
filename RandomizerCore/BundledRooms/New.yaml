@@ -13,9 +13,6 @@
   author: aaron2u2
   linked_room_name: aaron2u2 Segmented Drop/Lava LEFT
   enabled: false
-  target_palace_number: null
-  sideview: "18600E10DA80505D6001B8F5D60FDF80F014505D6D02D10E"
-  enemies: "0D4A1644D75E0E5C8E0C860E06"
   connections: "0001"
 
 - name: Rebo Dropthrough Item Room

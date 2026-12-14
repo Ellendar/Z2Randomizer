@@ -38,7 +38,9 @@ try
     var canonicalNames = fieldOrder.Keys.ToDictionary(name => name, StringComparer.OrdinalIgnoreCase);
     // Explicit inputs can be used as bundled rooms or as loose rooms, which have different group defaults.
     RoomGroup? defaultGroup = explicitFiles ? null : RoomDefinitionFields.DefaultGroup;
-    var outputRooms = (explicitFiles ? rooms : SelectBundledRooms(rooms))
+    var selectedRooms = explicitFiles ? rooms : SelectBundledRooms(rooms);
+    RemoveSecondarySegmentFields(selectedRooms);
+    var outputRooms = selectedRooms
         .Select(room => OrderedFields(room, fieldOrder, canonicalNames, defaultGroup))
         .ToArray();
     byte[] bytes = extension == ".json" ? WriteJson(outputRooms) : WriteYaml(outputRooms);
@@ -133,10 +135,12 @@ static Dictionary<string, JsonElement> ReadRoom(JsonElement definition, bool yam
     var element = JsonSerializer.SerializeToElement(normalized, JsonNodeContext.Default.JsonObject);
     var fields = RoomDefinitionFields.Read(element);
     bool vanilla = RoomDefinitionFields.IsVanilla(fields);
+    bool isSecondarySegment = RoomDefinitionFields.LinkedPrimaryName(fields) != null;
+    if (!isSecondarySegment) { RoomDefinitionFields.CheckItemPresenceBits(fields); }
     if (RoomDefinitionFields.OverrideTarget(fields) == null)
     {
-        RoomDefinitionFields.CheckRequired(fields, vanilla);
-        RoomDefinitionFields.ReadTargetPalaceNumber(fields);
+        RoomDefinitionFields.CheckRequired(fields, vanilla, isSecondarySegment);
+        if (!isSecondarySegment) { RoomDefinitionFields.ReadTargetPalaceNumber(fields); }
         if (vanilla) { RoomDefinitionFields.ReadVanillaPalaceNumber(fields); }
         if (!fields.ContainsKey("connections")) { throw new FormatException("A base room needs connections."); }
         }
@@ -161,7 +165,7 @@ static List<Dictionary<string, JsonElement>> SelectBundledRooms(List<Dictionary<
             room.GetValueOrDefault("enabled").ValueKind != JsonValueKind.False)
         .Select(room => room["name"].GetString()!).ToHashSet(StringComparer.Ordinal);
 
-    // Keep dependencies of retained rooms, including override chains and disabled companions.
+    // Keep dependencies of retained rooms, including override chains and disabled linked rooms.
     // A disabled linked pair does not keep itself alive merely by naming each other.
     bool addedDependency;
     do
@@ -183,6 +187,32 @@ static List<Dictionary<string, JsonElement>> SelectBundledRooms(List<Dictionary<
     while (addedDependency);
 
     return rooms.Where(room => includedNames.Contains(room["name"].GetString()!)).ToList();
+}
+
+static void RemoveSecondarySegmentFields(List<Dictionary<string, JsonElement>> rooms)
+{
+    var roomsByName = rooms.Where(room => room.GetValueOrDefault("name").ValueKind == JsonValueKind.String)
+        .ToLookup(room => room["name"].GetString(), StringComparer.Ordinal);
+    foreach (var room in rooms)
+    {
+        if (RoomDefinitionFields.LinkedPrimaryName(room) is not { } primaryName ||
+            room.GetValueOrDefault("name") is not { ValueKind: JsonValueKind.String } name ||
+            roomsByName[name.GetString()].Count() != 1) { continue; }
+
+        var candidates = roomsByName[primaryName];
+        if (candidates.Count() != 1) { continue; }
+        var primary = candidates.First();
+        if (primary.GetValueOrDefault("linkedRoomName") is not { ValueKind: JsonValueKind.String } linkedName ||
+            !string.Equals(linkedName.GetString(), name.GetString(), StringComparison.Ordinal)) { continue; }
+
+        // An override can inherit its enabled state from a definition outside the input.
+        var enabled = primary.GetValueOrDefault("enabled").ValueKind;
+        bool primaryEnabled = enabled == JsonValueKind.True ||
+            (enabled == JsonValueKind.Undefined && RoomDefinitionFields.OverrideTarget(primary) == null);
+        if (!primaryEnabled) { continue; }
+
+        foreach (string field in RoomDefinitionFields.PrimaryRoomFields) { room.Remove(field); }
+    }
 }
 
 static KeyValuePair<string, JsonElement>[] OrderedFields(Dictionary<string, JsonElement> fields,
