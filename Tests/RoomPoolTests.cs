@@ -157,7 +157,7 @@ public class RoomPoolTests
             bool compatible = palace is 3 or 4 or 6;
             var copy = palaceRooms.CopyRoomsEligibleForPalace(palace);
             Assert.AreEqual(compatible, copy.GetRoomByName(primary.Name) != null);
-            Assert.AreEqual(compatible, copy.GetRoomByName(secondary.Name) != null);
+            Assert.IsNotNull(copy.GetRoomByName(secondary.Name));
 
             RoomPool[] pools =
             [
@@ -173,7 +173,7 @@ public class RoomPoolTests
     }
 
     [TestMethod]
-    public void CopyRoomsEligibleForPalace_UsesThePrimaryFinalBossRestrictionForBothSegments()
+    public void CopyRoomsEligibleForPalace_ChecksBothSegmentsIndividually()
     {
         var primary = CreateMockRoom("Final boss primary", RoomGroup.V4_0, isBossRoom: true, linkedRoomName: "Secondary");
         var secondary = CreateMockRoom("Secondary", RoomGroup.NONE, enabled: false, linkedRoomName: primary.Name);
@@ -183,7 +183,7 @@ public class RoomPoolTests
         {
             var copy = palaceRooms.CopyRoomsEligibleForPalace(palace);
             Assert.AreEqual(palace < 6, copy.GetRoomByName(primary.Name) != null);
-            Assert.AreEqual(palace < 6, copy.GetRoomByName(secondary.Name) != null);
+            Assert.AreEqual(palace < 7, copy.GetRoomByName(secondary.Name) != null);
         }
     }
 
@@ -918,7 +918,7 @@ public class RoomPoolTests
     }
 
     [TestMethod]
-    public void CopyRoomsEligibleForPalace_KeepsGreatPalaceRoomsAndLinkedSegments()
+    public void CopyRoomsEligibleForPalace_KeepsEligibleDisabledRoomsAcrossGroups()
     {
         var regular = CreateMockRoom("Regular", RoomGroup.V4_0);
         var stub = CreateMockRoom("Stub", RoomGroup.STUBS, hasUpExit: true);
@@ -926,16 +926,19 @@ public class RoomPoolTests
             linkedRoomName: "Secondary");
         var bundled = new PalaceRooms([regular, stub, primary]);
         var secondary = CreateMockRoom("Secondary", RoomGroup.NONE, enabled: false, linkedRoomName: primary.Name);
-        var gpRoom = CreateMockRoom("GP room", RoomGroup.NONE, palaceNumber: 7);
-        var combined = new PalaceRooms(bundled, [.. bundled.RoomsInInputOrder, secondary, gpRoom]);
+        var gpRoom = CreateMockRoom("GP room", RoomGroup.CUSTOM, palaceNumber: 7, enabled: false);
+        var disabledOverride = CreateMockRoom("GP override", RoomGroup.NONE, palaceNumber: 7, enabled: false);
+        disabledOverride.Overrides = gpRoom.Name;
+        var combined = new PalaceRooms(bundled, [.. bundled.RoomsInInputOrder, secondary, gpRoom, disabledOverride]);
 
         var copy = combined.CopyRoomsEligibleForPalace(7);
 
-        copy.RoomsInInputOrder.Select(room => room.Name).Should().Equal("GP primary", "Secondary", "GP room");
+        copy.RoomsInInputOrder.Select(room => room.Name).Should().Equal("GP primary", "GP room", "GP override");
         copy.BundledRooms.RoomsInInputOrder.Select(room => room.Name).Should().Equal("GP primary");
         copy.GetRoomByName(primary.Name).Should().BeSameAs(copy.BundledRooms.GetRoomByName(primary.Name));
         copy.GetRoomByName(primary.Name).Should().NotBeSameAs(primary);
-        copy.GetRoomByName(secondary.Name)!.Enabled.Should().BeFalse();
+        copy.GetRoomByName(gpRoom.Name)!.Enabled.Should().BeFalse();
+        copy.GetRoomByName(disabledOverride.Name)!.Overrides.Should().Be(gpRoom.Name);
     }
 
     [TestMethod]

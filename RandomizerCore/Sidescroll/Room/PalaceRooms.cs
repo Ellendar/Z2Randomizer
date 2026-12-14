@@ -166,40 +166,26 @@ public partial class PalaceRooms
     }
 
     /// <summary>
-    /// Copies rooms eligible for the specified palace, along with their linked segments.
+    /// Copies all rooms (including all groups regardless of props) eligible for
+    /// the specified palace. Disabled rooms will be included. (This is before
+    /// room pool filtering is applied.)
     /// </summary>
     /// <remarks>
-    /// The copied room set is used to apply <see cref="RoomPoolSpec"/> rules.
-    /// It retains eligible disabled overrides so rules can select them.
+    /// Disabled rooms are needed for linked rooms and for overriding rooms.
+    /// An overriding room may itself be disabled in order to set the target
+    /// room as disabled, and must thus still be included at this stage.
+    ///
+    /// The copied room set is used as a base to apply <see cref="RoomPoolSpec"/> rules onto.
     /// </remarks>
     internal PalaceRooms CopyRoomsEligibleForPalace(int palaceNumber)
     {
-        var roomsToCopy = new HashSet<Room>(ReferenceEqualityComparer.Instance);
-        foreach (var room in RoomsInInputOrder)
-        {
-            var linkedRoom = GetLinkedRoom(room);
-            bool followsPrimary = !room.Enabled && linkedRoom?.Enabled == true;
-            bool isOverride = room.Overrides != null;
-            // A secondary segment follows its primary. An override can also be
-            // selected on its own to exclude its base.
-            if (followsPrimary && !isOverride) { continue; }
-
-            if (!room.InPoolForPalace(palaceNumber)) { continue; }
-
-            roomsToCopy.Add(room);
-            if (linkedRoom != null)
-            {
-                roomsToCopy.Add(linkedRoom);
-            }
-        }
-
-        var copies = new List<Room>(roomsToCopy.Count);
+        var copies = new List<Room>();
         int bundledCount = bundledRooms?.RoomsInInputOrder.Count ?? 0;
         int bundledCopyCount = 0;
         for (int index = 0; index < RoomsInInputOrder.Count; index++)
         {
             var room = RoomsInInputOrder[index];
-            if (!roomsToCopy.Contains(room)) { continue; }
+            if (!room.InPoolForPalace(palaceNumber)) { continue; }
             copies.Add(new Room(room));
             if (index < bundledCount) { bundledCopyCount++; }
         }
