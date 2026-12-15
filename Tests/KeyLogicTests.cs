@@ -496,6 +496,30 @@ public class KeyLogicTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void KeySolverReservesPagesFromEnemyLayoutAlternatives(bool shufflePalaceEnemies)
+    {
+        var entrance = MakeKeyPlacementRoom("E", isEntrance: true);
+        entrance.TargetPalaceNumber = 1;
+        entrance.EnemyShuffle = new RoomEnemyLayout(
+            [new RoomEnemyChoice([[], [new RoomEnemySelection(7, 9, null, "STRIKE_FOR_RED_JAR", [], null)]])]);
+        var door = MakeRoom("Door", lockedDoors: 1);
+        entrance.Right = door;
+        var palace = MakePalace(entrance, door);
+        var props = new RandomizerProperties
+        {
+            KeyLogic = KeyLogicOption.KEYS_PER_PALACE_SOLVABLE,
+            BossItem = false,
+            ShufflePalaceEnemies = shufflePalaceEnemies,
+        };
+        var generator = new ReconstructedPalaceGenerator(System.Threading.CancellationToken.None);
+
+        Assert.IsFalse(generator.AddKeysForKeyLogic(props, palace, createKeys: true, r: new Random(0)));
+        Assert.IsNull(entrance.GeneratedEnemies);
+    }
+
+    [TestMethod]
     public void TransmutationAcrossRoomsPrecedesFloorPlacement()
     {
         // Try several shuffles so either room can be considered first.

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using YamlDotNet.Core;
+using Z2Randomizer.RandomizerCore.Enemy;
 using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Room;
@@ -30,7 +31,8 @@ internal sealed record RoomFileInput(string Filename, string Content, VanillaRoo
 /// for layout, duplicate-name, and linked-room checks.
 ///
 /// The reader resolves inherited field values. The overriding definition uses
-/// its own group or the file default and keeps the base's palaceNumber.
+/// its own <see cref="Room.Group"/> or the file default and keeps the base's
+/// <see cref="Room.TargetPalaceNumber"/>.
 /// RoomPool subsequently applies pool settings, selects overrides, and removes
 /// their bases from the pool.
 /// </remarks>
@@ -319,7 +321,8 @@ public static class RoomFileReader
             {
                 roomData["connections"] = RoomDefinitionFields.FormatConnections(connections!);
             }
-            return roomData.Deserialize(RoomSerializationContext.Default.Room)!;
+            var enemyGroup = roomData["targetPalaceNumber"]?.GetValue<int>() == 7 ? EnemyGroup.PalaceGp : EnemyGroup.PalaceRegular;
+            return roomData.Deserialize(RoomSerializationContext.GetRoomTypeInfo(enemyGroup))!;
         }
 
         private bool HasEnabledLinkedPrimary(Dictionary<string, JsonElement> fields)
@@ -346,7 +349,9 @@ public static class RoomFileReader
                 (isSecondarySegment || fields.ContainsKey("targetPalaceNumber")) &&
                 (RoomDefinitionFields.IsVanilla(fields, defaultGroup)
                     ? fields.ContainsKey("vanillaMap") && fields.ContainsKey("vanillaPalaceNumber")
-                    : isSecondarySegment || fields.ContainsKey("sideview") && fields.ContainsKey("enemies"));
+                    : isSecondarySegment || fields.ContainsKey("sideview") &&
+                        (fields.GetValueOrDefault("enemies").ValueKind == JsonValueKind.String ||
+                         fields.GetValueOrDefault("enemyShuffle").ValueKind == JsonValueKind.Array));
         }
 
         private void Report(RoomDefinition definition, string id, RoomDiagnosticSeverity severity, string message) =>

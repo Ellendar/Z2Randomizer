@@ -9,6 +9,15 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>Builds a palace graph by assigning each room exit a random destination.</summary>
+/// <remarks>
+/// Each exit independently chooses a compatible destination, allowing
+/// one-way links and multiple exits to lead to the same room. The
+/// generator then tries to redirect exits from reachable rooms to
+/// rooms the entrance cannot reach. It validates the resulting graph
+/// with backtracking allowed. Selects special rooms and samples
+/// normal rooms before assigning exits.
+/// </remarks>
 internal class ChaosPalaceGenerator : PalaceGenerator
 {
     protected static readonly Logger logger = LogManager.GetCurrentClassLogger();

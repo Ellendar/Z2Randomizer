@@ -8,6 +8,13 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>Base class for palace generators that place rooms on a coordinate grid.</summary>
+/// <remarks>
+/// Provides shared finalization for <see cref="SequentialPlacementCoordinatePalaceGenerator"/>
+/// and <see cref="ShapeFirstCoordinatePalaceGenerator"/>. It places any remaining
+/// special rooms by replacement, restores separate segments of linked rooms, and
+/// checks reachability.
+/// </remarks>
 public abstract class CoordinatePalaceGenerator : PalaceGenerator
 {
     private static readonly RoomExitType[] PRIORITY_ROOM_SHAPES = [RoomExitType.DROP_STUB, RoomExitType.DROP_T];

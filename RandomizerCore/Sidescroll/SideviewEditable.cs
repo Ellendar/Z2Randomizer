@@ -414,6 +414,13 @@ public class SideviewEditable<T> : SideviewEditableBase<SideviewMapCommand<T>> w
     }
 }
 
+/// <summary>Combines sideview solid grids and finds openings and positions with floor support.</summary>
+/// <remarks>
+/// A solid grid represents sideview terrain as room tiles indexed by <c>[x, y]</c>,
+/// with <c>true</c> marking a solid tile. Enemy placement uses the grid to check
+/// clearance and find positions above a floor. Room validation uses it to check
+/// openings at exits, elevator shafts, and drop zones.
+/// </remarks>
 public static class SolidGridHelper
 {
     public static bool[,] GridUnion(bool[,] gridA, bool[,] gridB)
@@ -451,8 +458,18 @@ public static class SolidGridHelper
     /// </summary>
     public static bool AreaIsOpen(bool[,] solidGrid, int x, int y, int w, int h)
     {
-        var xEnd = Math.Min(x + w, solidGrid.GetLength(0));
-        var yEnd = Math.Min(y + h, solidGrid.GetLength(1));
+        ArgumentOutOfRangeException.ThrowIfNegative(x);
+        ArgumentOutOfRangeException.ThrowIfNegative(y);
+        ArgumentOutOfRangeException.ThrowIfNegative(w);
+        ArgumentOutOfRangeException.ThrowIfNegative(h);
+
+        if (x > solidGrid.GetLength(0) - w || y > solidGrid.GetLength(1) - h)
+        {
+            return false;
+        }
+
+        int xEnd = x + w;
+        int yEnd = y + h;
         for (int i = x; i < xEnd; i++)
         {
             for (int j = y; j < yEnd; j++)

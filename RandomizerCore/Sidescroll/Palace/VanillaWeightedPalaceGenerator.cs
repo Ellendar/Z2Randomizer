@@ -6,6 +6,16 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>Weights the Random Walk generation to approximate the proportions of each vanilla palace.</summary>
+/// <remarks>
+/// Direction weights favor horizontal steps in palaces 1–6. For
+/// regular palaces, shape validation limits vertical passages,
+/// four-way junctions, and detours from the shortest routes between
+/// the entrance, boss, and item rooms. Item rooms use dead ends. When
+/// the palace does not continue after the boss, the minimum boss
+/// distance is based on the vanilla distance and scaled to the
+/// requested palace length.
+/// </remarks>
 public class VanillaWeightedPalaceGenerator : RandomWalkCoordinatePalaceGenerator
 {
     private static readonly TableWeightedRandom<int>[] WeightedRandomDirections = [

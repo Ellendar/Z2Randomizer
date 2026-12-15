@@ -47,6 +47,30 @@ public class RoomValidatorTests
     }
 
     [TestMethod]
+    [DataRow("BARBA", 15, "01", "BossOnDefeatPage")]
+    [DataRow("STRIKE_FOR_RED_JAR_OR_IRON_KNUCKLE", 15, "01", "BossDefeatPageOccupied")]
+    [DataRow("BARBA", 16, "01", null)]
+    [DataRow("BARBA", 16, "037B21", "BossOnDefeatPage")]
+    public void BossRoomReservesPageZeroInEveryEnemyShuffleAlternative(string enemy, int x, string enemies, string? expectedError)
+    {
+        var room = CreateRoom();
+        room.Boss = Boss.BARBA;
+        room.TargetPalaceNumber = 6;
+        room.Enemies = Convert.FromHexString(enemies);
+        var selection = new RoomEnemySelection(x, 9, null, enemy, [], null);
+        var barba = new RoomEnemySelection(20, 9, null, "BARBA", [], null);
+        room.EnemyShuffle = new RoomEnemyLayout([new RoomEnemyChoice([
+            [barba],
+            enemy == "BARBA" ? [selection] : [barba, selection]
+        ])]);
+
+        var errors = RoomValidator.Validate([new(room, "barba.json")])
+            .Where(diagnostic => diagnostic.Severity == RoomDiagnosticSeverity.Error)
+            .Select(diagnostic => diagnostic.Id).ToArray();
+        CollectionAssert.AreEqual(expectedError is null ? Array.Empty<string>() : new[] { expectedError }, errors);
+    }
+
+    [TestMethod]
     [DataRow("01", false)]
     [DataRow("039022", true)]
     public void GenericBossRoomValidationChecksItsPossibleDestinations(string enemies, bool expectedBossError)

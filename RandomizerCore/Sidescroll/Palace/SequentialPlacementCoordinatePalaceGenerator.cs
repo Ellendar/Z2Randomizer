@@ -9,6 +9,17 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>Chooses and connects rooms as it builds the palace graph.</summary>
+/// <remarks>
+/// Starts at the entrance and tracks the open coordinates created by placed
+/// rooms. It picks a candidate from the room pool and tries it at the open
+/// coordinate with the most compatible neighboring exits. Each placement
+/// connects rooms and can open new coordinates for later placements.
+///
+/// Once the main layout is placed, the generator fills remaining open exits
+/// with dead-end rooms. It then uses <see cref="CoordinatePalaceGenerator"/>
+/// to place special rooms and check reachability.
+/// </remarks>
 public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGenerator
 {
     public static int[] dropFailureCounts = [0, 0, 0, 0, 0, 0, 0];

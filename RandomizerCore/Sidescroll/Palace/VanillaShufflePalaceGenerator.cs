@@ -5,6 +5,14 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>Builds the vanilla palace, then shuffles where its exits lead.</summary>
+/// <remarks>
+/// Starts with the room graph produced by <see cref="VanillaPalaceGenerator"/>.
+/// <see cref="Palace.ShuffleRooms"/> swaps destinations within each exit
+/// direction and shuffles drops separately. The generator retries until the
+/// graph passes reachability, drop, and Great Palace checks or reaches its
+/// attempt limit.
+/// </remarks>
 public class VanillaShufflePalaceGenerator() : VanillaPalaceGenerator()
 {
     internal override async Task<Palace> GeneratePalace(RandomizerProperties props, RoomPool rooms, Random r, int roomCount, int palaceNumber, int attempt)

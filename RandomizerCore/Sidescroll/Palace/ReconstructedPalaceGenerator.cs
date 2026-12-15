@@ -10,6 +10,15 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>Builds a palace graph by matching room exits directly.</summary>
+/// <remarks>
+/// Selects the entrance, boss room, and any item or Thunderbird rooms first.
+/// It adds rooms from the room pool by matching horizontal exits, elevators,
+/// and drops to compatible openings. As it approaches the target room count,
+/// it connects remaining open exits between rooms already in the graph.
+/// Once the exits are connected, it shuffles their destinations and checks
+/// reachability and other palace requirements.
+/// </remarks>
 public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerator
 {
 

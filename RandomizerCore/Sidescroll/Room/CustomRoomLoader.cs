@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>The loaded room set, when available, and the load diagnostics.</summary>
 public sealed record CustomRoomLoadResult(PalaceRooms? Rooms, IReadOnlyList<RoomDiagnostic> Diagnostics)
 {
     public string? LoadedRoomsHash { get; } = Rooms is { } rooms
@@ -19,6 +20,10 @@ public sealed record CustomRoomLoadResult(PalaceRooms? Rooms, IReadOnlyList<Room
         string.Join(Environment.NewLine, Diagnostics.Where(d => d.Severity == RoomDiagnosticSeverity.Error)));
 }
 
+/// <summary>
+/// Loads custom room definitions alongside bundled rooms and validates the
+/// combined room set and its pool overrides.
+/// </summary>
 public static class CustomRoomLoader
 {
     public const string SpecFilename = "CustomRoomPool.yaml";

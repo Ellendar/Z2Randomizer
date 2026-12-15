@@ -197,7 +197,7 @@ public class CustomRoomLoaderTests
         CollectionAssert.AreEqual(original.SideView, replacement.SideView);
         CollectionAssert.AreEqual(original.Connections, replacement.Connections);
         CollectionAssert.AreEqual(new byte[] { 1 }, replacement.Enemies);
-        Assert.IsTrue(original.Enemies.Length > 1);
+        Assert.IsTrue(original.Enemies!.Length > 1);
 
         var props = new RandomizerProperties
         {
@@ -322,7 +322,7 @@ public class CustomRoomLoaderTests
         var effective = errors.Single(d => d.Id == "InvalidEnemies");
         Assert.AreEqual("CustomRoomPool.yaml", effective.Source);
         Assert.AreEqual("triforceOfCourage M5", effective.RoomName);
-        Assert.AreNotEqual(1, bundled.GetRoomByName("triforceOfCourage M5")!.Enemies.Length);
+        Assert.AreNotEqual(1, bundled.GetRoomByName("triforceOfCourage M5")!.Enemies!.Length);
     }
 
     [TestMethod]

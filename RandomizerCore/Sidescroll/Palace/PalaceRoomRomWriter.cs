@@ -9,13 +9,18 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>
+/// Emits palace sideview and enemy data for the assembly linker and writes
+/// room connections and item-room collectables to the ROM.
+/// </summary>
 internal static class PalaceRoomRomWriter
 {
     private const byte OUTSIDE_ROOM_EXIT = 0b11111100;
     private const int ItemPresenceTableLength = 0x20;
 
     /// <summary>Emits room data and symbolic sideview pointers for the assembly linker.</summary>
-    internal static AsmModule BuildRoomDataModule(IReadOnlyList<Palace> palaces, ROM rom, bool hardCarock)
+    /// <remarks>Call after <see cref="Palace.RandomizeEnemies"/> has populated the enabled rooms.</remarks>
+    internal static AsmModule BuildRoomDataModule(IReadOnlyList<Palace> palaces, ROM rom)
     {
         SeparateItemRoomSideviews(palaces);
         var module = new AsmModule();
@@ -29,8 +34,8 @@ internal static class PalaceRoomRomWriter
         // Regular palaces share the enemy data region. Great Palace has its own.
         var normalRooms = palaces.Where(palace => palace.Number < 7).SelectMany(palace => palace.AllRooms);
         var greatPalaceRooms = palaces.Where(palace => palace.Number == 7).SelectMany(palace => palace.AllRooms);
-        WriteRoomGroup(module, normalRooms, "Sideview_", Enemies.NormalPalaceEnemyAddr, itemPresenceTables, hardCarock);
-        WriteRoomGroup(module, greatPalaceRooms, "SideviewGP_", Enemies.GPEnemyAddr, itemPresenceTables, hardCarock);
+        WriteRoomGroup(module, normalRooms, "Sideview_", Enemies.NormalPalaceEnemyAddr, itemPresenceTables);
+        WriteRoomGroup(module, greatPalaceRooms, "SideviewGP_", Enemies.GPEnemyAddr, itemPresenceTables);
 
         module.Segment("PRG5");
         foreach (var (group, itemPresenceBits) in itemPresenceTables)
@@ -62,7 +67,7 @@ internal static class PalaceRoomRomWriter
     }
 
     private static void WriteRoomGroup(AsmModule module, IEnumerable<Room> rooms, string labelPrefix, int enemyAddress,
-        Dictionary<PalaceGrouping, byte[]> itemPresenceTables, bool hardCarock)
+        Dictionary<PalaceGrouping, byte[]> itemPresenceTables)
     {
         var sideviews = rooms.Where(room => room.Enabled)
             .GroupBy(room => room.SideView, new Util.StandardByteArrayEqualityComparer());
@@ -80,9 +85,9 @@ internal static class PalaceRoomRomWriter
                 PalaceGrouping group = GetPalaceGroup(room);
                 WriteSideviewPointer(module, group, room.Map, label);
                 SetRoomItemPresenceBits(itemPresenceTables[group], room.Map, room.ItemPresenceBits[0]);
-                room.PrepareEnemiesForPalace(hardCarock);
-                WriteEnemies(module, group, room.Map, enemyAddress, room.NewEnemies);
-                enemyAddress += room.NewEnemies.Length;
+                byte[] enemies = room.GeneratedEnemies!.Bytes;
+                WriteEnemies(module, group, room.Map, enemyAddress, enemies);
+                enemyAddress += enemies.Length;
             }
         }
     }

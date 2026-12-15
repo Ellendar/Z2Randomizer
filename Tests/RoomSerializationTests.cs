@@ -136,15 +136,16 @@ public class RoomSerializationTests
         Assert.IsNull(secondaryRoom.TargetPalaceNumber);
         Assert.IsEmpty(secondaryRoom.SideView);
         Assert.IsNull(secondaryRoom.MirrorSideView);
-        Assert.IsEmpty(secondaryRoom.Enemies);
+        Assert.IsNull(secondaryRoom.Enemies);
+        Assert.IsNull(secondaryRoom.EnemyShuffle);
         Assert.IsEmpty(secondaryRoom.ItemPresenceBits);
         Assert.AreEqual(7, enabled.TargetPalaceNumber);
         Assert.AreEqual(0b0101, enabled.ItemPresenceBits[0]);
         Assert.AreEqual("04600F08", Convert.ToHexString(enabled.SideView));
         CollectionAssert.AreEqual(Convert.FromHexString("04600F09"), enabled.MirrorSideView);
-        Assert.AreEqual("035A04", Convert.ToHexString(enabled.Enemies));
+        Assert.AreEqual("035A04", Convert.ToHexString(enabled.Enemies!));
         using var serialized = JsonDocument.Parse(secondaryRoom.Serialize());
-        foreach (string field in new[] { "sideview", "mirrorSideview", "enemies", "targetPalaceNumber", "itemPresenceBits" })
+        foreach (string field in new[] { "sideview", "mirrorSideview", "enemies", "enemyShuffle", "targetPalaceNumber", "itemPresenceBits" })
         {
             Assert.IsFalse(serialized.RootElement.TryGetProperty(field, out _), field);
         }
@@ -259,7 +260,7 @@ public class RoomSerializationTests
             Name = "Room to copy",
             SideView = [4, 0x60, 0x0F, 0x08],
             Enemies = [1],
-            NewEnemies = [1],
+            GeneratedEnemies = new GeneratedEnemyData([1]),
             ItemPresenceBits = [0x0F],
             Priority = 7,
             Tags = ["Custom"],
@@ -278,7 +279,7 @@ public class RoomSerializationTests
         Assert.IsTrue(copy.HasUpExit);
         Assert.IsFalse(copy.HasDownExit);
         Assert.IsNull(copy.Left);
-        CollectionAssert.AreEqual(new byte[1], copy.NewEnemies);
+        Assert.IsNull(copy.GeneratedEnemies);
 
         copy.Connections[2] = 0xFC;
         copy.Tags.Clear();

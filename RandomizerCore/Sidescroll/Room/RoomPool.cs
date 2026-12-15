@@ -6,6 +6,10 @@ using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>
+/// Builds and maintains the room candidates for a palace, including linked rooms
+/// and fallback (stub) rooms.
+/// </summary>
 public class RoomPool
 {
     public List<Room> NormalRooms { get; protected set; } = [];

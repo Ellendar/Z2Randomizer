@@ -5,7 +5,6 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 using Z2Randomizer.RandomizerCore.Diagnostics;
 using Z2Randomizer.RandomizerCore.Enemy;
 
@@ -13,7 +12,11 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
-public partial class Palace(int number, bool palaceItemsAreShufflable)
+/// <summary>
+/// Holds the rooms and connections for one palace and handles reachability,
+/// key placement, and enemy and small-item randomization.
+/// </summary>
+public class Palace(int number, bool palaceItemsAreShufflable)
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
     private const double DROPS_CAN_LEAD_TO_BOSS_CHANCE = 0.4;
@@ -1165,37 +1168,114 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         }
     }
 
+    internal int EnemyBudget(bool shufflePalaceEnemies) =>
+        AllRooms.Where(room => room.Enabled).Sum(room => room.EnemyBytesLength(shufflePalaceEnemies));
+
     public void RandomizeEnemies(RandomizerProperties props, Random r)
     {
-        int count = 0;
-        int ENEMY_SHUFFLE_LIMIT = 10;
+        const int duplicateRerollLimit = 100;
         var primaryRooms = AllRooms.Where(room => room.Enabled).ToArray();
-        foreach (Room room in primaryRooms)
+
+        PlaceInitialEnemies();
+        if (props.NoDuplicateRooms)
         {
-            room.NewEnemies = PalaceEnemyShuffler.Shuffle(room, props.MixLargeAndSmallEnemies, props.GeneratorsAlwaysMatch, r);
-            if (props.NoDuplicateRooms)
+            RerollDuplicateEnemies();
+        }
+
+        // Finish duplicate checks before adjusting legacy bytes for the destination.
+        // The layout from enemy_shuffle already has the destination's IDs and spawn positions.
+        if (PalaceGroup == PalaceGrouping.Palace346)
+        {
+            AdjustEnemiesForPalace346();
+        }
+
+        void PlaceInitialEnemies()
+        {
+            foreach (Room room in primaryRooms)
             {
-                Room? duplicateRoom = null;
-                while (duplicateRoom == null && count++ < ENEMY_SHUFFLE_LIMIT)
+                if (room.UsesComplexEnemyShuffle(props.ShufflePalaceEnemies))
                 {
-                    duplicateRoom = primaryRooms.FirstOrDefault(i =>
-                        Util.byteArrayEqualityComparer.Equals(room.SideView, i.SideView)
-                        && Util.byteArrayEqualityComparer.Equals(room.NewEnemies, i.NewEnemies)
-                        && i.Enemies.Length > 1
-                        && i != room);
-                    if (duplicateRoom != null)
-                    {
-                        Diag.Trace("palace.enemies", $"Palace {Number} map {room.Map} ({room.Name}) (" + Util.ByteArrayToHexString(room.SideView) + "/" + Util.ByteArrayToHexString(room.NewEnemies) + ") " + $" is a duplicate of map {duplicateRoom.Map} ({duplicateRoom.Name}) (" + Util.ByteArrayToHexString(duplicateRoom.SideView) + "/" + Util.ByteArrayToHexString(duplicateRoom.Enemies) + ")");
-                        room.NewEnemies = PalaceEnemyShuffler.Shuffle(room, props.MixLargeAndSmallEnemies, props.GeneratorsAlwaysMatch, r);
-                    }
+                    room.GeneratedEnemies = ShuffleEnemyLayout(room);
                 }
-                if (count == ENEMY_SHUFFLE_LIMIT)
+                else if (props.ShufflePalaceEnemies)
                 {
-                    logger.Warn($"Palace {Number} map {room.Map} ({room.Name}) (" + Util.ByteArrayToHexString(room.SideView) + "/" + Util.ByteArrayToHexString(room.Enemies) + ") Exceeded the enemy shuffle limit");
+                    room.GeneratedEnemies = new GeneratedEnemyData(ShuffleLegacyEnemies(room));
+                }
+                else
+                {
+                    var enemies = room.Enemies ?? throw new InvalidOperationException($"Room '{room.Name}' has no original enemy data.");
+                    room.GeneratedEnemies = new GeneratedEnemyData(enemies);
                 }
             }
         }
+
+        GeneratedEnemyData ShuffleEnemyLayout(Room room)
+        {
+            Room roomForShuffle = room.LinkedRoom == null ? room : room.Merge(room.LinkedRoom);
+            return PalaceEnemyShuffler.ShuffleEnemyLayout(
+                roomForShuffle, PalaceGroup, props.MixLargeAndSmallEnemies, props.GeneratorsAlwaysMatch, r);
+        }
+
+        // Does NOT stop generation even if it fails to set only unique enemy sets for a sideview
+        void RerollDuplicateEnemies()
+        {
+            foreach (Room room in primaryRooms)
+            {
+                var layout = room.GeneratedEnemies!;
+                bool canReroll = layout.UsesComplexShuffle || props.ShufflePalaceEnemies;
+                if (!canReroll) { continue; }
+
+                for (int attempts = 0; layout.Bytes.Length > 1; attempts++)
+                {
+                    Room? duplicate = primaryRooms.FirstOrDefault(other => IsDuplicateRoom(room, other, layout.Bytes));
+                    // Keep the result once no other room has the same sideview and enemy bytes.
+                    if (duplicate == null) { break; }
+
+                    if (attempts == duplicateRerollLimit)
+                    {
+                        Diag.Trace("palace.enemies", $"Palace {Number} map {room.Map} ({room.Name}) still matches " + $"map {duplicate.Map} ({duplicate.Name}) after {attempts} enemy rerolls.");
+                        break;
+                    }
+
+                    if (layout.UsesComplexShuffle)
+                    {
+                        layout = ShuffleEnemyLayout(room);
+                    }
+                    else
+                    {
+                        layout = new GeneratedEnemyData(ShuffleLegacyEnemies(room));
+                    }
+                }
+
+                room.GeneratedEnemies = layout;
+            }
+        }
+
+        byte[] ShuffleLegacyEnemies(Room room) =>
+            PalaceEnemyShuffler.Shuffle(room, props.MixLargeAndSmallEnemies, props.GeneratorsAlwaysMatch, r);
+
+        void AdjustEnemiesForPalace346()
+        {
+            foreach (Room room in primaryRooms)
+            {
+                var placed = room.GeneratedEnemies!;
+                int? sourcePalaceNumber = room.VanillaPalaceNumber ?? room.TargetPalaceNumber;
+                if (placed.UsesComplexShuffle || sourcePalaceNumber == Number)
+                {
+                    continue;
+                }
+
+                room.GeneratedEnemies = new GeneratedEnemyData(
+                    PalaceEnemyShuffler.AdjustEnemiesForPalace346(placed.Bytes, room.Boss, props.HardBosses));
+            }
+        }
     }
+
+    // Duplicate rooms have both matching sideview data and matching enemy bytes.
+    private static bool IsDuplicateRoom(Room room, Room other, byte[] enemies) =>
+        other != room
+        && room.SideView.SequenceEqual(other.SideView)
+        && enemies.AsSpan().SequenceEqual(other.GeneratedEnemies!.Bytes);
 
     public bool CanClearAllRooms(IReadOnlySet<RequirementType> requireables, Collectable palaceItem, bool isMario)
     {
@@ -1759,7 +1839,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         StringBuilder condensed = new();
         foreach (string line in sb.ToString().Split('\n'))
         {
-            if (!BlankLine().IsMatch(line))
+            if (line.Length == 0 || !string.IsNullOrWhiteSpace(line))
             {
                 condensed.AppendLine(line);
             }
@@ -1767,6 +1847,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         return condensed.ToString();
     }
 
+    /// <summary>The symbols and drop indicator for one cell in the debug layout.</summary>
     private readonly record struct LayoutCell(char Symbol, char Left, char Right, char Up, char Down, bool HasDrop);
 
     private static LayoutCell GetLayoutCell(Room? room)
@@ -1835,7 +1916,4 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
             yield return room;
         }
     }
-
-    [GeneratedRegex(@"^[ \t\f\r\n]+$")]
-    private static partial Regex BlankLine();
 }

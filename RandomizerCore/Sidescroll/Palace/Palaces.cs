@@ -12,6 +12,10 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>
+/// Builds the room pool and selects a generator for each palace, then validates
+/// the complete palace set.
+/// </summary>
 public class Palaces
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
@@ -135,7 +139,8 @@ public class Palaces
                     // Generic elevator layouts copy the destination palace's vanilla boss enemies
                     if (bossRoom.TargetPalaceNumber != currentPalace)
                     {
-                        bossRoom.Enemies = (byte[])roomPool.VanillaBossRoom.Enemies.Clone();
+                        var vanillaEnemies = roomPool.VanillaBossRoom.Enemies ?? throw new UserFacingException("Missing boss enemy data", $"{PalaceName(currentPalace)} needs original enemy data for its generic boss room.");
+                        bossRoom.Enemies = vanillaEnemies.ToArray();
                     }
                     palace.IsValid = palaceGenerator.AddKeysForKeyLogic(props, palace, true, r);
                 }
@@ -373,16 +378,20 @@ public class Palaces
         return intMax;
     }
 
+    internal static string? CheckEnemyBudget(List<Palace> palaces, bool shufflePalaceEnemies)
+    {
+        int regularBytes = palaces.Where(p => p.Number != 7).Sum(p => p.EnemyBudget(shufflePalaceEnemies));
+        int gpBytes = palaces.Where(p => p.Number == 7).Sum(p => p.EnemyBudget(shufflePalaceEnemies));
+        if (regularBytes <= Enemy.Enemies.MAXIMUM_ENEMY_BYTES && gpBytes <= Enemy.Enemies.MAXIMUM_ENEMY_BYTES_GP) { return null; }
+        return $"Regular palaces need {regularBytes} of {Enemy.Enemies.MAXIMUM_ENEMY_BYTES} enemy bytes. " +
+            $"Great Palace needs {gpBytes} of {Enemy.Enemies.MAXIMUM_ENEMY_BYTES_GP}.";
+    }
+
     private static bool ValidatePalaces(RandomizerProperties props, bool raftIsRequired, List<Palace> palaces)
     {
-        // Only enabled rooms write enemy data to the ROM.
-        int regularEnemyBytes = palaces.Where(palace => palace.Number != 7)
-            .SelectMany(palace => palace.AllRooms).Where(room => room.Enabled).Sum(room => room.Enemies.Length);
-        int greatPalaceEnemyBytes = palaces.Where(palace => palace.Number == 7)
-            .SelectMany(palace => palace.AllRooms).Where(room => room.Enabled).Sum(room => room.Enemies.Length);
-        if (regularEnemyBytes > 0x400 || greatPalaceEnemyBytes > 0x2A9)
+        if (CheckEnemyBudget(palaces, props.ShufflePalaceEnemies) is { } enemyBudgetFailure)
         {
-            Diag.Trace("palace.validation", $"failed check=enemy-data regular={regularEnemyBytes}/1024 gp={greatPalaceEnemyBytes}/681");
+            Diag.Trace("palace.validation", $"failed check=enemy-data {enemyBudgetFailure}");
             return false;
         }
 

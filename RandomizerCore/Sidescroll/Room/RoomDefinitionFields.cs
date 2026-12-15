@@ -165,6 +165,11 @@ internal static class RoomDefinitionFields
         if (!isSecondarySegment)
         {
             CheckData("sideview");
+            if (fields.GetValueOrDefault("enemies").ValueKind is JsonValueKind.Undefined or JsonValueKind.Null &&
+                fields.GetValueOrDefault("enemyShuffle").ValueKind == JsonValueKind.Array)
+            {
+                return;
+            }
             CheckData("enemies");
         }
 
@@ -174,6 +179,7 @@ internal static class RoomDefinitionFields
             if (vanilla && value.ValueKind == JsonValueKind.Undefined) { return; }
             if (value.ValueKind != JsonValueKind.String || string.IsNullOrEmpty(value.GetString()))
             {
+                if (field == "enemies") { throw new FormatException("Room needs enemies as a hexadecimal string or enemy_shuffle as a list."); }
                 throw new FormatException($"Room needs a {field} hexadecimal string.");
             }
         }

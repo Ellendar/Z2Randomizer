@@ -274,10 +274,7 @@ public class Hyrule
                 }
 
                 //Randomize Enemies
-                if (props.ShufflePalaceEnemies)
-                {
-                    palaces.ForEach(i => i.RandomizeEnemies(props, r));
-                }
+                palaces.ForEach(i => i.RandomizeEnemies(props, r));
 
                 if (props.RandomizeSmallItems || props.ExtraKeys)
                 {
@@ -292,7 +289,7 @@ public class Hyrule
                     //palaces[6].RandomizeSmallItems(RNG, props.ExtraKeys);
                 }
 
-                assembler.Add(PalaceRoomRomWriter.BuildRoomDataModule(palaces, ROMData, props.HardBosses));
+                assembler.Add(PalaceRoomRomWriter.BuildRoomDataModule(palaces, ROMData));
                 Diag.Trace("palace", $"event=packed count={palaces.Count}");
             }
 

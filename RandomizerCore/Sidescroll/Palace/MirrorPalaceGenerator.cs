@@ -10,6 +10,13 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>Builds a mirrored palace from a random walk along the center and right side.</summary>
+/// <remarks>
+/// The walk favors horizontal steps and increases the chance of drops. The
+/// generator reflects the right-hand coordinates and exits across the center
+/// column. During room placement, it pairs mirrored rooms on the left with
+/// their original versions on the right where possible.
+/// </remarks>
 public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
 {
     private const float DROP_CHANCE = 0.3f;

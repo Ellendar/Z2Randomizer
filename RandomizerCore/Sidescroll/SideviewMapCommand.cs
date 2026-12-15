@@ -181,7 +181,7 @@ public class SideviewMapCommand
 
     internal bool CanElevatorGoUp(bool[,] solidGrid)
     {
-        int spawnY = 10 - Param * 2;
+        int spawnY = 10 - Param / 2;
         return SolidGridHelper.AreaIsOpen(solidGrid, AbsX, 0, 1, spawnY) ||
             SolidGridHelper.AreaIsOpen(solidGrid, AbsX + 1, 0, 1, spawnY);
     }

@@ -10,6 +10,24 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>
+/// Base class for coordinate palace generators that build the palace graph
+/// before choosing normal rooms.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Generation runs in two stages. First, the derived generator implements
+/// <see cref="GetPalaceShape"/> to build a graph of coordinates and the exits
+/// required at each position. Entrance and boss rooms can constrain the shape,
+/// and some strategies place item rooms before it is filled.
+/// </para>
+/// <para>
+/// Then <see cref="FillShape"/> selects room definitions from the room pool for
+/// the remaining positions, accounting for required exits, drops, and linked
+/// rooms. Finalization connects the placed rooms and applies the shared checks
+/// from <see cref="CoordinatePalaceGenerator"/>.
+/// </para>
+/// </remarks>
 public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGenerator()
 {
 

@@ -1606,7 +1606,7 @@ public class RoomPoolTests
         var palace = new Palace(1, false) { Entrance = new Room(source.Entrances[0]) };
         var originalSideView = template.SideView.ToArray();
         var originalBits = template.ItemPresenceBits.ToArray();
-        var originalEnemies = template.Enemies.ToArray();
+        var originalEnemies = template.Enemies!.ToArray();
 
         // Only one passthrough template exists. Duplicate prevention removes it
         // after each placement, so placing three requires two actual refills.
@@ -1633,7 +1633,7 @@ public class RoomPoolTests
         var edited = palace.AllRooms[0];
         Assert.IsTrue(transmute ? edited.TryTransmuteMinorItemToKey(new Random(0)) : edited.TryAddKeyOnFloor());
         edited.SetItemBit(0, !edited.GetItemBit(0));
-        edited.Enemies[0] = 0;
+        edited.Enemies![0] = 0;
         foreach (var untouched in palace.AllRooms.Skip(1).Append(template))
         {
             CollectionAssert.AreEqual(originalSideView, untouched.SideView);

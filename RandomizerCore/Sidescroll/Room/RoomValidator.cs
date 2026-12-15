@@ -8,11 +8,15 @@ using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+
 public enum RoomDiagnosticSeverity { Warning, Error }
+
 
 /// <summary>A room to validate and its source location. Room numbers within arrays start at one.</summary>
 public sealed record RoomValidationInput(Room Room, string Source, int? RoomIndex = null);
 
+
+/// <summary>Stores a room field correction and formats it as a line for the source file.</summary>
 internal sealed record RoomFieldSuggestion(string Field, string Value)
 {
     public string FormatLine(string source) =>
@@ -20,6 +24,11 @@ internal sealed record RoomFieldSuggestion(string Field, string Value)
             ? $"\"{Field}\": {Value}" : $"{RoomDefinitionFields.YamlFieldName(Field)}: {Value}";
 }
 
+
+/// <summary>
+/// A room loading or validation warning or error with its source location and
+/// any suggested correction or warning suppression.
+/// </summary>
 public sealed record RoomDiagnostic(
     string Id, RoomDiagnosticSeverity Severity, string Source, int? RoomIndex,
     string? RoomName, bool IsMirrored, string Message)
@@ -38,6 +47,8 @@ public sealed record RoomDiagnostic(
     }
 }
 
+
+/// <summary>Checks room definitions, linked rooms, and layouts and reports findings at their source locations.</summary>
 public static class RoomValidator
 {
     /// <summary>
@@ -54,6 +65,90 @@ public static class RoomValidator
     internal static IReadOnlyList<RoomDiagnostic> Validate(IEnumerable<RoomValidationInput> rooms,
         IEnumerable<Room>? contextRooms, bool checkReplacements) =>
         new ValidationRun(rooms.ToArray(), contextRooms?.ToArray() ?? []).Validate(checkReplacements);
+
+    private static IEnumerable<string> GetEnemySelectionErrors(Room room, bool[,] solidGrid, PalaceGrouping group)
+    {
+        var layout = room.EnemyShuffle!;
+        return group switch
+        {
+            PalaceGrouping.Palace125 => CheckSelections(Enemies.GroupedPalace125Enemies),
+            PalaceGrouping.Palace346 => CheckSelections(Enemies.GroupedPalace346Enemies),
+            PalaceGrouping.PalaceGp => CheckSelections(Enemies.GroupedGreatPalaceEnemies),
+            _ => throw new ArgumentOutOfRangeException(nameof(group), group, null),
+        };
+
+        IEnumerable<string> CheckSelections<T>(GroupedEnemies<T> pools) where T : struct, Enum
+        {
+            bool hasGeneratorSelections = false;
+            bool hasErrors = false;
+            foreach (var selection in layout.AllEnemySelections())
+            {
+                string enemy = selection.Enemy ?? selection.Type?.ToString() ?? "Enemy";
+                string position = $"({selection.X}, {selection.Y})";
+                string? error = null;
+                if (!PalaceEnemyPlacement.IsInRoom(solidGrid, selection))
+                {
+                    error = $"Enemy selection {enemy} at {position} is outside the room.";
+                }
+                else if (selection.Type == null && selection.EnemyId == null)
+                {
+                    error = $"Enemy {enemy} at {position} is unavailable in {group}.";
+                }
+                else if (!EligibleEnemies(selection).Any())
+                {
+                    error = $"No eligible enemy for {enemy} at {position} in {group}.";
+                }
+
+                if (error != null)
+                {
+                    hasErrors = true;
+                    yield return error;
+                }
+                hasGeneratorSelections |= selection.Type == PalaceEnemyType.Generator;
+            }
+
+            if (hasGeneratorSelections && !hasErrors && !EveryLayoutHasCommonGenerator())
+            {
+                yield return $"Some enemy layouts in {group} have no generator allowed at every generator selection. Give each layout a common generator so it works with Generators Always Match.";
+            }
+
+            // Turning on size mixing can only add candidates to a Small or Large selection.
+            IEnumerable<T> EligibleEnemies(RoomEnemySelection selection) =>
+                PalaceEnemyPlacement.GetEligibleEnemies(room, solidGrid, selection, pools, mixSizes: false);
+
+            bool EveryLayoutHasCommonGenerator()
+            {
+                List<T[]> possiblePools = [pools.Generators];
+                foreach (var entry in layout.Entries)
+                {
+                    IEnumerable<T[]> alternatives = entry switch
+                    {
+                        RoomEnemySelection selection => [GeneratorsFor([selection])],
+                        RoomEnemyChoice choice => choice.Alternatives.Select(alternative => GeneratorsFor(alternative)),
+                        _ => throw new InvalidOperationException("Unknown room enemy entry."),
+                    };
+                    var nextPools = new List<T[]>();
+                    // Track distinct intersections so independent choices with the same pool only need one check.
+                    foreach (var alternative in alternatives)
+                    {
+                        foreach (var pool in possiblePools)
+                        {
+                            var common = PalaceEnemyPlacement.CommonGenerators(pool, [alternative]);
+                            if (common.Length == 0) { return false; }
+                            if (!nextPools.Any(previous => previous.SequenceEqual(common))) { nextPools.Add(common); }
+                        }
+                    }
+                    possiblePools = nextPools;
+                }
+                return true;
+            }
+
+            T[] GeneratorsFor(IEnumerable<RoomEnemySelection> selections) =>
+                PalaceEnemyPlacement.CommonGenerators(pools.Generators, selections
+                    .Where(selection => selection.Type == PalaceEnemyType.Generator)
+                    .Select(EligibleEnemies));
+        }
+    }
 
     internal static IEnumerable<RoomDiagnostic> ValidateOverrideReferences(
         IEnumerable<RoomValidationInput> inputs, Func<string, Room?> findRoom)
@@ -85,6 +180,7 @@ public static class RoomValidator
         }
     }
 
+    /// <summary>Indexes the rooms and collects diagnostics from the original and mirrored layout checks.</summary>
     private sealed class ValidationRun(RoomValidationInput[] inputs, Room[] contextRooms)
     {
         private const int DROP_MIN_X = 17; // inclusive
@@ -178,12 +274,23 @@ public static class RoomValidator
                 CheckSideviewData<PalaceObject>(room.SideView, "InvalidSideview");
                 if (room.MirrorSideView != null) { CheckSideviewData<PalaceObject>(room.MirrorSideView, "InvalidMirrorSideview"); }
             }
-            try
+            if (room.Enemies == null && room.EnemyShuffle == null)
             {
-                // All palace enemy lists use the same length header and record layout.
-                _ = new EnemiesEditable<EnemiesPalace125>(room.Enemies ?? []);
+                Error("InvalidEnemies", "Room needs either an enemies or enemy_shuffle field.");
             }
-            catch (ArgumentException exception) { Error("InvalidEnemies", exception.Message); }
+            if (room.Enemies is { } rawEnemies)
+            {
+                try
+                {
+                    // All palace enemy lists use the same length header and record layout.
+                    _ = new EnemiesEditable<EnemiesPalace125>(rawEnemies);
+                }
+                catch (ArgumentException exception) { Error("InvalidEnemies", exception.Message); }
+            }
+            if (diagnostics.Count == before && room.EnemyShuffle is { } layout)
+            {
+                CheckEnemyNames(room, layout);
+            }
             return diagnostics.Count == before;
         }
 
@@ -195,6 +302,62 @@ public static class RoomValidator
                 ?? roomsByName[link].FirstOrDefault(candidate => candidate.Enabled)
                 ?? room;
         }
+
+        private void CheckEnemyNames(Room room, RoomEnemyLayout layout)
+        {
+            if (!room.IsBossRoom && room.Boss is Boss.CAROCK or Boss.GOOMA or Boss.DARK_LINK or Boss.PALACE_DEFAULT)
+            {
+                Error("InvalidEnemyShuffle", $"Room \"{room.Name}\" has {room.Boss} but IsBossRoom is not set.");
+                return;
+            }
+            if (room.Boss == Boss.PALACE_DEFAULT || room.IsBossRoom && (room.TargetPalaceNumber == null || room.Boss == Boss.NONE))
+            {
+                Error("InvalidEnemyShuffle", "A boss room with EnemyShuffle needs a specific Boss and TargetPalaceNumber.");
+                return;
+            }
+            PalaceGrouping[] groups = EnemyShufflePalaceGroups(room);
+            if (groups.Length == 0)
+            {
+                Error("InvalidEnemyShuffle", $"Room \"{room.Name}\" has a mismatch between target palace number and boss {room.Boss}.");
+                return;
+            }
+            if (room.Boss.GetPalaceGroup() is { } bossGroup && groups.Any(group => group != bossGroup))
+            {
+                Error("InvalidEnemyShuffle", $"Boss {room.Boss} requires {bossGroup}. Set TargetPalaceNumber to a compatible palace.");
+                return;
+            }
+            var allGroups = Enum.GetValues<PalaceGrouping>();
+            foreach (var selection in layout.AllEnemySelections())
+            {
+                if (selection.Enemy is { } enemy)
+                {
+                    if (!allGroups.Any(group => EnemyIdStringParser.FromString(group, enemy).HasValue))
+                    {
+                        Error("InvalidEnemyShuffle", $"Unknown enemy '{enemy}' at ({selection.X}, {selection.Y}).");
+                    }
+                    else
+                    {
+                        foreach (var group in groups.Where(group => EnemyIdStringParser.FromString(group, enemy) == null))
+                        {
+                            Error("InvalidEnemyShuffle", $"Enemy '{enemy}' at ({selection.X}, {selection.Y}) does not exist in {group}.");
+                        }
+                    }
+                }
+                foreach (string excluded in selection.Exclude)
+                {
+                    if (!allGroups.Any(group => EnemyIdStringParser.FromString(group, excluded).HasValue))
+                    {
+                        Error("InvalidEnemyShuffle", $"Unknown excluded enemy '{excluded}' at ({selection.X}, {selection.Y}).");
+                    }
+                }
+            }
+        }
+
+        private static PalaceGrouping[] EnemyShufflePalaceGroups(Room room) =>
+            room.PalaceGroup is { } assignedGroup
+                ? [assignedGroup]
+                : Enumerable.Range(1, 7).Where(room.InPoolForPalace)
+                    .Select(number => PalaceGroupingExtension.FromNumber(number)!.Value).Distinct().ToArray();
 
         private bool HasReciprocalLink(Room room, Room linked)
         {
@@ -242,6 +405,7 @@ public static class RoomValidator
         private void CheckMirror(Room room)
         {
             if (room.HasTag("NoMirror") || room.Boss != Boss.NONE || room.IsBossRoom || room.HasItem) { return; }
+            if (room.LinkedRoomName is { } name && roomsByName[name].FirstOrDefault() is { } linkedRoom && !linkedRoom.CanBeMirrored()) { return; }
             isMirrored = true;
             try
             {
@@ -276,9 +440,22 @@ public static class RoomValidator
         private bool CheckLayout<T, U>(Room room, Room primaryRoom) where T : struct, Enum where U : struct, Enum
         {
             var sv = new SideviewEditable<T>(primaryRoom.SideView);
-            var ee = new EnemiesEditable<U>(primaryRoom.Enemies);
+            var ee = new EnemiesEditable<U>(primaryRoom.Enemies ?? [1]);
             bool greatPalace = primaryRoom.TargetPalaceNumber == 7;
             bool isPrimaryRoom = room == primaryRoom;
+            if (!isMirrored && room.Enabled && room.EnemyShuffle is { } layout)
+            {
+                int maximumCount = layout.MaximumCount;
+                if (maximumCount >= 12)
+                {
+                    Error("UnsafeEnemyCount", $"The largest enemy set has {maximumCount} enemies. Rooms with 12 enemies can crash the game.");
+                    return false;
+                }
+                if (maximumCount > 9)
+                {
+                    Warning("TooManyEnemies", $"The largest enemy set has {maximumCount} enemies. Vanilla rooms have at most 9.");
+                }
+            }
             if (isPrimaryRoom)
             {
                 if (!isMirrored && ee.Enemies.Count >= 12)
@@ -307,13 +484,13 @@ public static class RoomValidator
                     {
                         if (Boss.PALACE_DEFAULT.UsesDefeatFlag(palaceNumber))
                         {
-                            CheckBossDefeatPage(Boss.PALACE_DEFAULT, sv, ee, palaceNumber);
+                            CheckBossDefeatPage(room, sv, Boss.PALACE_DEFAULT, palaceNumber);
                         }
                     }
                 }
                 else if (room.Boss.UsesDefeatFlag(room.TargetPalaceNumber))
                 {
-                    CheckBossDefeatPage(room.Boss, sv, ee, room.TargetPalaceNumber);
+                    CheckBossDefeatPage(room, sv, room.Boss, room.TargetPalaceNumber);
                 }
                 CheckForFalseWalls(room, sv);
             }
@@ -321,6 +498,10 @@ public static class RoomValidator
             CheckEnemyPlacements(room, sv, ee);
 
             bool[,] solidGrid = sv.CreateSolidGrid();
+            if (room.Enabled && room.EnemyShuffle is { } enemyShuffle)
+            {
+                CheckEnemyShuffleLayout<T, U>(room, enemyShuffle, solidGrid, ee.Enemies);
+            }
             CheckLeftExit(room, solidGrid);
             CheckRightExit(room, sv.PageCount, solidGrid);
             if (!greatPalace && room.IsBossRoom)
@@ -345,6 +526,99 @@ public static class RoomValidator
             CheckElevatorsAndDrops(room, sv, solidGrid, elevators, dropTiles);
             CheckDropZones(room, solidGrid, openCeilingTiles);
             return true;
+        }
+
+        private void CheckEnemyShuffleLayout<TSideview, TEnemy>(Room room, RoomEnemyLayout layout, bool[,] solidGrid,
+            IEnumerable<EnemyEntry> originalEnemies) where TSideview : struct, Enum where TEnemy : Enum
+        {
+            Room roomForPlacement = room;
+            if (room.LinkedRoomName is { } name && roomsByName[name].FirstOrDefault() is { } linkedRoom)
+            {
+                if (isMirrored) { linkedRoom = linkedRoom.Mirror<TSideview, TEnemy>(); }
+                roomForPlacement = room.Merge(linkedRoom);
+            }
+
+            foreach (var group in EnemyShufflePalaceGroups(room))
+            {
+                foreach (string error in GetEnemySelectionErrors(roomForPlacement, solidGrid, group))
+                {
+                    Error("InvalidEnemyShuffle", error);
+                }
+                if (!isMirrored)
+                {
+                    CheckRequiredEnemyEntries(layout, originalEnemies, group);
+                    CheckEnemyShuffleBosses(room, layout, group);
+                }
+            }
+        }
+
+        private void CheckRequiredEnemyEntries(RoomEnemyLayout layout, IEnumerable<EnemyEntry> originalEnemies, PalaceGrouping group)
+        {
+            foreach (var entries in originalEnemies.GroupBy(enemy => (enemy.IdByte, enemy.X, enemy.Y)))
+            {
+                var (id, x, y) = entries.Key;
+                if (RequiredEnemyName(id, group) is not { } enemy) { continue; }
+                var count = CountEnemyShuffleMatches(layout,
+                    selection => selection.EnemyId == id && selection.X == x && selection.Y == y);
+                int requiredCount = entries.Count();
+                if (count.Minimum < requiredCount)
+                {
+                    Error("InvalidEnemyShuffle", $"Every enemy layout in {group} must keep {requiredCount} {enemy} at ({x}, {y}) from Enemies.");
+                }
+            }
+        }
+
+        private static string? RequiredEnemyName(byte id, PalaceGrouping group) => id switch
+        {
+            EnemiesPalaceShared.ELEVATOR => nameof(EnemiesPalaceShared.ELEVATOR),
+            EnemiesPalaceShared.LOCKED_DOOR => nameof(EnemiesPalaceShared.LOCKED_DOOR),
+            EnemiesRegularPalaceShared.CRYSTAL_SPOT when group != PalaceGrouping.PalaceGp => nameof(EnemiesRegularPalaceShared.CRYSTAL_SPOT),
+            EnemiesRegularPalaceShared.CRYSTAL when group != PalaceGrouping.PalaceGp => nameof(EnemiesRegularPalaceShared.CRYSTAL),
+            (byte)EnemiesGreatPalace.GP_BARRIER when group == PalaceGrouping.PalaceGp => nameof(EnemiesGreatPalace.GP_BARRIER),
+            _ => null,
+        };
+
+        private void CheckEnemyShuffleBosses(Room room, RoomEnemyLayout layout, PalaceGrouping group)
+        {
+            var bossesInGroup = Enum.GetValues<Boss>().Where(boss => boss.GetPalaceGroup() == group).ToArray();
+            foreach (var selection in layout.AllEnemySelections())
+            {
+                if (selection.EnemyId is byte id && !room.Boss.IsBossEnemy(id) && bossesInGroup.Any(boss => boss.IsBossEnemy(id)))
+                {
+                    Error("InvalidEnemyShuffle",
+                        $"Enemy {selection.Enemy} at ({selection.X}, {selection.Y}) conflicts with Boss {room.Boss} in {group}.");
+                }
+            }
+
+            if (room.Boss == Boss.NONE) { return; }
+            var count = CountEnemyShuffleMatches(layout, selection => selection.EnemyId is byte id && room.Boss.IsBossEnemy(id));
+            if (count.Minimum != 1 || count.Maximum != 1)
+            {
+                Error("InvalidEnemyShuffle", $"Every enemy layout must contain exactly one fixed enemy for Boss {room.Boss}.");
+            }
+        }
+
+        private static (int Minimum, int Maximum) CountEnemyShuffleMatches(RoomEnemyLayout layout,
+            Func<RoomEnemySelection, bool> matches)
+        {
+            int minimum = 0;
+            int maximum = 0;
+            // Each choice rolls independently, so the smallest and largest counts add across entries.
+            foreach (var entry in layout.Entries)
+            {
+                if (entry is RoomEnemySelection selection && matches(selection))
+                {
+                    minimum++;
+                    maximum++;
+                }
+                else if (entry is RoomEnemyChoice choice)
+                {
+                    var counts = choice.Alternatives.Select(alternative => alternative.Count(matches)).ToArray();
+                    minimum += counts.Min();
+                    maximum += counts.Max();
+                }
+            }
+            return (minimum, maximum);
         }
 
         private void CheckDuplicates(Room room, ILookup<(bool, string), Room> duplicateLayouts)
@@ -491,18 +765,22 @@ public static class RoomValidator
             if (lockedDoorCmds.Count > 0 && !room.LinkRequirements.Contains(RequirementType.KEY)) { Warning("LockedDoorNotInRequirements", $"Locked doors in GP are supposed to be in requirements."); }
         }
 
-        private void CheckBossDefeatPage<T, U>(Boss boss, SideviewEditable<T> sv, EnemiesEditable<U> ee, int? palaceNumber)
-            where T : struct, Enum where U : struct, Enum
+        private void CheckBossDefeatPage<T>(Room room, SideviewEditable<T> sv, Boss boss, int? palaceNumber)
+            where T : struct, Enum
         {
-            var firstPageEnemies = ee.Enemies.Where(enemy => enemy.Page == 0);
+            // Validate both enemy shuffle settings.
+            var firstPageEnemyIds = room.GetFixedEnemies(shuffleEnemies: false)
+                .Concat(room.GetFixedEnemies(shuffleEnemies: true))
+                .Where(enemy => enemy.Page == 0)
+                .Select(enemy => enemy.IdByte);
             if (sv.Commands.Any(cmd => cmd.Page == 0 && (cmd.IsItem() || cmd.IsLockedDoor())) ||
-                firstPageEnemies.Any(enemy => enemy.IdByte is EnemiesRegularPalaceShared.ITEM_IN_PALACE_SPRITE or
+                firstPageEnemyIds.Any(id => id is EnemiesRegularPalaceShared.ITEM_IN_PALACE_SPRITE or
                     EnemiesShared.LOCKED_DOOR or EnemiesRegularPalaceShared.STRIKE_FOR_RED_JAR))
             {
                 Error("BossDefeatPageOccupied", "Page 0 is reserved for boss defeat. Move its collectable, locked door, or strike-for-jar enemy to another page.");
             }
 
-            if (firstPageEnemies.Any(enemy => boss.IsBossEnemy(enemy.IdByte, palaceNumber)))
+            if (firstPageEnemyIds.Any(id => boss.IsBossEnemy(id, palaceNumber)))
             {
                 Error("BossOnDefeatPage", "In boss rooms page 0's item-presence bit is reserved for tracking boss defeat.");
             }

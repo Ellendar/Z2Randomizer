@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Z2Randomizer.RandomizerCore.Sidescroll;
 using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
@@ -6,29 +7,60 @@ using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
 namespace Z2Randomizer.RandomizerCore.Enemy;
 
+/// <summary>
+/// Selects enemies from a room's <see cref="Room.Enemies"/> bytes or its
+/// <see cref="Room.EnemyShuffle"/> definition.
+/// </summary>
+/// <remarks>
+/// Uses the destination palace and room geometry to determine eligible enemies for <see cref="Room.EnemyShuffle"/>.
+/// Applies P346-specific adjustments to enemy data from <see cref="Room.Enemies"/>.
+/// </remarks>
 public class PalaceEnemyShuffler
 {
     public static byte[] Shuffle(Room room, bool mixLargeAndSmallEnemies, bool generatorsAlwaysMatch, Random RNG)
     {
+        var enemies = room.Enemies ?? throw new InvalidOperationException($"Room '{room.Name}' has no original enemy data.");
         //Because a 125 room could be shuffled into 346 or vice versa, we have to check if the enemy is that type in either
         //palace group, and if so, shuffle that enemy into a new enemy specifically appropriate to that palace
         switch (room.PalaceGroup)
         {
             case PalaceGrouping.Palace125:
                 var g125 = Enemies.GroupedPalace125Enemies;
-                var ee125 = new EnemiesEditable<EnemiesPalace125>(room.Enemies);
+                var ee125 = new EnemiesEditable<EnemiesPalace125>(enemies);
                 return RandomizeEnemiesInner(room, g125, ee125, mixLargeAndSmallEnemies, generatorsAlwaysMatch, RNG);
             case PalaceGrouping.Palace346:
                 var g346 = Enemies.GroupedPalace346Enemies;
-                var ee346 = new EnemiesEditable<EnemiesPalace346>(room.Enemies);
+                var ee346 = new EnemiesEditable<EnemiesPalace346>(enemies);
                 return RandomizeEnemiesInner(room, g346, ee346, mixLargeAndSmallEnemies, generatorsAlwaysMatch, RNG);
             case PalaceGrouping.PalaceGp:
                 var gGp = Enemies.GroupedGreatPalaceEnemies;
-                var eeGp = new EnemiesEditable<EnemiesGreatPalace>(room.Enemies);
+                var eeGp = new EnemiesEditable<EnemiesGreatPalace>(enemies);
                 return RandomizeEnemiesInner(room, gGp, eeGp, mixLargeAndSmallEnemies, generatorsAlwaysMatch, RNG);
             default:
                 throw new ImpossibleException("Invalid Palace Group");
         }
+    }
+
+    internal static byte[] AdjustEnemiesForPalace346(byte[] enemies, Boss boss, bool hardCarock)
+    {
+        // Keep the original room data intact.
+        enemies = enemies.ToArray();
+        for (int i = 2; i < enemies.Length; i += 2)
+        {
+            // In P346, the P125 generator's ID is used by unhorsed Rebonack.
+            int enemyId = enemies[i] & 0x3F;
+            if (enemyId == 0x0A && boss == Boss.NONE)
+            {
+                enemies[i] = (byte)(0x0F + (enemies[i] & 0xC0));
+            }
+
+            if (hardCarock && enemyId == (int)EnemiesPalace346.CAROCK)
+            {
+                // Move Hard Carock one tile to the right.
+                enemies[i - 1] = 0x6C;
+            }
+        }
+        return enemies;
     }
 
     private static byte[] RandomizeEnemiesInner<T>(Room room, GroupedEnemies<T> groupedEnemies, EnemiesEditable<T> ee, bool mixLargeAndSmallEnemies, bool generatorsAlwaysMatch, Random RNG) where T : Enum
@@ -123,12 +155,12 @@ public class PalaceEnemyShuffler
                     {
                         case EnemiesGreatPalace.SLOW_BUBBLE:
                         case EnemiesGreatPalace.FAST_BUBBLE:
-                            roomForBubble ??= PalaceEnemyPlacement.HasBubbleSpace(GetSolidGrid<GreatPalaceObject>(), enemy.X, enemy.Y, isBig: false);
+                            roomForBubble ??= SolidGridHelper.AreaIsOpen(GetSolidGrid<GreatPalaceObject>(), enemy.X, enemy.Y, 1, 1);
                             reroll = !roomForBubble.Value;
                             break;
 
                         case EnemiesGreatPalace.BIG_BUBBLE:
-                            roomForBigBubble ??= PalaceEnemyPlacement.HasBubbleSpace(GetSolidGrid<GreatPalaceObject>(), enemy.X, enemy.Y, isBig: true);
+                            roomForBigBubble ??= SolidGridHelper.AreaIsOpen(GetSolidGrid<GreatPalaceObject>(), enemy.X, enemy.Y, 2, 2);
                             reroll = !roomForBigBubble.Value;
                             break;
 
@@ -246,5 +278,80 @@ public class PalaceEnemyShuffler
         if (PalaceEnemyPlacement.FindKingBotY(room, solidGrid, enemy.X) is not int y) { return false; }
         enemy.Y = y;
         return true;
+    }
+
+    internal static GeneratedEnemyData ShuffleEnemyLayout(Room room, PalaceGrouping group, bool mixSizes, bool matchGenerators, Random random) =>
+        group switch
+        {
+            PalaceGrouping.Palace125 => ChooseEnemies(room, Enemies.GroupedPalace125Enemies, mixSizes, matchGenerators, random),
+            PalaceGrouping.Palace346 => ChooseEnemies(room, Enemies.GroupedPalace346Enemies, mixSizes, matchGenerators, random),
+            PalaceGrouping.PalaceGp => ChooseEnemies(room, Enemies.GroupedGreatPalaceEnemies, mixSizes, matchGenerators, random),
+            _ => throw new ArgumentOutOfRangeException(nameof(group)),
+        };
+
+    private static GeneratedEnemyData ChooseEnemies<T>(Room room, GroupedEnemies<T> enemyGroup, bool mixSizes, bool matchGenerators, Random random)
+        where T : struct, Enum
+    {
+        var slots = ResolveEnemyCandidates(room, enemyGroup, mixSizes, random);
+        var stream = new EnemiesEditable<T>([1]);
+        T? generator = null;
+        foreach (var slot in slots)
+        {
+            var selection = slot.Selection;
+            T id;
+            if (matchGenerators && selection.Type == PalaceEnemyType.Generator)
+            {
+                generator ??= PickCommonGenerator();
+                id = generator.Value;
+            }
+            else
+            {
+                id = slot.Candidates.Length == 1 ? slot.Candidates[0] : slot.Candidates[random.Next(slot.Candidates.Length)];
+            }
+            stream.Enemies.Add(new Enemy<T>([0, 0]) { X = selection.X, Y = selection.Y, Id = id });
+        }
+        return new GeneratedEnemyData(stream.Finalize(), usesComplexShuffle: true);
+
+        T PickCommonGenerator()
+        {
+            var generatorSlots = slots.Where(slot => slot.Selection.Type == PalaceEnemyType.Generator).ToArray();
+            var candidates = PalaceEnemyPlacement.CommonGenerators(enemyGroup.Generators, generatorSlots.Select(slot => slot.Candidates));
+            return candidates[random.Next(candidates.Length)];
+        }
+    }
+
+    /// <summary>An enemy selection and its eligible IDs in the destination palace.</summary>
+    private sealed record Slot<T>(RoomEnemySelection Selection, T[] Candidates) where T : struct, Enum;
+
+    private static List<Slot<T>> ResolveEnemyCandidates<T>(Room room, GroupedEnemies<T> enemyGroup, bool mixSizes, Random random)
+        where T : struct, Enum
+    {
+        var entries = room.EnemyShuffle!.Entries;
+        bool[,] grid = typeof(T) == typeof(EnemiesGreatPalace)
+            ? new SideviewEditable<GreatPalaceObject>(room.SideView).CreateSolidGrid()
+            : new SideviewEditable<PalaceObject>(room.SideView).CreateSolidGrid();
+        var slots = new List<Slot<T>>();
+        foreach (var entry in entries)
+        {
+            switch (entry)
+            {
+                case RoomEnemySelection selection:
+                    AddSlot(selection);
+                    break;
+                case RoomEnemyChoice choice:
+                    int index = choice.Alternatives.Length == 1 ? 0 : random.Next(choice.Alternatives.Length);
+                    foreach (var alternativeSelection in choice.Alternatives[index])
+                    {
+                        AddSlot(alternativeSelection);
+                    }
+                    break;
+                default:
+                    throw new InvalidOperationException("Unknown room enemy entry.");
+            }
+        }
+        return slots;
+
+        void AddSlot(RoomEnemySelection selection) =>
+            slots.Add(new Slot<T>(selection, PalaceEnemyPlacement.GetEligibleEnemies(room, grid, selection, enemyGroup, mixSizes).ToArray()));
     }
 }

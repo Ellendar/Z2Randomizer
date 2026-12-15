@@ -107,6 +107,27 @@ public class SideviewEditableTests
     }
 
     [TestMethod]
+    [DataRow(2, 2, true)]
+    [DataRow(3, 2, false)]
+    [DataRow(2, 3, false)]
+    public void AreaIsOpenRequiresTheEntireAreaToFit(int x, int y, bool fits)
+    {
+        var grid = new bool[4, 4];
+        Assert.AreEqual(fits, SolidGridHelper.AreaIsOpen(grid, x, y, 2, 2));
+    }
+
+    [TestMethod]
+    [DataRow(-1, 2, 2, 2)]
+    [DataRow(2, -1, 2, 2)]
+    [DataRow(2, 2, -1, 2)]
+    [DataRow(2, 2, 2, -1)]
+    public void AreaIsOpenRejectsNegativeCoordinatesOrDimensions(int x, int y, int width, int height)
+    {
+        var grid = new bool[4, 4];
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => SolidGridHelper.AreaIsOpen(grid, x, y, width, height));
+    }
+
+    [TestMethod]
     [DataRow(10, 1, 8)]
     [DataRow(10, 2, 7)]
     [DataRow(5, 1, 8)]

@@ -60,9 +60,9 @@ public abstract class EnemiesEditableBase<TEntry> where TEntry : EnemyEntry, new
     }
 }
 
-    /// <summary>
+/// <summary>
 /// Edits enemies using the IDs in <typeparamref name="T"/> for mirroring and generator ordering.
-    /// </summary>
+/// </summary>
 public class EnemiesEditable<T>(byte[] bytes) : EnemiesEditableBase<Enemy<T>>(bytes) where T : Enum
 {
     /// <summary>Sorts enemies by position, puts generators last and encodes the result.</summary>
@@ -89,19 +89,9 @@ public class EnemiesEditable<T>(byte[] bytes) : EnemiesEditableBase<Enemy<T>>(by
 
         foreach (var enemy in Enemies)
         {
-            switch (enemy)
+            if (enemy is Enemy<EnemiesPalace125> or Enemy<EnemiesPalace346>)
             {
-                case Enemy<EnemiesPalace125>:
-                case Enemy<EnemiesPalace346>:
-                    if (enemy.IdByte == EnemiesRegularPalaceShared.ENERGY_BALL_SHOOTER_DOWN_LEFT)
-                    {
-                        enemy.IdByte = EnemiesRegularPalaceShared.ENERGY_BALL_SHOOTER_DOWN_RIGHT;
-                    }
-                    else if (enemy.IdByte == EnemiesRegularPalaceShared.ENERGY_BALL_SHOOTER_DOWN_RIGHT)
-                    {
-                        enemy.IdByte = EnemiesRegularPalaceShared.ENERGY_BALL_SHOOTER_DOWN_LEFT;
-                    }
-                    break;
+                enemy.IdByte = EnemiesRegularPalaceShared.MirrorId(enemy.IdByte);
             }
         }
 
@@ -110,8 +100,9 @@ public class EnemiesEditable<T>(byte[] bytes) : EnemiesEditableBase<Enemy<T>>(by
             enemy.X = width - enemy.X - 1;
         }
     }
-        }
+}
 
+/// <summary>Represents one encoded enemy entry and exposes its ID and position.</summary>
 public class EnemyEntry
 {
     /// <summary>

@@ -8,6 +8,11 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>Builds the palace graph from its vanilla rooms and connections.</summary>
+/// <remarks>
+/// Copies rooms from the vanilla room pool and links them using their map
+/// numbers and stored vanilla <see cref="Room.Connections"/>.
+/// </remarks>
 public class VanillaPalaceGenerator() : PalaceGenerator
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();

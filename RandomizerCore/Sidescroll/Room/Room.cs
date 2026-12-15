@@ -11,6 +11,10 @@ using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>
+/// Stores a palace room definition and its state during generation, including
+/// its connections, assigned map, and generated enemies.
+/// </summary>
 [DebuggerDisplay("{" + nameof(GetDebuggerDisplay) + "(),nq}")]
 public class Room : IJsonOnDeserialized, IDeterministicHash
 {
@@ -61,7 +65,42 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
     public byte[]? MirrorSideView { get; set; }
 
     [JsonConverter(typeof(HexStringConverter))]
-    public byte[] Enemies { get; set; } = [];
+    public byte[]? Enemies { get; set; }
+    public RoomEnemyLayout? EnemyShuffle { get; set; }
+    /// <summary>
+    /// Enemy data for the placed room. The palace assigns it during enemy selection for enabled rooms.
+    /// </summary>
+    internal GeneratedEnemyData? GeneratedEnemies { get; set; }
+
+    internal bool UsesComplexEnemyShuffle(bool shuffleEnemies) =>
+        EnemyShuffle != null && (shuffleEnemies || Enemies == null);
+
+    internal int EnemyBytesLength(bool shufflePalaceEnemies) =>
+        UsesComplexEnemyShuffle(shufflePalaceEnemies)
+        ? 1 + 2 * EnemyShuffle!.MaximumCount
+        : Enemies!.Length;
+
+    /// <summary>
+    /// Reads the primary room's <see cref="Enemies"/> or returns the fixed enemies
+    /// from every <see cref="EnemyShuffle"/> alternative.
+    /// </summary>
+    internal IEnumerable<EnemyEntry> GetFixedEnemies(bool shuffleEnemies)
+    {
+        Room primary = PrimaryRoom; // primary room has the enemy data
+        if (!primary.UsesComplexEnemyShuffle(shuffleEnemies))
+        {
+            return new EnemiesEditable(primary.Enemies!).Enemies;
+        }
+
+        return primary.EnemyShuffle!.AllEnemySelections()
+            .Where(selection => selection.EnemyId.HasValue)
+            .Select(selection => new EnemyEntry
+            {
+                X = selection.X,
+                Y = selection.Y,
+                IdByte = selection.EnemyId!.Value
+            });
+    }
 
     // Open slots carry ROM destinations in vanilla rooms for Palace.CreateTree.
     [JsonConverter(typeof(RoomConnectionConverter))]
@@ -115,8 +154,6 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
     [JsonIgnore] public int? FinalPalaceNumber { get; set; }
     [JsonIgnore] public byte Map { get; set; }
     [JsonIgnore] public PalaceGrouping? PalaceGroup => PalaceGroupingExtension.FromNumber(FinalPalaceNumber);
-    // Output ROM address assigned after the room has its final palace and map.
-    [JsonIgnore] public byte[] NewEnemies { get; set; }
     [JsonIgnore] public Collectable? Collectable { get; set; }
 
     public Coord coords;
@@ -165,7 +202,8 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
         SideView = room.SideView.ToArray();
         cachedElevatorScreen = room.cachedElevatorScreen;
         MirrorSideView = room.MirrorSideView?.ToArray();
-        Enemies = room.Enemies.ToArray();
+        Enemies = room.Enemies?.ToArray();
+        EnemyShuffle = room.EnemyShuffle;
 
         SetConnections(room.Connections.ToArray());
         HasDroppableElevator = room.HasDroppableElevator;
@@ -186,7 +224,6 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
 
         FinalPalaceNumber = room.FinalPalaceNumber;
         Map = room.Map;
-        NewEnemies = new byte[Enemies.Length];
         coords = room.coords;
     }
 
@@ -204,8 +241,9 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
     private static Room DeserializeDefinition(string json)
     {
         using var document = JsonDocument.Parse(json);
-        return RoomDefinitionFields.Normalize(document.RootElement, fromYaml: false)
-            .Deserialize(RoomSerializationContext.Default.Room)!;
+        var data = RoomDefinitionFields.Normalize(document.RootElement, fromYaml: false);
+        var enemyGroup = data["targetPalaceNumber"]?.GetValue<int>() == 7 ? EnemyGroup.PalaceGp : EnemyGroup.PalaceRegular;
+        return data.Deserialize(RoomSerializationContext.GetRoomTypeInfo(enemyGroup))!;
     }
 
     public void SetConnections(byte[] connections)
@@ -302,37 +340,6 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
             sb.Append(HasDrop ? "Drop " : "Down ");
         }
         return sb.ToString();
-    }
-
-    internal void PrepareEnemiesForPalace(bool hardCarock)
-    {
-        // Use the room's original enemy data when enemy shuffling did not supply a list.
-        if (NewEnemies[0] == 0)
-        {
-            NewEnemies = Enemies;
-        }
-
-        int? enemySourcePalaceNumber = VanillaPalaceNumber ?? TargetPalaceNumber;
-        if (enemySourcePalaceNumber == FinalPalaceNumber || PalaceGroup != PalaceGrouping.Palace346)
-        {
-            return;
-        }
-
-        for (int i = 2; i < NewEnemies.Length; i += 2)
-        {
-            // In P346, the P125 generator's ID is used by unhorsed Rebonack.
-            int enemyId = NewEnemies[i] & 0x3F;
-            if (enemyId == 0x0A && Boss == Boss.NONE)
-            {
-                NewEnemies[i] = (byte)(0x0F + (NewEnemies[i] & 0xC0));
-            }
-
-            if (hardCarock && enemyId == (int)EnemiesPalace346.CAROCK)
-            {
-                // Move Hard Carock one tile to the right.
-                NewEnemies[i - 1] = 0x6C;
-            }
-        }
     }
 
     public void AdjustContinuingBossRoom()
@@ -477,7 +484,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
         sb.Append("Map: " + Map + " Name: " + Name + " Sideview: ");
         sb.Append(BitConverter.ToString(SideView).Replace("-", ""));
         sb.Append(" Enemies: ");
-        sb.Append(BitConverter.ToString(NewEnemies is [> 0, ..] ? NewEnemies : Enemies).Replace("-", ""));
+        sb.Append(Convert.ToHexString(GeneratedEnemies?.Bytes ?? Enemies ?? []));
         return sb.ToString();
     }
 
@@ -511,7 +518,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
         sb.Append(coords + " ");
         sb.Append(CategorizeExits() + " ");
         sb.Append("[" + BitConverter.ToString(SideView).Replace("-", "") + "] ");
-        sb.Append("[" + BitConverter.ToString(Enemies).Replace("-", "") + "] ");
+        sb.Append("[" + Convert.ToHexString(Enemies ?? []) + "] ");
         sb.Append(Collectable.ToString());
         return sb.ToString();
     }
@@ -832,9 +839,13 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
                 mirror.SideView = sv.Finalize();
             }
 
-            var ee = new EnemiesEditable<E>(Enemies);
-            ee.Mirror(pages);
-            mirror.Enemies = ee.Finalize();
+            mirror.EnemyShuffle = EnemyShuffle?.Mirror(pages * 16);
+            if (Enemies is { } rawEnemies)
+            {
+                var ee = new EnemiesEditable<E>(rawEnemies);
+                ee.Mirror(pages);
+                mirror.Enemies = ee.Finalize();
+            }
 
             mirror.ItemPresenceBits = [(byte)(
                  ((ItemPresenceBits[0] & 0b0001) != 0 ? 0b1000 : 0) |
@@ -893,17 +904,22 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
 
         Room primary = PrimaryRoom;
         SideviewEditable<PalaceObject> sv = new(primary.SideView);
-        var ee = new EnemiesEditable<EnemiesPalace125>(primary.Enemies);
 
         var doors = sv.Commands.Where(cmd => cmd.IsLockedDoor());
         var items = sv.Commands.Where(cmd => cmd.IsItem());
-        var strikeForJarEnemies = ee.Enemies.Where(o => o.IsStrikeForJarLike());
+        var strikeForJarPages = GetStrikeForJarPages();
+
+        // Reserve every page that a strike-for-jar enemy can occupy in any alternative.
+        IEnumerable<int> GetStrikeForJarPages() =>
+            GetFixedEnemies(shuffleEnemies: true)
+                .Where(enemy => enemy.IdByte == EnemiesPalaceShared.STRIKE_FOR_RED_JAR)
+                .Select(enemy => enemy.Page);
 
         bool ItemPageIsFree(int page)
         {
             if (doors.Any(cmd => cmd.Page == page)) { return false; }
             if (items.Any(cmd => cmd.Page == page)) { return false; }
-            if (strikeForJarEnemies.Any(cmd => cmd.Page == page)) { return false; }
+            if (strikeForJarPages.Contains(page)) { return false; }
             return true;
         }
 
@@ -1096,6 +1112,7 @@ public class Room : IJsonOnDeserialized, IDeterministicHash
         hash = DeterministicHash.Combine(hash, MirrorSideView);
 
         hash = DeterministicHash.Combine(hash, Enemies);
+        if (EnemyShuffle != null) { hash = DeterministicHash.Combine(hash, EnemyShuffle); }
 
         hash = DeterministicHash.Combine(hash, Connections);
         hash = DeterministicHash.Combine(hash, ElevatorScreen);
