@@ -30,6 +30,8 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\tools\AggregateRooms\RoomEnemyConversion.cs" Link="RoomEnemyConversion.cs" />
+    <!-- Real-ROM characterization is opt-in; ordinary tests remain ROM-free. -->
     <ProjectReference Include="..\CommandLine\CommandLine.csproj" />
     <ProjectReference Include="..\RandomizerCore\RandomizerCore.csproj" />
     <ProjectReference Include="..\CoreSourceGenerator\CoreSourceGenerator.csproj" />

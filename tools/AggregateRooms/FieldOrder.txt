@@ -12,6 +12,7 @@ targetPalaceNumber
 sideview
 mirrorSideview
 enemies
+enemyShuffle
 connections
 hasDroppableElevator
 hasDrop
