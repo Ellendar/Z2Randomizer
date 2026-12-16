@@ -134,7 +134,11 @@ public abstract partial class World
 
             if (!CanVisitTerrain(map[position], requireables)) continue;
             Location? location = GetLocationAt(position);
-            if (location is not null && !location.AccessRequirements.AreSatisfiedBy(requireables)) continue;
+            if (location is not null
+                && !ReferenceEquals(location, startLocation) // if Link starts here, he can leave before meeting the location's entry requirements.
+                && !location.AccessRequirements.AreSatisfiedBy(requireables)
+            )
+                continue;
 
             visitation[position.Y, position.X] = true;
             foreach (var direction in IntVector2.CARDINALS)

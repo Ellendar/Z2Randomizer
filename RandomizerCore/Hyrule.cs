@@ -3812,7 +3812,7 @@ FlagHudUpdate:
         // right now, so this is just always off, except when i manually make an update
         rom.AddRandomizerToTitle(engine, props.MarioMode, IS_RANDOMIZED);
         AddCropGuideBoxesToFileSelect(engine);
-        rom.SetStartingLocation(engine, startLocation, palaces);
+        rom.SetStartingLocation(engine, startLocation);
         rom.SetEncounterRate(engine, props, r);
         FullItemShuffle(engine, GetFullShuffleLocationCollectables());
         rom.DontCountExpDuringTalking(engine);

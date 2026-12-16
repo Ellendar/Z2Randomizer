@@ -201,6 +201,28 @@ public class WorldCharacterizationTests
     }
 
     [TestMethod]
+    public void UpdateVisit_CanLeaveAStartingPalaceWithoutMeetingItsEntryRequirements()
+    {
+        var world = new TestWorld(3, 5);
+        var start = LocationAt(LocationID.WEST_PALACE1, 1, 1, Terrain.PALACE);
+        var nearbyLocation = LocationAt(LocationID.WEST_GRASS, 2, 1);
+        var otherPalace = LocationAt(LocationID.WEST_PALACE2, 3, 1, Terrain.PALACE);
+        start.AccessRequirements = Requirements.DEFAULT_PALACE_REQUIREMENTS;
+        otherPalace.AccessRequirements = Requirements.DEFAULT_PALACE_REQUIREMENTS;
+        foreach (var location in new[] { start, nearbyLocation, otherPalace })
+        {
+            world.AddLocation(location);
+            world.map[location.Pos] = location.TerrainType;
+        }
+        world.SetStart(start);
+
+        world.UpdateVisit(new HashSet<RequirementType>());
+
+        nearbyLocation.Reachable.Should().BeTrue();
+        otherPalace.Reachable.Should().BeFalse();
+    }
+
+    [TestMethod]
     public void UpdateVisit_CaveExitBecomesAPathingRootOnTheNextCall()
     {
         var world = new TestWorld(3, 7);

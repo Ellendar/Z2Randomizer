@@ -1883,126 +1883,79 @@ SetDripperHp:
         a.Byt(splitHp);
     }
 
-    public void SetStartingLocation(Assembler asm, Location location, List<Palace> palaces)
+    public void SetStartingLocation(Assembler asm, Location location)
     {
         if (location.ID == LocationID.WEST_NORTH_PALACE)
         {
             return; // vanilla starting location
         }
 
-        int worldNumber = 0;
-        int locationNumber = (int)location.ID - (int)location.Continent * 0x40;
-        int mapNumber = location.Map;
-        int entryPage = location.MapPage;
-        int entryFacing = location.MapPage == 0 ? 0 : 1;
-
-        bool startInTown = false;
-        bool startStandingStill = false;
-        int startPage = 0;
-        int startX = location.ID switch {
+        // Set to true to start on the first stair instead of walking into the palace.
+        const bool StartPalacesStandingStill = false;
+        bool startStandingStill = location.Palace == null || StartPalacesStandingStill;
+        int startPage = location.Town != null ? 3 : 0;
+        int startX = location.ID switch
+        {
             LocationID.WEST_KINGS_TOMB => 0x78,
-            LocationID.WEST_TOWN_RAURU => 0xa8,
-            LocationID.WEST_TOWN_RUTO => 0xa8,
+            LocationID.WEST_TOWN_RAURU or LocationID.WEST_TOWN_RUTO => 0xa8,
             LocationID.WEST_TOWN_SARIA_NORTH => 0xb8,
             LocationID.WEST_TOWN_MIDO => 0xc0,
-            _ => 0x78,
+            // Sideview initialization ($e030) finds the first stair at Y = $a0.
+            LocationID.WEST_PALACE1 or LocationID.WEST_PALACE2 or LocationID.WEST_PALACE3 => 0x58,
+            _ => throw new InvalidOperationException($"No starting position defined for {location.ID}"),
         };
 
         var a = asm.Module();
-        if (location.ID == LocationID.WEST_KINGS_TOMB)
-        {
-            startStandingStill = true;
-            worldNumber = 1;
-        }
-        else if (location.Town != null)
-        {
-            startInTown = true;
-            startStandingStill = true;
-            startPage = 3;
-            entryFacing = 1;
-            worldNumber = location.Continent is Continent.WEST ? 1 : 2;
-            locationNumber--; // Towns seem to lower this by 1 as you enter
-            a.Assign("StartTownNumber", location.GetTownNumber());
-        }
-        else if (location.Palace != null)
-        {
-            worldNumber = location.GetWorld() / 4;
-            int palaceIndex = location.Palace.Number - 1;
-            var root = palaces[palaceIndex].Entrance!;
-            mapNumber = root.Map;
-            a.Assign("StartPalaceNumber", location.Palace.Number);
-        }
-
-        if (startStandingStill)
-        {
-            entryPage = 6; // Special flag to simulate exiting a door at the desired X pos (normally used in the house when exiting New Kasuto fireplace)
-            a.Assign("StartLinkPage", startPage);
-            a.Assign("StartLinkX", startX);
-            a.Assign("StartScrollPage", startPage);
-            a.Assign("PrevScrollPage", (startPage - 1) % 4);
-            a.Assign("NextScrollPage", (startPage + 1) % 4);
-            a.Assign("StartScrollX", 0);
-        }
-
-        a.Set("_START_IN_TOWN", startInTown ? 1 : 0);
-        a.Set("_START_IN_PALACE", location.Palace != null ? 1 : 0);
+        a.Assign("StartEntranceIndex", location.ID.GetIndex());
         a.Set("_START_STANDING_STILL", startStandingStill ? 1 : 0);
-        a.Assign("StartWorld", worldNumber);
-        a.Assign("StartRegion", (int)location.Continent);
-        a.Assign("StartLocationNumber", locationNumber);
-        a.Assign("StartMapNumber", mapNumber);
-        a.Assign("StartEntryPage", entryPage);
-        a.Assign("StartEntryFacing", entryFacing);
+        a.Assign("StartLinkPage", startPage);
+        a.Assign("StartLinkX", startX);
+        a.Assign("StartScrollPage", startPage);
+        a.Assign("PrevScrollPage", (startPage - 1) % 4);
+        a.Assign("NextScrollPage", (startPage + 1) % 4);
+        a.Assign("StartScrollX", 0);
 
         a.Code(/* lang=s */""""
 .include "z2r.inc"
-.segment "PRG0"
+.segment "PRG7"
 
-SetStartLocationContinue = $aa20
-.org $aa0b        ; startup_init_begin_game + 3
-    ; A = 0 here
-    sta DoorDepth
-    lda #StartRegion
-    sta RegionNumber
-    lda #StartWorld
-    sta WorldNumber
-    lda #StartMapNumber
-    sta MapNumber
-    jmp SetStartLocationHook
-FREE_UNTIL SetStartLocationContinue
+; Let North Palace startup load West's location tables and show the lives screen.
+; Removing North Palace from the map clears only its Y byte, leaving the
+; entry flags that select mode $11 intact.
+; Only mode $11 reaches this INC GameMode when the timer expires. The lives
+; screen after a death has its own continuation at $c41e.
+EnterOverworldLocation = $cb59
+.org $c3f2
+    jsr SetStartLocationHook
 
 .reloc
 SetStartLocationHook:
-    lda #StartLocationNumber
-    sta LocationNumber
-    lda #StartEntryPage
-    sta EntryPage
-    lda #StartEntryFacing
-    sta EntryFacing
+    sta DoorDepth                       ; A = 0 from the expired timer
+    inc DialogBoxDrawing                ; blank the screen during loading, as at $85f0
+    ldy #StartEntranceIndex
+    sty AreaEntranceIndex               ; z2ft needs the original entrance index
 
-.if _START_IN_TOWN
-    lda #StartTownNumber
-    sta TownNumber
-.endif
-
-.if _START_IN_PALACE
-    lda #StartPalaceNumber
-    sta PalaceNumber
-    lda #StartMapNumber
-    sta temp_room_code
-.endif
+    ; Starting here didn't previously unlock a flute warp. In particular,
+    ; King's Tomb shares Rauru's town number and would unlock Rauru.
+    lda FluteWarpFlags
+    pha
+    jsr EnterOverworldLocation          ; sets up the destination and adjusts LocationNumber for town exits
+    pla
+    sta FluteWarpFlags
 
 .if _START_STANDING_STILL
+    ; Simulate exiting a door at the desired X position (New Kasuto fireplace).
+    lda #6
+    sta EntryPage
     lda #StartLinkPage
     sta SavedDoorExit2Page
     lda #StartLinkX
     sta SavedDoorExit2X
 .endif
-
-    jmp SetStartLocationContinue
-
+    rts
 
 .if _START_STANDING_STILL
+.segment "PRG0"
 ; On reset, values from $a97f,y are copied to $6957,y
 ; We need to set some values here to start in the desired position.
 ; (These default values are normally never used.)
@@ -2030,7 +1983,6 @@ SetStartLocationHook:
     .byt PrevScrollPage
 .org $a97f + $31  ; will be set to $734,$735 (via $6988)
     .byt $0a
-
 .endif
 
 """");
