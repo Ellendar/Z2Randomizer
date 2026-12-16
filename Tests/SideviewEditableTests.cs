@@ -1,3 +1,4 @@
+using Z2Randomizer.RandomizerCore;
 using Z2Randomizer.RandomizerCore.Sidescroll;
 
 namespace Z2Randomizer.Tests;
@@ -5,6 +6,76 @@ namespace Z2Randomizer.Tests;
 [TestClass]
 public class SideviewEditableTests
 {
+    [TestMethod]
+    public void CanEditCollectablesWithoutKnowingTheObjectSet()
+    {
+        // 0x0F encodes floor settings at Y = 13 and a collectable at Y = 12.
+        byte[] bytes = [11, 0, 0, 0, 0xD1, 0x0F, 0xC2, 0x0F, (byte)Collectable.BLUE_JAR, 0xF5, 0x52];
+        var sideview = new SideviewEditable(bytes);
+        var floor = sideview.Commands.Single(command => command.IsNewFloor());
+        var item = sideview.Commands.Single(command => command.IsMinorItem());
+        var elevator = sideview.Commands.Single(command => command.IsElevator());
+
+        Assert.IsFalse(floor.HasExtra());
+        Assert.AreEqual((byte)0x0F, floor.Bytes[1]);
+        Assert.AreEqual(3, item.AbsX);
+        Assert.AreEqual(8, elevator.AbsX);
+        Assert.AreEqual((byte)0x50, elevator.IdByte);
+        Assert.AreEqual(2, elevator.Param);
+
+        item.Extra = Collectable.CANDLE;
+        Assert.IsTrue(sideview.HasItem());
+        Assert.AreEqual((byte)Collectable.BLUE_JAR, bytes[8]);
+        var typed = new SideviewEditable<GreatPalaceObject>(sideview.Finalize());
+        Assert.AreEqual(GreatPalaceObject.COLLECTABLE, typed.Commands.Single(c => c.IsItem(Collectable.CANDLE)).Id);
+    }
+
+    [TestMethod]
+    public void BothEditorsRebuildXSkipsFromAbsolutePositions()
+    {
+        var sideview = new SideviewEditable([4, 0x60, 0, 0]);
+        sideview.Add(SideviewMapCommand.CreateCollectable(38, 6, Collectable.KEY));
+        sideview.Add(SideviewMapCommand.CreateNewFloor(2, 0x0F));
+
+        var bytes = sideview.Finalize();
+        CollectionAssert.AreEqual(new byte[] { 11, 0x60, 0, 0, 0xD2, 0x0F, 0xE2, 0, 0x66, 0x0F, 0x08 }, bytes);
+
+        var typed = new SideviewEditable<CaveObject>(bytes);
+        SideviewMapCommand key = typed.Commands.Single(command => command.IsItem(Collectable.KEY));
+        Assert.AreEqual(38, key.AbsX);
+        Assert.AreEqual(2, key.Page);
+        key.AbsX = 10;
+
+        CollectionAssert.AreEqual(new byte[] { 9, 0x60, 0, 0, 0xD2, 0x0F, 0x68, 0x0F, 0x08 }, typed.Finalize());
+    }
+
+    [TestMethod]
+    public void OnlyTheRegularPalaceEditorExpandsBackgroundMaps()
+    {
+        // P4 maps 18 and 21 use background map 3 and repeat its elevator at X = 39.
+        var bytes = Convert.FromHexString("10608013E1008205E20007F1B071F050");
+        var stored = new SideviewEditable(bytes);
+        var expanded = new SideviewEditable<PalaceObject>(bytes);
+
+        Assert.AreEqual((byte)3, stored.BackgroundMap);
+        Assert.AreEqual(39, stored.Commands.Single(command => command.IsElevator()).AbsX);
+        Assert.AreEqual(bytes[3], stored.Finalize()[3]);
+        Assert.AreEqual((byte)0, expanded.BackgroundMap);
+        var elevatorPositions = expanded.Commands.Where(c => c.IsElevator()).Select(c => c.AbsX).ToArray();
+        CollectionAssert.AreEqual(new[] { 39, 39 }, elevatorPositions);
+        Assert.AreEqual((byte)3, new SideviewEditable<GreatPalaceObject>(bytes).BackgroundMap);
+    }
+
+    [TestMethod]
+    [DataRow("0500000062")]
+    [DataRow("06000000620F")]
+    public void RejectsIncompleteCommands(string hex)
+    {
+        var bytes = Convert.FromHexString(hex);
+        Assert.ThrowsExactly<ArgumentException>(() => new SideviewEditable(bytes));
+        Assert.ThrowsExactly<ArgumentException>(() => new SideviewEditable<PalaceObject>(bytes));
+    }
+
     [TestMethod]
     [DataRow(1, 13, 7)]
     [DataRow(2, 29, 23)]

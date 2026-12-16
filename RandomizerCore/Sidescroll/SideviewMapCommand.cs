@@ -4,17 +4,16 @@ using System.Diagnostics;
 namespace Z2Randomizer.RandomizerCore.Sidescroll;
 
 /// <summary>
-/// Holds and manipulates the bytes for a side view map command.
-/// Map commands can be things like: defining floors, walls,
-/// decorative objects - everything that make up a palace room.
+/// Holds and manipulates the bytes for a sideview map command.
+/// Map commands define floors, walls, decorative objects and collectables.
 /// </summary>
 [DebuggerDisplay("{" + nameof(DebugString) + "(),nq}")]
-public class SideviewMapCommand<T> where T : struct, Enum
+public class SideviewMapCommand
 {
     /// <summary>
-    /// The bytes making up the map command. The array must be 2 or 3 long.
+    /// Two bytes per command, with a third byte for collectables in every object set.
     /// </summary>
-    public byte[] Bytes { get; }
+    public byte[] Bytes { get => field ??= new byte[2]; internal init; }
 
     /// <summary>
     /// The absolute X position of the map command. In the game data
@@ -29,17 +28,13 @@ public class SideviewMapCommand<T> where T : struct, Enum
         get => AbsX / 16;
     }
 
+    public SideviewMapCommand() { }
+
     /// <summary>
     /// Create from an array of bytes making up a single map command.
     /// </summary>
     /// <param name="data">The map command bytes. Must be 2 or 3 long.</param>
-    public SideviewMapCommand(byte[] data)
-    {
-        Debug.Assert(data != null, "data cannot be null.");
-        Debug.Assert(data.Length == 2 || data.Length == 3, "data array must be 2 or 3 long.");
-        Bytes = new byte[data.Length];
-        Array.Copy(data, Bytes, data.Length);
-    }
+    public SideviewMapCommand(byte[] data) : this(data, 0) { }
 
     public SideviewMapCommand(byte[] data, int absX)
     {
@@ -50,64 +45,33 @@ public class SideviewMapCommand<T> where T : struct, Enum
         AbsX = absX;
     }
 
-    public SideviewMapCommand(int x, int y, T id)
+    public SideviewMapCommand(int x, int y, byte id)
     {
-        Bytes = new byte[2];
         AbsX = x;
         RelX = x;
         Y = y;
-        Id = id;
+        IdByte = id;
     }
 
-    public static SideviewMapCommand<T> CreateXSkip(int page)
-    {
-        byte[] bytes = [(byte)(0xE0 + page), 0];
-        return new SideviewMapCommand<T>(bytes);
-    }
+    public static SideviewMapCommand CreateXSkip(int page) => CreateXSkip<SideviewMapCommand>(page);
 
-    public static SideviewMapCommand<T> CreateNewFloor(int x, int param)
-    {
-        byte[] bytes = [(byte)0xD0, (byte)param];
-        var obj = new SideviewMapCommand<T>(bytes);
-        obj.RelX = x;
-        obj.AbsX = x;
-        return obj;
-    }
+    public static SideviewMapCommand CreateNewFloor(int x, int param) => CreateNewFloor<SideviewMapCommand>(x, param);
 
-    public static SideviewMapCommand<T> CreateCollectable(int x, int y, Collectable extra)
+    public static SideviewMapCommand CreateCollectable(int x, int y, Collectable extra) =>
+        CreateCollectable<SideviewMapCommand>(x, y, extra);
+
+    internal static TCommand CreateXSkip<TCommand>(int page) where TCommand : SideviewMapCommand, new() =>
+        new TCommand { Bytes = [(byte)(0xE0 + page), 0] };
+
+    private protected static TCommand CreateNewFloor<TCommand>(int x, int param)
+        where TCommand : SideviewMapCommand, new() =>
+        new TCommand { Bytes = [0xD0, (byte)param], AbsX = x, RelX = x };
+
+    private protected static TCommand CreateCollectable<TCommand>(int x, int y, Collectable extra)
+        where TCommand : SideviewMapCommand, new()
     {
         Debug.Assert(y < 13, "Collectable command must have y < 13");
-        byte[] bytes = new byte[3];
-        var obj = new SideviewMapCommand<T>(bytes);
-        obj.AbsX = x;
-        obj.RelX = x;
-        obj.Y = y;
-        obj.Bytes[1] = 0x0F;
-        obj.Extra = extra;
-        return obj;
-    }
-
-    public static SideviewMapCommand<T> CreateLava(int x, int param)
-    {
-        byte[] bytes;
-        if (typeof(T) == typeof(ForestObject) || typeof(T) == typeof(CaveObject))
-        {
-            bytes = [0x00, 0x20];
-        }
-        else if (typeof(T) == typeof(PalaceObject) || typeof(T) == typeof(GreatPalaceObject))
-        {
-            bytes = [0x00, 0x10];
-        }
-        else
-        {
-            throw new NotImplementedException();
-        }
-        var obj = new SideviewMapCommand<T>(bytes);
-        obj.RelX = x;
-        obj.AbsX = x;
-        obj.Y = 15;
-        obj.Param = param;
-        return obj;
+        return new TCommand { Bytes = [0, 0x0F, (byte)extra], AbsX = x, RelX = x, Y = y };
     }
 
     /// <summary>
@@ -129,12 +93,12 @@ public class SideviewMapCommand<T> where T : struct, Enum
     }
 
     /// <summary>
-    /// Access the second byte of the map command.
+    /// Reads the object ID without the parameter bits. Assigning an ID replaces the second byte.
     /// </summary>
-    public T Id
+    public byte IdByte
     {
-        get => (T)Enum.ToObject(typeof(T), (Bytes[1] < 0x10) ? Bytes[1] : (Bytes[1] & 0xF0));
-        set { Bytes[1] = Convert.ToByte(value); }
+        get => Bytes[1] < 0x10 ? Bytes[1] : (byte)(Bytes[1] & 0xF0);
+        set => Bytes[1] = value;
     }
 
     /// <summary>
@@ -182,25 +146,13 @@ public class SideviewMapCommand<T> where T : struct, Enum
         return Bytes.Length > 2;
     }
 
-    public bool IsItem()
-    {
-        return Bytes[1] == 0x0F && Y < 13 && HasExtra();
-    }
+    internal static bool IsCollectable(int y, byte secondByte) => y < 13 && secondByte == 0x0F;
 
-    public bool IsItem(Collectable item)
-    {
-        return Bytes[1] == 0x0F && Y < 13 && HasExtra() && Extra == item;
-    }
+    public bool IsItem() => IsCollectable(Y, Bytes[1]) && HasExtra();
 
-    public bool IsMinorItem()
-    {
-        return Bytes[1] == 0x0F && Y < 13 && HasExtra() && Extra.IsMinorItem();
-    }
+    public bool IsItem(Collectable item) => IsItem() && Extra == item;
 
-    public bool IsLockedDoor()
-    {
-        return Y < 13 && Bytes[1] == PalaceObjectShared.LOCKED_DOOR;
-    }
+    public bool IsMinorItem() => IsItem() && Extra.IsMinorItem();
 
     public bool IsNewFloor()
     {
@@ -210,21 +162,6 @@ public class SideviewMapCommand<T> where T : struct, Enum
     public bool IsXSkip()
     {
         return Y == 14;
-    }
-
-    public bool IsLava()
-    {
-        switch (this)
-        {
-            case SideviewMapCommand<ForestObject>:
-            case SideviewMapCommand<CaveObject>:
-                return Y == 15 && (Bytes[1] & 0xF0) == 0x20;
-            case SideviewMapCommand<PalaceObject>:
-            case SideviewMapCommand<GreatPalaceObject>:
-                return Y == 15 && (Bytes[1] & 0xF0) == 0x10;
-            default:
-                throw new NotImplementedException();
-        }
     }
 
     public bool IsElevator()
@@ -247,6 +184,100 @@ public class SideviewMapCommand<T> where T : struct, Enum
         int spawnY = 10 - Param * 2;
         return SolidGridHelper.AreaIsOpen(solidGrid, AbsX, 0, 1, spawnY) ||
             SolidGridHelper.AreaIsOpen(solidGrid, AbsX + 1, 0, 1, spawnY);
+    }
+
+    protected virtual string? IdString => $"0x{IdByte:X2}";
+
+    public String DebugString()
+    {
+        var bytes = Convert.ToHexString(Bytes);
+        if (IsNewFloor())
+        {
+            return $"{bytes,-6}  {AbsX,2}     {"NewFloor",-26}{Bytes[1]}";
+        }
+        if (IsXSkip())
+        {
+            return $"{bytes,-6}         XSkip";
+        }
+        var idString = IsElevator() ? "Elevator" : IdString;
+        var param = HasParam() ? $"{Param}" : "";
+        if (HasExtra())
+        {
+            param = Enum.GetName(typeof(Collectable), Extra);
+        }
+        return $"{bytes,-6}  {AbsX,2},{Y,2}  {idString,-26}{param}";
+    }
+}
+
+/// <summary>
+/// Interprets a map command using the object set in <typeparamref name="T"/> to determine
+/// its size, which tiles are solid and how to convert it to another object set.
+/// </summary>
+public class SideviewMapCommand<T> : SideviewMapCommand where T : struct, Enum
+{
+    public SideviewMapCommand() { }
+    public SideviewMapCommand(byte[] data) : base(data) { }
+    public SideviewMapCommand(byte[] data, int absX) : base(data, absX) { }
+    public SideviewMapCommand(int x, int y, T id) : base(x, y, Convert.ToByte(id)) { }
+
+    public new static SideviewMapCommand<T> CreateXSkip(int page) => CreateXSkip<SideviewMapCommand<T>>(page);
+
+    public new static SideviewMapCommand<T> CreateNewFloor(int x, int param) =>
+        CreateNewFloor<SideviewMapCommand<T>>(x, param);
+
+    public new static SideviewMapCommand<T> CreateCollectable(int x, int y, Collectable extra) =>
+        CreateCollectable<SideviewMapCommand<T>>(x, y, extra);
+
+    public static SideviewMapCommand<T> CreateLava(int x, int param)
+    {
+        byte[] bytes;
+        if (typeof(T) == typeof(ForestObject) || typeof(T) == typeof(CaveObject))
+        {
+            bytes = [0x00, 0x20];
+        }
+        else if (typeof(T) == typeof(PalaceObject) || typeof(T) == typeof(GreatPalaceObject))
+        {
+            bytes = [0x00, 0x10];
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
+        var obj = new SideviewMapCommand<T>(bytes);
+        obj.RelX = x;
+        obj.AbsX = x;
+        obj.Y = 15;
+        obj.Param = param;
+        return obj;
+    }
+
+    /// <summary>Access the object ID as its enum representation.</summary>
+    public T Id
+    {
+        get => (T)Enum.ToObject(typeof(T), IdByte);
+        set => IdByte = Convert.ToByte(value);
+    }
+
+    protected override string? IdString => IsLava() ? "Lava" : Enum.GetName(typeof(T), Id);
+
+    public bool IsLockedDoor()
+    {
+        return Y < 13 && Bytes[1] == PalaceObjectShared.LOCKED_DOOR;
+    }
+
+    public bool IsLava()
+    {
+        switch (this)
+        {
+            case SideviewMapCommand<ForestObject>:
+            case SideviewMapCommand<CaveObject>:
+                return Y == 15 && (Bytes[1] & 0xF0) == 0x20;
+            case SideviewMapCommand<PalaceObject>:
+            case SideviewMapCommand<GreatPalaceObject>:
+                return Y == 15 && (Bytes[1] & 0xF0) == 0x10;
+            default:
+                throw new NotImplementedException();
+        }
     }
 
     public int Width
@@ -489,27 +520,5 @@ public class SideviewMapCommand<T> where T : struct, Enum
             default:
                 throw new NotImplementedException();
         }
-    }
-
-    public String DebugString()
-    {
-        var bytes = Convert.ToHexString(Bytes);
-        var idString = Enum.GetName(typeof(T), Id);
-        if (IsNewFloor())
-        {
-            return $"{bytes,-6}  {AbsX,2}     {"NewFloor",-26}{Bytes[1]}";
-        }
-        if (IsXSkip())
-        {
-            return $"{bytes,-6}         XSkip";
-        }
-        if (IsLava()) { idString = "Lava"; }
-        if (IsElevator()) { idString = "Elevator"; }
-        var param = HasParam() ? $"{Param}" : "";
-        if (HasExtra())
-        {
-            param = Enum.GetName(typeof(Collectable), Extra);
-        }
-        return $"{bytes,-6}  {AbsX,2},{Y,2}  {idString,-26}{param}";
     }
 }
