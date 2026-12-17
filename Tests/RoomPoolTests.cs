@@ -978,8 +978,10 @@ public class RoomPoolTests
 
         var regularStubs = new RoomPool(rooms, 1, props, spec).DefaultStubsByDirection;
         var greatPalaceStubs = new RoomPool(rooms, 7, props, spec).DefaultStubsByDirection;
-        regularStubs.Values.Select(stub => stub.Name).Should().BeEquivalentTo("Stub up elevator", "Stub down elevator");
-        greatPalaceStubs.Values.Select(stub => stub.Name).Should().BeEquivalentTo("Stub up elevator GP", "Stub down elevator GP");
+        regularStubs.Values.Select(stub => stub.Name).Should().BeEquivalentTo(
+            "Stub up elevator", "Stub down elevator", "Stub exit left", "Stub exit right");
+        greatPalaceStubs.Values.Select(stub => stub.Name).Should().BeEquivalentTo(
+            "Stub up elevator GP", "Stub down elevator GP", "Stub exit left GP", "Stub exit right GP");
         greatPalaceStubs.Values.Should().OnlyContain(stub => stub.TargetPalaceNumber == 7 && stub.IsStub);
         new VanillaRoomPool(rooms, 1, props).DefaultStubsByDirection.Should().HaveCount(2);
         new VanillaRoomPool(rooms, 7, props).DefaultStubsByDirection.Should().BeEmpty();

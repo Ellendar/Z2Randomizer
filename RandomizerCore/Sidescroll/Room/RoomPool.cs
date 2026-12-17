@@ -297,13 +297,13 @@ public class RoomPool
     private void FinalizePool(PalaceRooms roomsForDefaults, int palaceNumber, Predicate<Room> isBlocked, Predicate<Room> isOverridden)
     {
         var stubs = roomsForDefaults.RoomsByGroup(RoomGroup.STUBS)
-            .Where(stub => CanUseFallback(stub) && stub.IsNormalRoom() && stub.InPoolForPalace(palaceNumber));
+            .Where(stub => CanUseFallback(stub) && stub.IsNormalRoom());
         foreach (Room stub in stubs)
         {
             stub.IsStub = true;
             // The room data determines the exit shape and whether it is available for this palace.
             var exitType = stub.CategorizeExits();
-            if (exitType is RoomExitType.DEADEND_EXIT_DOWN or RoomExitType.DEADEND_EXIT_UP)
+            if (RoomExitTypeExtensions.DEADENDS.Contains(exitType))
             {
                 DefaultStubsByDirection.TryAdd(exitType, stub);
             }

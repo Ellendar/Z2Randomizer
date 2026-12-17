@@ -57,6 +57,9 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
         HashSet<Room>? failedRooms = roomPool.NormalRooms.HasMixedPriorities() ? [] : null;
         stallCount = 0;
         openJunctionsCount = 0;
+        // After placing the entrance, grow the layout until the placed rooms plus open
+        // coordinates account for the target size. Fill any openings shared by multiple
+        // neighbors before handing the remaining openings to the dead-end capping loop.
         while (roomsByCoordinate.Count + openCoords.Count < this.roomCount || openJunctionsCount > 0)
         {
             //Stalled out, try again from the start
@@ -71,6 +74,7 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
                 }
                 return palace;
             }
+            // At least one coordinate is still open.
             Room? originalRoom = roomPool.NormalRooms.SampleByPriority(r, failedRooms);
             if (originalRoom == null)
             {
@@ -127,11 +131,10 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
         }
         //Debug.WriteLine(palace.GetLayoutDebug(PalaceStyle.SEQUENTIAL, false));
 
-        //close stubs
         roomsByExitType = roomPool.CategorizeNormalRoomExits();
 
-        //var openCoordsIter = openCoords.ToArray();
         List<Coord> orderedOpenCoords = openCoords.ToList().OrderBy(c => c.X).ThenBy(c => c.Y).ToList();
+        // The layout is large enough and has no open junctions. Dead-ends that remain will be capped.
         foreach (Coord openCoord in orderedOpenCoords)
         {
             var (x, y) = openCoord;
@@ -158,6 +161,7 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
             }
             else if (up is { HasDownExit: true })
             {
+                // If there's a drop remaining that needs a dead-end landing room, that is not allowed.
                 if (up.HasDrop)
                 {
                     exitType = RoomExitType.NO_ESCAPE;

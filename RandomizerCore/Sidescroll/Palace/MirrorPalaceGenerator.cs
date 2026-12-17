@@ -179,11 +179,12 @@ public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
         if (mirrorRoom != null && mirrorRoom.CanBeMirrored())
         {
             Room? unmirrored = rooms.NormalRooms.SingleOrDefault(room => room.Name == mirrorRoom.Name);
-            //Stubs don't have a mirror in the pool, but their mirror is itself.
-            //
+            // Elevator stubs face the same direction on both sides. Let shape filling
+            // pick the opposite-facing fallback for a horizontal stub.
             if (unmirrored == null && mirrorRoom.IsStub)
             {
-                unmirrored = mirrorRoom;
+                var exitType = mirrorRoom.CategorizeExits();
+                return exitType is RoomExitType.DEADEND_EXIT_UP or RoomExitType.DEADEND_EXIT_DOWN ? mirrorRoom : null;
             }
             Debug.Assert(unmirrored != null);
             // I don't think merging linked rooms here is needed
