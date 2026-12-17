@@ -42,12 +42,12 @@ GetFairyHorizontalVelocity:
 @CheckRight:
   ror
   bcc @CheckLeft     ; right is not pressed
-  lda #$24
+  lda #$28           ; fairy right velocity
   rts
 @CheckLeft:
   ror
   bcc @Done          ; left is not pressed
-  lda #$dc
+  lda #$d8           ; fairy left velcocity
   rts
 @Done:
   lda $92aa,y        ; load original value
