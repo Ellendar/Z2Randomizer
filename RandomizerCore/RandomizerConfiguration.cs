@@ -850,6 +850,10 @@ public sealed partial class RandomizerConfiguration() : INotifyPropertyChanged
 
     [Reactive]
     [IgnoreInFlags]
+    private bool changeEnemySprites = true;
+
+    [Reactive]
+    [IgnoreInFlags]
     [IgnoreInFlagControls]
     private NesColor tunic = NesColor.Default;
 
@@ -1522,6 +1526,7 @@ public sealed partial class RandomizerConfiguration() : INotifyPropertyChanged
         properties.DisableUnsafeMusic = disableUnsafeMusic;
         properties.CharSprite = sprite;
         properties.ChangeItemSprites = changeItemSprites;
+        properties.ChangeEnemySprites = changeEnemySprites;
         properties.TunicColor = tunic;
         properties.SkinTone = skinTone;
         properties.OutlineColor = tunicOutline;

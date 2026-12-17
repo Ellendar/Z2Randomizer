@@ -71,6 +71,7 @@ namespace Z2Randomizer.CommandLine
             configuration.RemoveFlashing = playerOptions.RemoveFlashingUponDeath;
             configuration.UpAOnController1 = playerOptions.RemapUpAToUpSelect;
             configuration.ChangeItemSprites = playerOptions.ChangeItemSprites;
+            configuration.ChangeEnemySprites = playerOptions.ChangeEnemySprites;
             configuration.Tunic = playerOptions.TunicColor;
             configuration.SkinTone = playerOptions.SkinTone;
             configuration.TunicOutline = playerOptions.TunicOutlineColor;

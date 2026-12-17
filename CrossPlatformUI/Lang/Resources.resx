@@ -176,6 +176,9 @@ folder and it will automatically be added to the list on restart.</value>
 <value>Some custom character sprites include modified item graphics. If you find this confusing
 or undesirable, you can disable it here.</value>
 	</data>
+	<data name="ChangeEnemySpritesToolTip" xml:space="preserve">
+		<value>Use enemy and boss graphics from the selected character sprite. Uncheck to keep the game's original enemy and boss sprites.</value>
+	</data>
 	<data name="TunicColorToolTip" xml:space="preserve">
 <value>Changes the base color of the sprite. This is the color the Shield spell will replace.</value>
 	</data>
@@ -1302,6 +1305,9 @@ This is a wildly different gameplay experience, so be warned when setting this f
 	</data>
 	<data name="ChangeItemSprites" xml:space="preserve">
 		<value>Change Item Sprites</value>
+	</data>
+	<data name="ChangeEnemySprites" xml:space="preserve">
+		<value>Change Enemy Sprites</value>
 	</data>
 	<data name="ChangePalacePallettes" xml:space="preserve">
 		<value>Change Palace Palettes</value>

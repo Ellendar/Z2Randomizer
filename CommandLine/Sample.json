@@ -165,6 +165,7 @@
 "SwapUpAndDownStab": false,
 "TBirdRequired": true,
 "ChangeItemSprites": true,
+"ChangeEnemySprites": true,
 "Tunic": "Default",
 "SkinTone": "Default",
 "TunicOutline": "Default",

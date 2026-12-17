@@ -51,6 +51,7 @@
                     </z:Z2SelectionBox.ItemTemplate>
                 </z:Z2SelectionBox>
                 <z:Z2CheckBox Flag="ChangeItemSprites" />
+                <z:Z2CheckBox Flag="ChangeEnemySprites" />
 
                 <TextBlock Text="Sprite Colors" Classes="SectionHeader" />
                 <v:NesColorDropdown Label="Tunic Color"

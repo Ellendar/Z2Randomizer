@@ -41,14 +41,10 @@ internal class SpritePatcher
     static readonly IReadOnlyList<byte> PatchSig = Encoding.ASCII.GetBytes("PATCH");
     static readonly IReadOnlyList<byte> EofSig = Encoding.ASCII.GetBytes("EOF");
 
-    public static readonly HashSet<int> ChrItemAddresses = AddressRange.CreateSet([
-        .. AddressRange.ChrRanges(0x0660, 0x0680, [0,0x2,0x4,0x6,0x8,0xA,0xC,0xE,0x10,0x12,0x14,0x16,0x18]), // Key sprite
-        .. AddressRange.ChrRanges(0x0720, 0x0740, [0,0x2,0x4,0x6,0x8,0xA,0xC,0xE,0x10,0x12,0x14,0x16,0x18]), // P-bag sprite
-        .. AddressRange.ChrRanges(0x08a0, 0x09c0, [0,0x2,0x4,0x6,0x8,0xA,0xC,0xE,0x10,0x12,0x14,0x16,0x18]), // Most pickup items
-        .. AddressRange.ChrRanges(0x1800, 0x1840, [0,0x2,0x4,0x6,0x8,0xA,0xC,0xE,0x10,0x12,0x14,0x16,0x18]), // Heart, Magic container
-    ]);
+    public static readonly HashSet<int> ChrItemAddresses = AddressRange.CreateSet(CHR.ItemSpriteRanges);
+    private static readonly HashSet<int> ChrEnemyAddresses = AddressRange.CreateSet(CHR.EnemySpriteRanges);
 
-    public static void PatchSpriteSanitized(byte[] romData, byte[] ipsData, bool expandRom, bool changeItems)
+    public static void PatchSpriteSanitized(byte[] romData, byte[] ipsData, bool expandRom, bool changeItems, bool changeEnemies)
     {
         Debug.Assert(PatchSig.SequenceEqual(new ArraySegment<byte>(ipsData, 0, PatchSig.Count)));
 
@@ -83,7 +79,7 @@ internal class SpritePatcher
                     {
                         int addr = srcOffs + i;
                         byte newValue = fillValue is not null ? (byte)fillValue : ipsData[ipsOffs + i];
-                        if (IsSanitizedSpriteAddress(addr, changeItems))
+                        if (IsSanitizedSpriteAddress(addr, changeItems, changeEnemies))
                         {
                             romData[tgtOffs + i] = newValue;
                         }
@@ -110,11 +106,11 @@ internal class SpritePatcher
             {
                 int addr = srcOffs + i;
                 byte newValue = fillValue is not null ? (byte)fillValue : ipsData[ipsOffs + i];
-                if (IsSanitizedSpriteAddress(addr, changeItems))
+                if (IsSanitizedSpriteAddress(addr, changeItems, changeEnemies))
                 {
                     romData[tgtOffs + i] = newValue;
                 }
-                else
+                else if (logger.IsTraceEnabled)
                 {
                     byte oldValue = romData[tgtOffs + i];
                     logger.Trace($"Moderating IPS patch at address: 0x{addr.ToString("x5")} from 0x{oldValue.ToString("x2")} to 0x{newValue.ToString("x2")}");
@@ -127,21 +123,15 @@ internal class SpritePatcher
         }
     }
 
-    private static bool IsSanitizedSpriteAddress(int addr, bool changeItems, bool changeGameOver=true)
+    private static bool IsSanitizedSpriteAddress(int addr, bool changeItems, bool changeEnemies, bool changeGameOver=true)
     {
         // NOTE: this isn't written in stone, if anything
         // more should be allowed, let us know.
 
         if (ROM.VanillaChrRomOffs <= addr)
         {
-            if (!changeItems)
-            {
-                if (ChrItemAddresses.Contains(addr))
-                {
-                    return false;
-                }
-            }
-            return true;
+            return (changeItems || !ChrItemAddresses.Contains(addr))
+                && (changeEnemies || !ChrEnemyAddresses.Contains(addr));
         }
 
         // Link's palettes

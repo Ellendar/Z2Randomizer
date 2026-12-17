@@ -679,13 +679,13 @@ SAVE PRINCESS ZELDA...
         ChrRomOffset + 0x18840
     };
 
-    public void UpdateSprite(CharacterSprite charSprite, bool sanitize, bool changeItems)
+    public void UpdateSprite(CharacterSprite charSprite, bool sanitize, bool changeItems, bool changeEnemies = true)
     {
         if (charSprite.Patch != null)
         {
             if (sanitize)
             {
-                SpritePatcher.PatchSpriteSanitized(rawdata, charSprite.Patch, true, changeItems);
+                SpritePatcher.PatchSpriteSanitized(rawdata, charSprite.Patch, true, changeItems, changeEnemies);
             }
             else
             {

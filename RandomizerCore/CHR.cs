@@ -5,6 +5,77 @@ namespace Z2Randomizer.RandomizerCore;
 
 public static class CHR
 {
+    // Each graphics set starts on an even 4 KiB CHR page and spans two pages.
+    private const int TitlePage = 0x00;
+    private const int WestPage = 0x02; // Western Hyrule and Death Mountain
+    private const int EastPage = 0x04; // Eastern Hyrule and Maze Island
+    private const int TownPage = 0x06;
+    private const int EndingPage = 0x0e;
+    private const int OverworldMapPage = 0x10;
+
+    // MMC5.s doubles the values in PalaceChrBankTable to get these page numbers.
+    private const int Palace1Page = 0x08;
+    private const int Palace2Page = 0x0a;
+    private const int Palace3Page = 0x12;
+    private const int Palace4Page = 0x14;
+    private const int Palace5Page = 0x16;
+    private const int Palace6Page = 0x18;
+    private const int GreatPalacePage = 0x0c;
+
+    private static readonly int[] RegularPalacePages = [
+        Palace1Page, Palace2Page, Palace3Page, Palace4Page, Palace5Page, Palace6Page
+    ];
+    private static readonly int[] PalacePages = [.. RegularPalacePages, GreatPalacePage];
+
+    // These pages cover caves, fixed and random overworld encounters, and palaces.
+    // Towns share some of those enemy tiles and have their own sideview page.
+    private static readonly int[] PagesWithEnemies = [WestPage, EastPage, .. PalacePages];
+    private static readonly int[] SideviewPages = [TownPage, .. PagesWithEnemies];
+    private static readonly int[] AllPages = [TitlePage, EndingPage, OverworldMapPage, .. SideviewPages];
+
+    // Sprite IPS patches use vanilla ROM file offsets. ChrRanges converts the
+    // offsets within each graphics set to those addresses before ROM expansion.
+    internal static readonly AddressRange[] ItemSpriteRanges = [
+        .. AddressRange.ChrRanges(0x0660, 0x0680, AllPages), // Key sprite
+        .. AddressRange.ChrRanges(0x0720, 0x0740, AllPages), // P-bag sprite
+        .. AddressRange.ChrRanges(0x08a0, 0x09c0, AllPages), // Most pickup items
+        // Tiles $81/$83 are containers here, but the top half of Link's hoist
+        // pose in palaces (animation $0e) and a Fairy on the overworld.
+        .. AddressRange.ChrRanges(0x1800, 0x1840, [TitlePage, WestPage, EastPage, TownPage, EndingPage]),
+    ];
+
+    // Also see CommonEnemyTileTable in FullItemShuffle.s.
+
+    internal static readonly AddressRange[] EnemySpriteRanges = [
+        .. AddressRange.ChrRanges(0x0240, 0x0260, PagesWithEnemies), // Myu
+        .. AddressRange.ChrRanges(0x04e0, 0x0540, SideviewPages),    // Ache and flame
+        .. AddressRange.ChrRanges(0x0620, 0x0660, PagesWithEnemies), // Geldarm
+        .. AddressRange.ChrRanges(0x07c0, 0x0840, SideviewPages),    // Acheman
+        .. AddressRange.ChrRanges(0x0860, 0x08a0, SideviewPages),    // Enemy explosion
+        .. AddressRange.ChrRanges(0x0aa0, 0x0ac0, PagesWithEnemies), // Bubble
+        .. AddressRange.ChrRanges(0x0ae0, 0x0d00, PagesWithEnemies), // Rock through Rope
+        .. AddressRange.ChrRanges(0x0b20, 0x0ba0, [TownPage]),       // Town Bot and Moa
+
+        // West and East use different tiles after the last enemy frame.
+        .. AddressRange.ChrRanges(0x0d00, 0x1280, [WestPage]),
+        .. AddressRange.ChrRanges(0x0d00, 0x12c0, [EastPage]),
+
+        // Palace enemies and bosses. Keep the crystal at $13c0 and the
+        // Great Palace's player tiles at $1000-$103f out of the filter.
+        .. AddressRange.ChrRanges(0x0d00, 0x13c0, RegularPalacePages),
+        .. AddressRange.ChrRanges(0x0e00, 0x1000, [GreatPalacePage]),
+        .. AddressRange.ChrRanges(0x1040, 0x1300, [GreatPalacePage]),
+        .. AddressRange.ChrRanges(0x1320, 0x13c0, [GreatPalacePage]),
+        .. AddressRange.ChrRanges(0x13e0, 0x15c0, PalacePages),
+        .. AddressRange.ChrRanges(0x1600, 0x1620, [GreatPalacePage]), // Fire Rope
+        .. AddressRange.ChrRanges(0x1660, 0x1680, PalacePages),   // Skull Bubble
+        .. AddressRange.ChrRanges(0x19e0, 0x1a40, [Palace5Page]), // Gooma
+        .. AddressRange.ChrRanges(0x1a00, 0x1a40, [Palace6Page]), // Barba
+
+        .. AddressRange.ChrRanges(0x1400, 0x1440, [OverworldMapPage]), // River Devil
+        .. AddressRange.ChrRanges(0x1480, 0x1540, [OverworldMapPage]), // Roaming overworld enemies
+    ];
+
     public static readonly Dictionary<Terrain, int> TERRAIN_TILE_ADDRS = new()
     {
         { Terrain.TOWN, 0x115c0 },

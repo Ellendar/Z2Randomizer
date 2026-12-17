@@ -2187,7 +2187,7 @@ public class Hyrule
 
             // Mario mode sprites and colors are too weird to allow changing it atm 
             // maybe after we fix the bugs with it...
-            rom.UpdateSprite(props.CharSprite, true, props.ChangeItemSprites);
+            rom.UpdateSprite(props.CharSprite, true, props.ChangeItemSprites, props.ChangeEnemySprites);
             rom.UpdateSpritePalette(props.TunicColor, props.SkinTone, props.OutlineColor, props.ShieldColor, props.BeamSprite);
         }
 

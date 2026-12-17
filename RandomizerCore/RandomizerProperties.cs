@@ -254,6 +254,7 @@ public partial class RandomizerProperties
     public partial CharacterSprite CharSprite { get; set; }
 #pragma warning restore CS8618
     public partial bool ChangeItemSprites { get; set; }
+    public partial bool ChangeEnemySprites { get; set; }
     public partial NesColor TunicColor { get; set; }
     public partial NesColor SkinTone { get; set; }
     public partial NesColor OutlineColor { get; set; }
