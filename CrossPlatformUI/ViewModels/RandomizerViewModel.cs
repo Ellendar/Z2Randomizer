@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Avalonia.Controls;
-using Avalonia.Media;
+using Avalonia.Styling;
 using ReactiveUI;
 using ReactiveUI.Binding;
 using RUISG = ReactiveUI.SourceGenerators;
@@ -24,12 +24,6 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
 {
     [JsonIgnore]
     public IObservable<bool> CanGenerateObservable { get; private set; }
-
-    [JsonIgnore]
-    public IObservable<IBrush> FlagInputBorderObservable { get; }
-
-    [JsonIgnore]
-    public IObservable<IBrush> HeaderBackgroundObservable { get; }
 
     [RUISG.Reactive]
     public partial bool FlagsValid { get; set; } = true;
@@ -65,20 +59,9 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
         }
     }
 
-    private string themeVariantName = "";
-    public string ThemeVariantName
-    {
-        get => themeVariantName;
-        set
-        {
-            if (themeVariantName != value)
-            {
-                themeVariantName = value;
-                this.RaisePropertyChanged();
-                ThemeHelper.SetTheme(value);
-            }
-        }
-    }
+    [RUISG.Reactive]
+    public partial string ThemeVariantName { get; set; } = "";
+
     [JsonIgnore]
     public string AppVersion
     {
@@ -132,14 +115,9 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
 
         ToggleTheme = ReactiveCommand.Create(() =>
         {
-            if (ThemeHelper.IsDark(ThemeVariantName))
-            {
-                ThemeVariantName = "Light";
-            }
-            else
-            {
-                ThemeVariantName = "Dark";
-            }
+            ThemeVariantName = App.Current?.ActualThemeVariant == ThemeVariant.Dark
+                ? nameof(ThemeVariant.Light)
+                : nameof(ThemeVariant.Dark);
         });
 
         var seedValidObservable = Main.WhenAnyValue(x => x.Config.Seed)
@@ -159,15 +137,6 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
             (flagsValid, seedValid, hasRom, isRunning) =>
                 flagsValid && seedValid && hasRom && !isRunning)
             .CombineLatest(roomsReady, (canGenerate, ready) => canGenerate && ready);
-
-        FlagInputBorderObservable = this.WhenAnyValue(x => x.ThemeVariantName)
-            .CombineLatest(this.WhenAnyValue(x => x.FlagsValid), (theme, valid) =>
-                ThemeHelper.GetFlagBorderBrush(theme, valid));
-
-        HeaderBackgroundObservable = this.WhenAnyValue(x => x.ThemeVariantName)
-            .CombineLatest(
-                Main.FlagsChanged.Select(_ => Main.Config.GenerateSpoiler).DistinctUntilChanged(),
-                (theme, alert) => ThemeHelper.GetFlagAlertBackgroundBrush(theme, alert));
 
         Generate = ReactiveCommand.CreateFromTask(async () =>
         {

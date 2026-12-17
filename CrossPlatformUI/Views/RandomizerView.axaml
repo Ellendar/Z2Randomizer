@@ -13,6 +13,15 @@
              x:DataType="vm:RandomizerViewModel"
              x:Class="CrossPlatformUI.Views.RandomizerView">
     <UserControl.Styles>
+        <Style Selector="z|Z2TextBox#FlagInputTextBox:not(.invalidFlags)">
+            <Setter Property="BorderBrush" Value="{DynamicResource Z2TextBoxOutline}" />
+        </Style>
+        <Style Selector="z|Z2TextBox#FlagInputTextBox.invalidFlags">
+            <Setter Property="BorderBrush" Value="{DynamicResource Z2TextBoxError}" />
+        </Style>
+        <Style Selector="TabItem.spoilerEnabled">
+            <Setter Property="Background" Value="{DynamicResource Z2FlagAlertBrush}" />
+        </Style>
         <Style Selector="Button#RerollSeedButton">
             <Setter Property="Padding" Value="4" />
         </Style>
@@ -59,7 +68,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="2*, *, 196" RowDefinitions="Auto" Margin="0">
             <StackPanel Grid.Column="0" Margin="4 8 0 8">
                 <z:Z2TextBox Name="FlagInputTextBox" PlaceholderText="Paste Flags Here"
-                         BorderBrush="{Binding FlagInputBorderObservable^}" Label="Flag String" Text="{Binding FlagInput}" />
+                             Classes.invalidFlags="{Binding !FlagsValid}" Label="Flag String" Text="{Binding FlagInput}" />
             </StackPanel>
 
             <StackPanel Grid.Column="1">
@@ -185,7 +194,7 @@
             <TabItem Header="Drops">
                 <tabs:DropsView DataContext="{Binding Main}"/>
             </TabItem>
-            <TabItem Header="Hints" Background="{Binding HeaderBackgroundObservable^}">
+            <TabItem Header="Hints" Classes.spoilerEnabled="{Binding Main.Config.GenerateSpoiler}">
                 <tabs:HintsView DataContext="{Binding Main}"/>
             </TabItem>
             <TabItem Header="Patches">

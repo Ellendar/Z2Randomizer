@@ -8,7 +8,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Microsoft.Extensions.DependencyInjection;
+using ReactiveUI;
+using ReactiveUI.Binding;
 using ReactiveUI.Primitives;
 using CrossPlatformUI.Services;
 using CrossPlatformUI.ViewModels;
@@ -87,6 +90,14 @@ public sealed partial class App : Application // , IDisposable
 
         main ??= new MainViewModel();
 
+        Bind(RequestedThemeVariantProperty, main.RandomizerViewModel.WhenAnyValue(vm => vm.ThemeVariantName)
+            .Select(name => name switch
+            {
+                nameof(ThemeVariant.Dark) => ThemeVariant.Dark,
+                nameof(ThemeVariant.Light) => ThemeVariant.Light,
+                _ => ThemeVariant.Default,
+            }));
+
         if (main.Config.SpriteName != "Link")
         {
             var spriteLoaderService = App.Current?.Services?.GetService<SpriteLoaderService>();
@@ -134,14 +145,6 @@ public sealed partial class App : Application // , IDisposable
                 TopLevel = TopLevel.GetTopLevel(singleViewPlatform.MainView)!;
                 break;
         }
-
-        ThemeHelper.SetTheme(main.RandomizerViewModel.ThemeVariantName);
-
-        // If system theme changes, call SetTheme again with the saved theme.
-        // If light or dark has been set specifically, this will change nothing.
-        // If it's unset, it will change to the new system theme.
-        ActualThemeVariantChanged += (_, _) =>
-            ThemeHelper.SetTheme(main.RandomizerViewModel.ThemeVariantName);
 
         base.OnFrameworkInitializationCompleted();
     }
