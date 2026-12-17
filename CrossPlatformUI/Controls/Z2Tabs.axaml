@@ -17,7 +17,6 @@
         <Setter Property="Padding" Value="6,12" />
         <Setter Property="MinHeight" Value="48" />
         <Setter Property="MinWidth" Value="78" />
-        <Setter Property="FontFamily" Value="{DynamicResource Z2TabFontFamily}" />
         <Setter Property="FontStyle" Value="{DynamicResource Z2TabFontStyle}" />
         <Setter Property="FontWeight" Value="{DynamicResource Z2TabFontWeight}" />
         <Setter Property="FontSize" Value="{Binding $parent[TabControl].Bounds.Width, Converter={StaticResource TabHeaderFontSize}}" />

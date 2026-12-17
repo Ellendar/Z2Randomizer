@@ -10,7 +10,6 @@
         <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Padding" Value="16,8" />
         <Setter Property="FontSize" Value="{DynamicResource Z2ButtonFontSize}" />
-        <Setter Property="FontFamily" Value="{DynamicResource Z2ButtonFontFamily}" />
         <Setter Property="FontStyle" Value="{DynamicResource Z2ButtonFontStyle}" />
         <Setter Property="FontWeight" Value="{DynamicResource Z2ButtonFontWeight}" />
         <Setter Property="Height" Value="48" />

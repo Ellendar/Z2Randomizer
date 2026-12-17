@@ -107,7 +107,6 @@
                             IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                         <TextBlock Name="FieldLabel" Text="{TemplateBinding Label}"
                                    FontSize="{DynamicResource Z2ComboBoxHeadingFontSize}"
-                                   FontFamily="{DynamicResource Z2ComboBoxHeadingFontFamily}"
                                    FontStyle="{DynamicResource Z2ComboBoxHeadingFontStyle}" 
                                    FontWeight="{DynamicResource Z2ComboBoxHeadingFontWeight}" />
                     </Border>

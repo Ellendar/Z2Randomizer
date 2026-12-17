@@ -1,7 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ControlTheme x:Key="{x:Type HyperlinkButton}" TargetType="HyperlinkButton">
-        <Setter Property="FontFamily" Value="{DynamicResource Z2HyperlinkFontFamily}" />
         <Setter Property="FontStyle" Value="{DynamicResource Z2HyperlinkFontStyle}" />
         <Setter Property="FontWeight" Value="{DynamicResource Z2HyperlinkFontWeight}" />
         <Setter Property="FontSize" Value="{DynamicResource Z2HyperlinkFontSize}" />

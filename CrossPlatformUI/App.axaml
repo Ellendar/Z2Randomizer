@@ -44,7 +44,6 @@
         </Style>
 
         <Style Selector="TextBlock.SectionHeader, TextBlock.SectionCaption">
-            <Setter Property="FontFamily" Value="{DynamicResource Z2SectionFontFamily}"/>
             <Setter Property="FontSize" Value="{DynamicResource Z2SectionFontSize}"/>
             <Setter Property="FontStyle" Value="{DynamicResource Z2SectionFontStyle}"/>
             <Setter Property="FontWeight" Value="{DynamicResource Z2SectionFontWeight}"/>
@@ -54,7 +53,6 @@
             <Setter Property="Opacity" Value="0.85"/>
         </Style>
         <Style Selector="TextBlock.SectionCaption">
-            <Setter Property="FontFamily" Value="{DynamicResource Z2SectionCaptionFontFamily}"/>
             <Setter Property="FontStyle" Value="{DynamicResource Z2SectionCaptionFontStyle}"/>
             <Setter Property="FontWeight" Value="{DynamicResource Z2SectionCaptionFontWeight}"/>
             <Setter Property="FontSize" Value="{DynamicResource Z2SectionCaptionFontSize}"/>

@@ -79,7 +79,6 @@
             <ControlTemplate>
                 <DockPanel>
                     <TextBlock Name="FieldHint" DockPanel.Dock="Bottom" Text="{TemplateBinding Hint}"
-                               FontFamily="{DynamicResource Z2NumericLabelFontFamily}"
                                FontSize="{DynamicResource Z2NumericLabelFontSize}"
                                FontStyle="{DynamicResource Z2NumericLabelFontStyle}"
                                FontWeight="{DynamicResource Z2NumericLabelFontWeight}"
