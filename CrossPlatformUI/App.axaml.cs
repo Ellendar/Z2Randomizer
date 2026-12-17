@@ -16,6 +16,7 @@ using ReactiveUI.Primitives;
 using CrossPlatformUI.Services;
 using CrossPlatformUI.ViewModels;
 using CrossPlatformUI.Views;
+using Z2Randomizer.RandomizerCore;
 
 namespace CrossPlatformUI;
 
@@ -98,7 +99,11 @@ public sealed partial class App : Application // , IDisposable
                 _ => ThemeVariant.Default,
             }));
 
-        if (main.Config.SpriteName != "Link")
+        if (main.Config.SpriteName == CharacterSprite.RANDOM.DisplayName)
+        {
+            main.Config.Sprite = CharacterSprite.RANDOM;
+        }
+        else if (main.Config.SpriteName != CharacterSprite.LINK.DisplayName)
         {
             var spriteLoaderService = App.Current?.Services?.GetService<SpriteLoaderService>();
             Debug.Assert(spriteLoaderService != null);

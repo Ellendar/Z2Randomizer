@@ -10,6 +10,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using ReactiveUI;
 using RUISG = ReactiveUI.SourceGenerators;
+using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 using Z2Randomizer.RandomizerCore;
@@ -86,9 +87,18 @@ Seed: {config.Seed}
             {
                 try
                 {
-                    var roomLoader = App.Current!.Services!.GetRequiredService<RoomLoaderService>();
+                    var services = App.Current!.Services!;
+                    var roomLoader = services.GetRequiredService<RoomLoaderService>();
                     var romdata = host.RomFileViewModel.RomData.ToArray();
                     var palaceRooms = custom?.Result.RequireRooms() ?? await roomLoader.GetPalaceRooms(new VanillaRoomData(romdata));
+                    if (config.Sprite == CharacterSprite.RANDOM)
+                    {
+                        var spriteLoader = services.GetRequiredService<SpriteLoaderService>();
+                        var spriteRandom = new Random();
+                        var sprites = await spriteLoader.Sprites.FirstAsync();
+                        var candidates = sprites.Where(sprite => sprite != CharacterSprite.RANDOM).ToArray();
+                        config.Sprite = candidates[spriteRandom.Next(candidates.Length)];
+                    }
                     var randomizer = new Hyrule(createAsm!, palaceRooms, custom?.Spec);
                     var output = await Task.Run(async () => await randomizer.Randomize(romdata, config, UpdateProgress, tokenSource.Token));
                     if (!tokenSource.IsCancellationRequested && output.success)
