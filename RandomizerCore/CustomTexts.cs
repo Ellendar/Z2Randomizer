@@ -318,7 +318,8 @@ public class CustomTexts
         "Password$is$Ken$sent me",
         "Why$are we$always$yelling?",
         "Rebo-shark$doot doot$doot doot$doot doot",
-        "If I knew$something,$I would$tell you"
+        "If I knew$something,$I would$tell you",
+        "The owls$are not$what they$seem",
     ];
 
     public static readonly string[] MARIO_KNOW_NOTHING_TEXTS =
