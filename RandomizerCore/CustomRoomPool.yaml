@@ -15,6 +15,7 @@ tags_exclude:
 - Expert
 
 rooms:
+- name: FDS P5 Passthrough Horsehead
 - name: P5 Dripper Entrance
 - name: Royal Pain Item Room
 - name: Outside Rebo Dropzone

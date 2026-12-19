@@ -939,6 +939,7 @@
   {
     "name": "Vanilla P5 M56",
     "author": "palace5vanilla",
+    "duplicateGroup": "Vanilla P5 M56",
     "vanillaPalaceNumber": 5,
     "vanillaMap": 56,
     "group": "vanilla",

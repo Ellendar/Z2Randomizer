@@ -1,0 +1,158 @@
+# Unique FDS palace room variants
+
+- name: "FDS P2 M16"
+  author: FDS
+  # Added dripper ($0D).
+  duplicate_group: "Vanilla P2 M16"
+  enabled: false
+  group: FDS
+  target_palace_number: null
+  sideview: "0E6008082FC8E1002FC8E2002FC8"
+  enemies: "0B1D0E0F0D705872980F8D"
+  connections: "1001"
+
+- name: "FDS P2 M22"
+  author: FDS
+  # Added stationary rope ($11).
+  duplicate_group: "P1 Fairy Room"
+  enabled: false
+  group: FDS
+  target_palace_number: null
+  sideview: "32600E08D20BD209D208D409D20BD20E8405D20BD209D20829C8D20BD10EA12502F1F050D50BD10821C8DA09D20BD20ED20F"
+  enemies: "097651196372917D91"
+  connections: "1110"
+  requirements:
+  - {"target": "EXIT", "requires": ["KEY"], "routes": [{"to": ["WEST"]}, {"from": ["WEST"]}]}
+
+- name: "FDS P2 M23"
+  author: FDS
+  # Added bot ($04).
+  duplicate_group: "P1 Left Key Deadend"
+  enabled: false
+  group: FDS
+  tags: ["LongDeadEnd"]
+  target_palace_number: null
+  sideview: "1D600F08D208A021509F709F910F08E10072917E9F529D5E937095DE0E"
+  enemies: "09146310A323C445C4"
+  connections: "0001"
+
+- name: "FDS P2 M24"
+  author: FDS
+  # Added slow bubble ($06).
+  duplicate_group: "P1 Fairy Room"
+  enabled: false
+  group: FDS
+  target_palace_number: null
+  sideview: "32600E08D20BD209D208D409D20BD20E8405D20BD209D20829C8D20BD10EA12502F1F050D50BD10821C8DA09D20BD20ED20F"
+  enemies: "0D76121806775229467B5274D2"
+  connections: "1110"
+  item_presence_bits: "1011"
+
+- name: "FDS P3 M12"
+  author: FDS
+  # Added red Stalfos ($1F).
+  duplicate_group: "P3 First Room Platforms On Pillars"
+  enabled: false
+  group: FDS
+  tags: ["NoKeyTransform"]
+  target_palace_number: null
+  sideview: "29600F10D20E05F1B071F0508405D100743583C2453553C5753583C2453553C5320F0B733583C2D90E"
+  enemies: "07155F1E5F79DE"
+  connections: "0011"
+
+- name: "FDS P4 M17"
+  author: FDS
+  # Added slow bubble ($06).
+  duplicate_group: "P3 T Glove And Jump For Key"
+  enabled: false
+  group: FDS
+  target_palace_number: null
+  sideview: "21600E10D8085C0970C3DF0EA22582F1F0508505D108702576357625640F08D20E"
+  enemies: "0D7E1E724C764C7D9910CE39C6"
+  connections: "1101"
+  requirements:
+  - {"target": "KEY", "requires": [["JUMP", "GLOVE", "UPSTAB"]]}
+
+- name: "FDS P4 M27"
+  author: FDS
+  # Added dripper ($0D) and Doomknocker ($1E).
+  duplicate_group: "P3 Floating 3x3 Bricks With Moas"
+  enabled: false
+  group: FDS
+  target_palace_number: null
+  sideview: "20600E90D680447360734873607348736073487360734873607348736073D80E"
+  enemies: "0909190F4D789E7A99"
+  connections: "1001"
+
+- name: "FDS P4 M35"
+  author: FDS
+  # Added fast bubble ($0E).
+  duplicate_group: "P4 Right Deadend Key Over Lava and Fire Pillars"
+  enabled: false
+  group: FDS
+  tags: ["LongDeadEnd"]
+  target_palace_number: null
+  sideview: "23608310D880F01F622C46B1F81F622C46B1F81F622C46B1F811D2854109520F08D10F"
+  enemies: "0F1050225E1090169F0C8E10D062CE"
+  connections: "1000"
+
+- name: "FDS P5 M39"
+  author: FDS
+  # Added dripper ($0D).
+  duplicate_group: "P5 2Tile Breakable Blocks Separating Enemies"
+  enabled: false
+  group: FDS
+  target_palace_number: null
+  sideview: "1E600E08D20898B196B196B196B196B196B1D60E8105A67182F1F050D20F"
+  enemies: "09004D77590C4D7399"
+  connections: "1100"
+
+- name: "FDS P5 M52"
+  author: FDS
+  # Added red and orange Iron Knuckles ($19,$18).
+  duplicate_group: "P1 Left Key Deadend"
+  enabled: false
+  group: FDS
+  tags: ["LongDeadEnd"]
+  target_palace_number: null
+  sideview: "1D600F08D208A021509F709F910F08E10072917E9F529D5E937095DE0E"
+  enemies: "0B19197B1A7B58199970D8"
+  connections: "0001"
+
+- name: "FDS P5 Passthrough Horsehead" # P5 M56
+  author: FDS
+  # Replaced Blue Iron Knuckle with Horsehead.
+  duplicate_group: "Vanilla P5 M56"
+  enabled: true
+  group: FDS
+  tags: ["WalkthroughWall"]
+  target_palace_number: null
+  sideview: "16600808E20082C26009D60DA07F70AF80AFE300D808"
+  enemies: "036C60"
+  connections: "1001"
+  boss: HORSEHEAD
+
+- name: "FDS P6 M52"
+  author: FDS
+  # Added red Stalfos ($1F) and tinsuit ($0C).
+  duplicate_group: "P3 T Glove And Jump For Key"
+  enabled: false
+  group: FDS
+  target_palace_number: null
+  sideview: "21600E10D8085C0970C3DF0EA22582F1F0508505D108702576357625640F08D20E"
+  enemies: "0D135F15637F4774C315CE76CC"
+  connections: "1101"
+  item_presence_bits: "1110"
+
+- name: "FDS Barba Room" # P6 M58
+  author: FDS
+  # Left-most platform is one tile wider, making the first jump and fight easier.
+  # Change: Removed the bricks over the IK statue preventing re-entry from the right
+  enabled: false
+  group: FDS
+  target_palace_number: 6
+  sideview: "28600E08DD0CA221D108208FF111A222F311A222F312A321D20E8405DC08A34992454103D80E9009"
+  enemies: "057B6166D4"
+  connections: "1000"
+  is_boss_room: true
+  boss: BARBA

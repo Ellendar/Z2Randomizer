@@ -3,6 +3,7 @@
 public enum RoomGroup
 {
     VANILLA,
+    FDS,
     V4_0,
     V5_0,
     STUBS,
