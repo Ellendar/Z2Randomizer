@@ -982,20 +982,6 @@ public class Hyrule
                 duplicateItemPlacementCandidates.AddRange(shufflableItemLocations);
                 DoShuffle(itemsToActuallyShuffle, shufflableItemLocations);
             }
-            else
-            {
-                foreach (Location nonPalaceLocation in nonPalaceItemLocs)
-                {
-                    List<Collectable> collectables = nonPalaceLocation.GetAllCollectables();
-                    for (int i = 0; i < collectables.Count; i++)
-                    {
-                        bool isMinorItem = props.StartsWithCollectable(collectables[i])
-                            && (!collectables[i].IsSpell() || canReplaceStartingSpellsWithMinorItems);
-                        collectables[i] = isMinorItem ? minorItems.Sample(r) : collectables[i];
-                    }
-                    nonPalaceLocation.SetCollectables(collectables, false);
-                }
-            }
         }
 
         //Placing unmixed vanilla locations could have replaced unwanted spell items, so recheck them
