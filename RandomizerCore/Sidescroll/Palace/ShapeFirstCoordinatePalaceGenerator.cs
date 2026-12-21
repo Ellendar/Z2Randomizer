@@ -170,7 +170,7 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
         List<Room> roomCandidates = GetNormalRoomsForExitType(roomPool, roomCoords, roomExitType);
 
         Room? newRoom = null;
-        bool? preferMiniBoss = GetMiniBossChance() is float chance ? r.NextDouble() < chance : null;
+        bool? preferMiniBoss = GetMiniBossChance(palace) is float chance ? r.NextDouble() < chance : null;
 
         bool refillAllowed = duplicateProtection;
         while (true)

@@ -138,7 +138,9 @@ public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
 
     protected override float GetDropChance() => DROP_CHANCE;
 
-    protected override float? GetMiniBossChance() => MINI_BOSS_CHANCE;
+    // Since minibosses are mirrored and duplicated, we only allow one miniboss placement per palace.
+    protected override float? GetMiniBossChance(Palace palace)
+        => palace.AllRooms.Any(room => room.Boss != Boss.NONE && !room.IsBossRoom) ? 0f : MINI_BOSS_CHANCE;
 
     protected override List<Room> GetNormalRoomsForExitType(RoomPool roomPool, Coord roomCoords, RoomExitType roomExitType)
     {

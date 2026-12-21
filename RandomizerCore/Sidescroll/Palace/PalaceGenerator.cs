@@ -37,7 +37,7 @@ public abstract class PalaceGenerator
         return palace.AllReachable(props);
     }
 
-    protected virtual float? GetMiniBossChance() => MINI_BOSS_CHANCE;
+    protected virtual float? GetMiniBossChance(Palace palace) => MINI_BOSS_CHANCE;
 
     protected static bool AllowDuplicatePrevention(RandomizerProperties props, int palaceNumber)
     {

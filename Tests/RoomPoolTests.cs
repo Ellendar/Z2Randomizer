@@ -266,7 +266,7 @@ public class RoomPoolTests
 
     private sealed class RoomPriorityTestGenerator(float? miniBossChance = null) : RandomWalkCoordinatePalaceGenerator
     {
-        protected override float? GetMiniBossChance() => miniBossChance;
+        protected override float? GetMiniBossChance(Palace palace) => miniBossChance;
 
         internal Room? PickLeftDeadEnd(RoomPool pool, RandomizerProperties props, Random random) =>
             PickNonStubRoom(props, new Palace(1, false), pool, pool, random, [], Coord.Origin, RoomExitType.DEADEND_EXIT_LEFT, false);
