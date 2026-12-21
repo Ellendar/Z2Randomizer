@@ -15,7 +15,9 @@ public enum PalaceEnemyType { Small, Large, Ground, Flying, Generator }
 public abstract record RoomEnemyEntry;
 
 /// <summary>Specifies an enemy position and either a fixed enemy ID or an enemy type.</summary>
-public sealed record RoomEnemySelection(int X, int Y, PalaceEnemyType? Type, string? Enemy, ImmutableArray<string> Exclude, bool? MixSizes, EnemyGroup EnemyGroup = EnemyGroup.PalaceRegular) : RoomEnemyEntry
+/// <remarks><c>DefaultEnemy</c> is the original enemy name when enemies aren't shuffled. Currently informational only.</remarks>
+public sealed record RoomEnemySelection(int X, int Y, PalaceEnemyType? Type, string? Enemy, ImmutableArray<string> Exclude,
+    bool? MixSizes, EnemyGroup EnemyGroup = EnemyGroup.PalaceRegular, string? DefaultEnemy = null) : RoomEnemyEntry
 {
     // Keep the name for serialization
     public string? Enemy { get; } = Enemy;
@@ -46,7 +48,8 @@ public sealed record RoomEnemyLayout(ImmutableArray<RoomEnemyEntry> Entries) : I
         RoomEnemySelection MirrorSelection(RoomEnemySelection selection) => new(
             width - selection.X - 1, selection.Y, selection.Type,
             EnemiesRegularPalaceShared.MirrorName(selection.Enemy),
-            selection.Exclude, selection.MixSizes, selection.EnemyGroup);
+            selection.Exclude, selection.MixSizes, selection.EnemyGroup,
+            EnemiesRegularPalaceShared.MirrorName(selection.DefaultEnemy));
         RoomEnemyEntry MirrorEntry(RoomEnemyEntry entry) => entry switch
         {
             RoomEnemySelection selection => MirrorSelection(selection),
@@ -184,6 +187,7 @@ internal sealed class RoomEnemyLayoutConverter : JsonConverter<RoomEnemyLayout>
     {
         PalaceEnemyType? type = null;
         string? enemy = null;
+        string? defaultEnemy = null;
         var exclude = ImmutableArray<string>.Empty;
         bool? mixSizes = null;
         foreach (var (key, value) in fields)
@@ -204,6 +208,9 @@ internal sealed class RoomEnemyLayoutConverter : JsonConverter<RoomEnemyLayout>
                     break;
                 case "enemy":
                     enemy = ReadName(value, "enemy");
+                    break;
+                case "default":
+                    defaultEnemy = ReadName(value, "default");
                     break;
                 case "exclude":
                     exclude = value.ValueKind == JsonValueKind.Array
@@ -234,7 +241,7 @@ internal sealed class RoomEnemyLayoutConverter : JsonConverter<RoomEnemyLayout>
         {
             throw new FormatException($"Enemy coordinates ({x}, {y}) cannot be encoded. x must be 0–63 and y must be 1 or 3–17.");
         }
-        return new RoomEnemySelection(x, y, type, enemy, exclude, mixSizes, enemyGroup);
+        return new RoomEnemySelection(x, y, type, enemy, exclude, mixSizes, enemyGroup, defaultEnemy);
     }
 
     private static JsonElement.ArrayEnumerator ReadArray(JsonElement value, string field) => value.ValueKind == JsonValueKind.Array
@@ -281,6 +288,7 @@ internal sealed class RoomEnemyLayoutConverter : JsonConverter<RoomEnemyLayout>
         else { writer.WriteString("enemy", selection.Enemy); }
         writer.WriteNumber("x", selection.X);
         writer.WriteNumber("y", selection.Y);
+        if (selection.DefaultEnemy is { } defaultEnemy) { writer.WriteString("default", defaultEnemy); }
         if (selection.Exclude.Length == 1) { writer.WriteString("exclude", selection.Exclude[0]); }
         else if (!selection.Exclude.IsEmpty)
         {

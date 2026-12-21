@@ -331,7 +331,12 @@ public static class RoomFileReader
 
             var sourceTargets = definitionsByName[name];
             var existingTargets = existingRoomsByName[name];
-            if (sourceTargets.Count() + existingTargets.Count() != 1) { return false; }
+            int matches = sourceTargets.Count() + existingTargets.Count();
+            if (matches > 1)
+            {
+                throw new FormatException($"Linked room \"{name}\" is ambiguous. Room names must be unique across bundled and custom room files.");
+            }
+            if (matches == 0) { return false; }
 
             if (sourceTargets.FirstOrDefault() is not { } source) { return existingTargets.First().Enabled; }
 

@@ -152,6 +152,37 @@ public class RoomSerializationTests
     }
 
     [TestMethod]
+    public void DuplicateLinkedPrimaryReportsAmbiguousNameRatherThanMissingSharedFields()
+    {
+        const string definitions = """
+            - name: Primary
+              author: Test
+              linked_room_name: Secondary
+              target_palace_number: null
+              connections: "1000"
+              sideview: "04600F08"
+              enemies: "01"
+            - name: Secondary
+              author: Test
+              linked_room_name: Primary
+              enabled: false
+              connections: "0001"
+            """;
+        var rooms = new List<RoomValidationInput>();
+        var diagnostics = new List<RoomDiagnostic>();
+
+        RoomFileReader.Read([("older.yaml", definitions), ("newer.yaml", definitions)], rooms, diagnostics);
+
+        Assert.HasCount(2, diagnostics);
+        foreach (var diagnostic in diagnostics)
+        {
+            Assert.AreEqual("Secondary", diagnostic.RoomName);
+            Assert.AreEqual(RoomDiagnosticSeverity.Error, diagnostic.Severity);
+            StringAssert.Contains(diagnostic.Message, "Linked room \"Primary\" is ambiguous");
+        }
+    }
+
+    [TestMethod]
     public void OmittedOptionalFieldsMatchExplicitDefaultsInBothFormats()
     {
         const string explicitDefaults = """

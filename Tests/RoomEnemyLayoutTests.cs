@@ -49,6 +49,24 @@ public class RoomEnemyLayoutTests
     }
 
     [TestMethod]
+    public void DefaultEnemyIsPreservedButDoesNotAffectSelectionOrHashing()
+    {
+        var original = ReadLayout("[{type: Small, x: 9, y: 9}]");
+        var annotated = ReadLayout("[{type: Small, x: 9, y: 9, default: ORANGE_MOA}]");
+        var roundTrip = new Room(annotated.Serialize());
+        var selection = roundTrip.EnemyShuffle!.AllEnemySelections().Single();
+
+        Assert.AreEqual("ORANGE_MOA", selection.DefaultEnemy);
+        Assert.IsNull(selection.EnemyId);
+        Assert.IsTrue(original.EnemyShuffle!.Matches(roundTrip.EnemyShuffle));
+        Assert.AreEqual(original.GetDeterministicHash(), annotated.GetDeterministicHash());
+        Assert.AreEqual(annotated.Serialize(), roundTrip.Serialize());
+        var first = RollEnemyLayout(original, PalaceGrouping.Palace125, false, false, new Random(11));
+        var second = RollEnemyLayout(annotated, PalaceGrouping.Palace125, false, false, new Random(11));
+        CollectionAssert.AreEqual(first.Bytes, second.Bytes);
+    }
+
+    [TestMethod]
     public void ExplicitNullClearsEitherInheritedEnemyField()
     {
         const string yaml = """
@@ -440,13 +458,15 @@ public class RoomEnemyLayoutTests
     [TestMethod]
     public void MirroringTransformsAllChoicesAndPreservesTheDefinition()
     {
-        var room = ReadLayout("[{one_of: [[{enemy: ENERGY_BALL_SHOOTER_DOWN_LEFT, x: 5, y: 6}], [{type: Small, x: 20, y: 10}]]}]");
+        var room = ReadLayout("[{one_of: [[{enemy: ENERGY_BALL_SHOOTER_DOWN_LEFT, x: 5, y: 6, default: ENERGY_BALL_SHOOTER_DOWN_LEFT}], [{type: Small, x: 20, y: 10, default: BOT}]]}]");
         var mirrored = room.Mirror<PalaceObject, EnemiesPalace125>();
         var selections = mirrored.EnemyShuffle!.AllEnemySelections().ToArray();
         Assert.AreEqual(58, selections[0].X);
         Assert.AreEqual("ENERGY_BALL_SHOOTER_DOWN_RIGHT", selections[0].Enemy);
         Assert.AreEqual((byte?)EnemiesPalace125.ENERGY_BALL_SHOOTER_DOWN_RIGHT, selections[0].EnemyId);
+        Assert.AreEqual("ENERGY_BALL_SHOOTER_DOWN_RIGHT", selections[0].DefaultEnemy);
         Assert.AreEqual(43, selections[1].X);
+        Assert.AreEqual("BOT", selections[1].DefaultEnemy);
         Assert.AreEqual(5, room.EnemyShuffle!.AllEnemySelections().First().X);
         Assert.IsTrue(room.EnemyShuffle.Matches(mirrored.Mirror<PalaceObject, EnemiesPalace125>().EnemyShuffle));
     }

@@ -8,6 +8,28 @@ namespace Z2Randomizer.Tests;
 public class AggregateRoomsTests
 {
     [TestMethod]
+    [DataRow(1, "0579077205", "STRIKE_FOR_RED_JAR")]
+    [DataRow(3, "0579077205", "STRIKE_FOR_RED_JAR_OR_IRON_KNUCKLE")]
+    [DataRow(7, "0579067205", "STRIKE_FOR_RED_JAR_OR_FOKKA")]
+    public void ConvertedRoomsRecordTheOriginalEnemyNames(int palace, string enemies, string jarName)
+    {
+        var room = ReadRoom($$"""
+            name: Draft
+            targetPalaceNumber: {{palace}}
+            enemies: "{{enemies}}"
+            """);
+        var converted = RoomEnemyConversion.ConvertRooms([room], new HashSet<Dictionary<string, JsonElement>>(),
+            null, TextWriter.Null).Single();
+
+        AssertLayout(converted["enemyShuffle"], $$"""
+            - {type: Flying, x: 9, y: 9, default: ORANGE_MOA}
+            - {enemy: STRIKE_FOR_RED_JAR, x: 2, y: 9, default: {{jarName}}}
+            """);
+        Assert.AreEqual(enemies, converted["enemies"].GetString());
+        Assert.IsFalse(room.ContainsKey("enemyShuffle"));
+    }
+
+    [TestMethod]
     public void ExtractsOnlySharedCopiesAndKeepsRepeatedEmptyAlternatives()
     {
         // The first layout has two Small selections. BOT and MYU both convert to Small.

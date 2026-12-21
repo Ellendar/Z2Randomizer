@@ -2284,7 +2284,7 @@
     "group": "V4_0",
     "targetPalaceNumber": null,
     "sideview": "1B600E10DF00E1005F097020D10E8D05D300A24581C1930F05D40F",
-    "enemies": "036A60",
+    "enemies": "036C60",
     "connections": "1000",
     "hasItem": true,
     "boss": "HORSEHEAD"
@@ -2337,10 +2337,21 @@
     "group": "V4_0",
     "targetPalaceNumber": null,
     "sideview": "1F601E00DC88320802CA2507160A04CA210AD40E8405D509A547940F02D80F",
-    "enemies": "037860",
+    "enemies": "037A60",
     "connections": "1000",
     "hasItem": true,
     "boss": "REBONACK"
+  },
+  {
+    "name": "Outside rebo with left/right ceilings item room Horsehead",
+    "author": "leftOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F601E00DC88320802CA2507160A04CA210AD40E8405D509A547940F02D80F",
+    "enemies": "036C60",
+    "connections": "1000",
+    "hasItem": true,
+    "boss": "HORSEHEAD"
   },
   {
     "name": "leftOpenItemRooms M13",
@@ -2348,10 +2359,21 @@
     "group": "V4_0",
     "targetPalaceNumber": null,
     "sideview": "2F600E08D3002200D30ED3002200D30ED30022002500D30ED470102F20734071D202D204D2064445330F002209D10F",
-    "enemies": "036A60",
+    "enemies": "036C60",
     "connections": "1000",
     "hasItem": true,
     "boss": "HORSEHEAD"
+  },
+  {
+    "name": "leftOpenItemRooms M13 Rebo",
+    "author": "leftOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2F600E08D3002200D30ED3002200D30ED30022002500D30ED470102F20734071D202D204D2064445330F002209D10F",
+    "enemies": "037A60",
+    "connections": "1000",
+    "hasItem": true,
+    "boss": "REBONACK"
   },
   {
     "name": "rightOpenItemRooms M37",
@@ -2567,8 +2589,7 @@
     "group": "V4_0",
     "tags": ["Easy"],
     "targetPalaceNumber": null,
-    "sideview": "38609000007F907F23C627C6067F907F21C627C627C6017FA046B046C046237940796029F45000F1A048B048C048097F20C6907F26C626C6",
-    "mirrorSideview": "38609000007F907F23C626C626C6017FA046B046C046237940796029F45000F1A048B048C048097F20C6907F27C627C6027F907F25C627C6",
+    "sideview": "34609000007F907F23C627C6067F907F21C627C627C6017FA04FB04FC04F237940796029F45000D601D6087F20C6907F26C626C6",
     "enemies": "01",
     "connections": "1011"
   },

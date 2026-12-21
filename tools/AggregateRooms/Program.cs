@@ -398,19 +398,24 @@ static byte[] WriteYaml(KeyValuePair<string, JsonElement>[][] rooms)
             emitter.Emit(new Scalar(RoomDefinitionFields.YamlFieldName(field)));
             // Quote every byte-data and bit-string field consistently, even when it contains A-F.
             bool quoteStrings = field is "sideview" or "mirrorSideview" or "enemies" or "connections" or "itemPresenceBits";
-            WriteYamlValue(emitter, value, stringSerializer, quoteStrings,
-                field.Equals("enemyShuffle", StringComparison.OrdinalIgnoreCase));
+            bool enemyLayout = field.Equals("enemyShuffle", StringComparison.OrdinalIgnoreCase);
+            bool requirementLayout = field is "requirements" or "marioRequirements";
+            WriteYamlValue(emitter, value, stringSerializer, quoteStrings, enemyLayout, compactSelections: enemyLayout,
+                compactRequirementGroups: requirementLayout);
         }
         emitter.Emit(new MappingEnd());
     }
     emitter.Emit(new SequenceEnd());
     emitter.Emit(new DocumentEnd(true));
     emitter.Emit(new StreamEnd());
-    return Encoding.UTF8.GetBytes(output.ToString());
+    // Only the outer room sequence has its item markers at column zero.
+    string newline = EmitterSettings.Default.NewLine;
+    return Encoding.UTF8.GetBytes(output.ToString().Replace($"{newline}- ", $"{newline}{newline}- ", StringComparison.Ordinal));
 }
 
 static void WriteYamlValue(IEmitter emitter, JsonElement value, IValueSerializer stringSerializer, bool quoteStrings,
-    bool enemyLayout, bool compactSelections = false)
+    bool enemyLayout, bool compactSelections = false, bool compactRequirementGroups = false,
+    SequenceStyle sequenceStyle = SequenceStyle.Block)
 {
     switch (value.ValueKind)
     {
@@ -421,18 +426,22 @@ static void WriteYamlValue(IEmitter emitter, JsonElement value, IValueSerializer
             foreach (var field in value.EnumerateObject())
             {
                 emitter.Emit(new Scalar(enemyLayout ? RoomDefinitionFields.YamlFieldName(field.Name) : field.Name));
-                WriteYamlValue(emitter, field.Value, stringSerializer, quoteStrings: false, enemyLayout, compactSelections);
+                WriteYamlValue(emitter, field.Value, stringSerializer, quoteStrings: false, enemyLayout, compactSelections,
+                    compactRequirementGroups);
             }
             emitter.Emit(new MappingEnd());
             break;
         case JsonValueKind.Array:
-            emitter.Emit(new SequenceStart(AnchorName.Empty, TagName.Empty, true, SequenceStyle.Block));
+            emitter.Emit(new SequenceStart(AnchorName.Empty, TagName.Empty, true, sequenceStyle));
             foreach (var element in value.EnumerateArray())
             {
                 // In a one_of, a single selection can stand alone without a surrounding list.
                 var item = compactSelections && element.ValueKind == JsonValueKind.Array && element.GetArrayLength() == 1
                     ? element[0] : element;
-                WriteYamlValue(emitter, item, stringSerializer, quoteStrings, enemyLayout, compactSelections);
+                // Keep the OR list in block style, but put each nested AND group on one line.
+                var nestedStyle = compactRequirementGroups ? SequenceStyle.Flow : SequenceStyle.Block;
+                WriteYamlValue(emitter, item, stringSerializer, quoteStrings, enemyLayout, compactSelections,
+                    compactRequirementGroups, nestedStyle);
             }
             emitter.Emit(new SequenceEnd());
             break;

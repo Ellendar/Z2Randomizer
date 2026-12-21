@@ -37,6 +37,9 @@ public class RoomEnemyTests
     [DataRow("leftOpenItemRooms M13", 1)]
     [DataRow("leftOpenItemRooms M13", 2)]
     [DataRow("leftOpenItemRooms M13", 5)]
+    [DataRow("Outside rebo with left/right ceilings item room Horsehead", 1)]
+    [DataRow("Outside rebo with left/right ceilings item room Horsehead", 2)]
+    [DataRow("Outside rebo with left/right ceilings item room Horsehead", 5)]
     public void BundledHorseheadItemRoomPreservesPositionInCompatiblePalaces(string name, int palace)
     {
         var definition = TestRoomFiles.LoadNonVanillaRooms().GetRoomByName(name);
@@ -44,7 +47,8 @@ public class RoomEnemyTests
         var room = new Room(definition) { FinalPalaceNumber = palace };
         Assert.AreEqual(Boss.HORSEHEAD, room.Boss);
         Assert.IsTrue(room.HasItem);
-        var expected = room.Enemies!.ToArray();
+        byte[] expected = [3, 0x6C, 0x60];
+        CollectionAssert.AreEqual(expected, room.Enemies);
         PlaceEnemies(room);
 
         CollectionAssert.AreEqual(expected, room.GeneratedEnemies!.Bytes);

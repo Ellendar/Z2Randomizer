@@ -36,7 +36,7 @@ internal static class RoomEnemyConversion
                     continue;
                 }
 
-                var layout = new RoomEnemyLayout([.. ConvertEnemyData(ReadSource(chain, vanillaRooms), name, diagnostics)]);
+                var layout = new RoomEnemyLayout([.. ConvertEnemyData(ReadSource(chain, vanillaRooms), name, diagnostics, includeDefaults: true)]);
                 // Keep the input definitions stable so sibling overrides resolve the original data.
                 output.Add(new Dictionary<string, JsonElement>(room, StringComparer.OrdinalIgnoreCase)
                 {
@@ -153,7 +153,7 @@ internal static class RoomEnemyConversion
     {
         const string sharedName = nameof(EnemiesPalaceShared.STRIKE_FOR_RED_JAR);
         if (selection.EnemyId != EnemiesPalaceShared.STRIKE_FOR_RED_JAR || selection.Enemy == sharedName) { return selection; }
-        return new RoomEnemySelection(selection.X, selection.Y, null, sharedName, [], null, selection.EnemyGroup);
+        return new RoomEnemySelection(selection.X, selection.Y, null, sharedName, [], null, selection.EnemyGroup, selection.DefaultEnemy);
     }
 
     private static IEnumerable<ImmutableArray<RoomEnemySelection>> ExpandAlternatives(RoomEnemyLayout layout)
@@ -244,16 +244,16 @@ internal static class RoomEnemyConversion
         value.TryGetInt32(out int palace) ? PalaceGroupingExtension.FromNumber(palace) : null;
 
     private static ImmutableArray<RoomEnemySelection> ConvertEnemyData((byte[] Bytes, PalaceGrouping Group) source,
-        string room, TextWriter diagnostics) => source.Group switch
+        string room, TextWriter diagnostics, bool includeDefaults = false) => source.Group switch
     {
-        PalaceGrouping.Palace125 => ConvertEnemyData(source, Enemies.GroupedPalace125Enemies, room, diagnostics),
-        PalaceGrouping.Palace346 => ConvertEnemyData(source, Enemies.GroupedPalace346Enemies, room, diagnostics),
-        PalaceGrouping.PalaceGp => ConvertEnemyData(source, Enemies.GroupedGreatPalaceEnemies, room, diagnostics),
+        PalaceGrouping.Palace125 => ConvertEnemyData(source, Enemies.GroupedPalace125Enemies, room, diagnostics, includeDefaults),
+        PalaceGrouping.Palace346 => ConvertEnemyData(source, Enemies.GroupedPalace346Enemies, room, diagnostics, includeDefaults),
+        PalaceGrouping.PalaceGp => ConvertEnemyData(source, Enemies.GroupedGreatPalaceEnemies, room, diagnostics, includeDefaults),
         _ => throw new ArgumentOutOfRangeException(nameof(source.Group)),
     };
 
     private static ImmutableArray<RoomEnemySelection> ConvertEnemyData<T>((byte[] Bytes, PalaceGrouping Group) source,
-        GroupedEnemies<T> pools, string room, TextWriter diagnostics) where T : Enum
+        GroupedEnemies<T> pools, string room, TextWriter diagnostics, bool includeDefaults) where T : Enum
     {
         var selections = ImmutableArray.CreateBuilder<RoomEnemySelection>();
         foreach (var record in new EnemiesEditable<T>(source.Bytes).Enemies)
@@ -263,18 +263,16 @@ internal static class RoomEnemyConversion
                 pools.LargeEnemies.Contains(id) ? PalaceEnemyType.Large :
                 pools.FlyingEnemies.Contains(id) ? PalaceEnemyType.Flying :
                 pools.Generators.Contains(id) ? PalaceEnemyType.Generator : null;
-            string? enemy = null;
-            if (type == null)
+            string? enemyName = Enum.GetName(typeof(T), id);
+            if (enemyName == null)
             {
-                enemy = Enum.GetName(typeof(T), id);
-                if (enemy == null)
-                {
-                    enemy = $"0x{record.IdByte:X2}";
-                    diagnostics.WriteLine($"{room}: Unrecognized {source.Group} enemy {enemy} at ({record.X}, {record.Y}).");
-                }
+                enemyName = $"0x{record.IdByte:X2}";
+                diagnostics.WriteLine($"{room}: Unrecognized {source.Group} enemy {enemyName} at ({record.X}, {record.Y}).");
             }
             var enemyGroup = source.Group == PalaceGrouping.PalaceGp ? EnemyGroup.PalaceGp : EnemyGroup.PalaceRegular;
-            selections.Add(UseSharedJarName(new RoomEnemySelection(record.X, record.Y, type, enemy, [], null, enemyGroup)));
+            var selection = new RoomEnemySelection(record.X, record.Y, type, type == null ? enemyName : null, [], null, enemyGroup,
+                includeDefaults ? enemyName : null);
+            selections.Add(UseSharedJarName(selection));
         }
         return selections.ToImmutable();
     }
