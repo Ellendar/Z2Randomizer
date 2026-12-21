@@ -1258,7 +1258,7 @@ public class Hyrule
                 GettableItems[spellItem] = true;
             }
         }
-        else
+        else if (!props.IncludeSpellsInShuffle)
         {
             List<Location> spellItemTowns = [westHyrule.ruto, westHyrule.mido, eastHyrule.darunia];
             if (props.IncludeQuestItemsInShuffle)
