@@ -225,7 +225,7 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
                 return null;
             }
 
-            RoomPoolText = snapshot.Spec.Description;
+            RoomPoolText = $"{snapshot.Spec.Description}\n\n(Hash: {hash})";
             var warnings = diagnostics.ToArray();
             bool accepted = true;
             if (warnings.Length != 0 && (reviewAgain || acknowledgedWarnings is not { } previous ||
