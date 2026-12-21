@@ -65,13 +65,5 @@ internal static class TestRoomFiles
 
     internal static PalaceRooms LoadBundledWithBaseRom() => new(ReadBundledJson(), false, ReadBaseRom());
 
-    internal static VanillaRoomData ReadBaseRom()
-    {
-        var path = Environment.GetEnvironmentVariable("Z2R_TEST_ROM");
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            Assert.Inconclusive("Set Z2R_TEST_ROM to run tests that inspect the vanilla ROM room data.");
-        }
-        return new VanillaRoomData(File.ReadAllBytes(path!));
-    }
+    internal static VanillaRoomData ReadBaseRom() => new(VanillaRomTestInputs.ReadBaseRom());
 }

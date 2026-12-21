@@ -661,23 +661,6 @@ public class KeyLogicTests
     }
 
     [TestMethod]
-    public void FloorKeyInVanillaP2M32IsPlacedOnTheRight()
-    {
-        var rooms = TestRoomFiles.LoadBundledWithBaseRom();
-        var room = rooms.GetRoomByName("Vanilla P2 M32");
-        Assert.IsNotNull(room);
-
-        Assert.IsTrue(room.TryAddKeyOnFloor());
-
-        var sideview = new SideviewEditable<PalaceObject>(room.SideView);
-        var key = sideview.Commands.Single(command => command.IsItem(Collectable.KEY));
-        Assert.AreEqual(58, key.AbsX);
-        Assert.AreEqual(9, key.Y);
-        Assert.IsTrue(room.GetItemBit(3));
-        Assert.IsTrue(sideview.Commands.Any(command => command.Page == 0 && command.IsItem(Collectable.MEDIUM_BAG)));
-    }
-
-    [TestMethod]
     public void FloorKeyCannotBeAddedInWinterSolstice2M2()
     {
         var rooms = TestRoomFiles.LoadNonVanillaRooms();
@@ -970,5 +953,28 @@ public class KeyLogicTests
                     [],
                     [new RequirementRoute([Direction.EAST], []), new RequirementRoute([], [Direction.EAST])]),
             ]);
+    }
+}
+
+/// <summary>Checks key placement against room geometry loaded from a vanilla Zelda II ROM.</summary>
+[TestClass]
+[TestCategory("RequiresVanillaRom")]
+public class FloorKeyTests
+{
+    [TestMethod]
+    public void FloorKeyInVanillaP2M32IsPlacedOnTheRight()
+    {
+        var rooms = TestRoomFiles.LoadBundledWithBaseRom();
+        var room = rooms.GetRoomByName("Vanilla P2 M32");
+        Assert.IsNotNull(room);
+
+        Assert.IsTrue(room.TryAddKeyOnFloor());
+
+        var sideview = new SideviewEditable<PalaceObject>(room.SideView);
+        var key = sideview.Commands.Single(command => command.IsItem(Collectable.KEY));
+        Assert.AreEqual(58, key.AbsX);
+        Assert.AreEqual(9, key.Y);
+        Assert.IsTrue(room.GetItemBit(3));
+        Assert.IsTrue(sideview.Commands.Any(command => command.Page == 0 && command.IsItem(Collectable.MEDIUM_BAG)));
     }
 }

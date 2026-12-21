@@ -6,10 +6,11 @@ using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 using Random = Z2Randomizer.RandomizerCore.Primitives.Random;
 
-namespace Z2Randomizer.Tests.OverworldIntegration;
+namespace Z2Randomizer.Tests;
 
+/// <summary>Requires a vanilla Zelda II ROM; see README.md for automatic discovery and overrides.</summary>
 [TestClass]
-[TestCategory("OverworldIntegration")]
+[TestCategory("RequiresVanillaRom")]
 public class StartingSpellItemTests
 {
     private static readonly Collectable[] questItems =
@@ -59,11 +60,12 @@ public class StartingSpellItemTests
     }
 
     // Exercise one real item shuffle before the reachability simulation can
-    // acquire anything. No terrain generation or ROM linking is needed.
+    // acquire anything. Town maps and location data come from the vanilla ROM.
+    // No terrain generation or ROM linking is needed.
     private static Hyrule ShuffleItems(int seed, bool includeSpells, bool mixedPools, bool startWithSpellItems)
     {
         var rng = new Random(seed);
-        var props = OverworldScenarioInputs.ClonePreset("StandardPreset").Export(rng);
+        var props = VanillaRomTestInputs.ClonePreset("StandardPreset").Export(rng);
         using (props.AllowRewrites())
         {
             props.ShuffleOverworldItems = true;
@@ -84,7 +86,7 @@ public class StartingSpellItemTests
             props.StartMagicContainers = 4;
             props.MaxMagicContainers = 8;
         }
-        var rom = OverworldScenarioInputs.PrepareRom(props, OverworldScenarioInputs.ReadBaseRom());
+        var rom = VanillaRomTestInputs.PrepareRom(props, VanillaRomTestInputs.ReadBaseRom());
         var west = new WestHyrule(props, rng, rom);
         var east = new EastHyrule(props, rng, rom);
         var dm = new DeathMountain(props, rng, rom);
