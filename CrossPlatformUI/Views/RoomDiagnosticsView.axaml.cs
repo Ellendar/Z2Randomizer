@@ -11,5 +11,15 @@ public partial class RoomDiagnosticsView : UserControl
     public static IValueConverter DialogHeightLimit { get; } = new FuncValueConverter<double, double>(
         availableHeight => Math.Max(0, availableHeight - 2 * VerticalClearance));
 
-    public RoomDiagnosticsView() => InitializeComponent();
+    public RoomDiagnosticsView()
+    {
+        InitializeComponent();
+        ReportItems.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == ItemsControl.ItemsSourceProperty)
+            {
+                ReportScrollViewer.ScrollToHome();
+            }
+        };
+    }
 }

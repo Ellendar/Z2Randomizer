@@ -22,8 +22,8 @@
     </UserControl.Resources>
     <Grid RowDefinitions="Auto, *, Auto" Margin="16" RowSpacing="12">
         <TextBlock Text="Custom Room Pool" Classes="SectionHeader" TextWrapping="Wrap" />
-        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Rooms}" Margin="0 0 12 0">
+        <ScrollViewer x:Name="ReportScrollViewer" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="ReportItems" ItemsSource="{Binding Rooms}" Margin="0 0 12 0">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:RoomDiagnosticsViewModel+RoomEntries">
                         <StackPanel Margin="0 0 0 16" Spacing="4">
