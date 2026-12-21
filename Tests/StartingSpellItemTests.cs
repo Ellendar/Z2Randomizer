@@ -4,6 +4,7 @@ using Z2Randomizer.RandomizerCore;
 using Z2Randomizer.RandomizerCore.Overworld;
 using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+using Z2Randomizer.RandomizerCore.Sidescroll.Town;
 using Random = Z2Randomizer.RandomizerCore.Primitives.Random;
 
 namespace Z2Randomizer.Tests;
@@ -50,30 +51,54 @@ public class StartingSpellItemTests
             ];
             foreach (var (town, questItem) in questTowns)
             {
-                bool startsWithReward = town.Town!.GetWizard()!.Collectable == Collectable.FAIRY_SPELL;
-                hyrule.GettableItems[questItem].Should().Be(startsWithReward, $"seed {seed}");
-                if (startsWithReward && questItem != Collectable.MEDICINE)
+                bool startsWithTownSpell = town.Town!.GetWizard()!.Collectable == Collectable.FAIRY_SPELL;
+                hyrule.GettableItems[questItem].Should().Be(startsWithTownSpell, $"seed {seed}");
+                if (startsWithTownSpell && questItem != Collectable.MEDICINE)
                     movedToDifferentQuestTown = true;
             }
         }
         movedToDifferentQuestTown.Should().BeTrue("the test must exercise a non-vanilla quest town");
     }
 
+    [TestMethod]
+    [DataRow(false, false, true)]
+    [DataRow(false, true, true)]
+    [DataRow(true, false, true)]
+    [DataRow(true, true, true)]
+    [DataRow(false, false, false)]
+    public void StartingQuestItemsKeepsMirrorAndWaterWhenTheirShuffleIsOff(bool includeSpells, bool mixedPools, bool shuffleOverworld)
+    {
+        Hyrule hyrule = ShuffleItems(42, includeSpells, mixedPools, true,
+            includeQuestItems: false, shuffleOverworld: shuffleOverworld);
+
+        hyrule.westHyrule.sariaNorth.Town!.GetTownMap(VanillaTownMap.SARIA_TABLE)!.Collectable.Should().Be(Collectable.MIRROR);
+        hyrule.eastHyrule.nabooru.Town!.GetTownMap(VanillaTownMap.NABOORU_MID)!.Collectable.Should().Be(Collectable.WATER);
+        List<Collectable> placedItems = hyrule.ItemLocations().SelectMany(location => location.GetAllCollectables()).ToList();
+        foreach (Collectable item in questItems)
+        {
+            hyrule.GettableItems[item].Should().BeTrue($"the player starts with {item}");
+            bool isUnshuffled = !shuffleOverworld || item is Collectable.MIRROR or Collectable.WATER;
+            placedItems.Count(collectable => collectable == item).Should().Be(isUnshuffled ? 1 : 0, $"{item} should remain only if unshuffled");
+        }
+    }
+
     // Exercise one real item shuffle before the reachability simulation can
     // acquire anything. Town maps and location data come from the vanilla ROM.
     // No terrain generation or ROM linking is needed.
-    private static Hyrule ShuffleItems(int seed, bool includeSpells, bool mixedPools, bool startWithSpellItems)
+    private static Hyrule ShuffleItems(int seed, bool includeSpells, bool mixedPools, bool startWithSpellItems,
+        bool includeQuestItems = true, bool shuffleOverworld = true)
     {
         var rng = new Random(seed);
         var props = VanillaRomTestInputs.ClonePreset("StandardPreset").Export(rng);
         using (props.AllowRewrites())
         {
-            props.ShuffleOverworldItems = true;
+            props.ShuffleOverworldItems = shuffleOverworld;
             props.ShufflePalaceItems = true;
             props.MixOverworldPalaceItems = mixedPools;
             props.IncludeSpellsInShuffle = includeSpells;
-            props.IncludeQuestItemsInShuffle = true;
-            props.IncludeBagusNoteInShuffle = true;
+            props.IncludeQuestItemsInShuffle = includeQuestItems;
+            props.IncludeBagusNoteInShuffle = includeQuestItems && shuffleOverworld;
+            props.PbagItemShuffle = shuffleOverworld;
             props.ShuffleSpellLocations = !includeSpells;
             props.StartFairy = true;
             props.StartWithSpellItems = startWithSpellItems;

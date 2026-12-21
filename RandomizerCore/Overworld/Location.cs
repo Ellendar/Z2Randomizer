@@ -382,15 +382,15 @@ public class Location
         {
             return Palace.GetShufflableCollectables();
         }
-        return GetGettableItems(RequirementTypeExtensions.ALL, ForceEnterRight ? Direction.EAST : Direction.WEST, true);
+        return GetGettableItems(RequirementTypeExtensions.ALL, ForceEnterRight ? Direction.EAST : Direction.WEST, shufflableItemsOnly: true);
     }
 
     public List<Collectable> GetGettableItems(IReadOnlySet<RequirementType> requireables, RandomizerProperties? props = null)
     {
-        return GetGettableItems(requireables, ForceEnterRight ? Direction.EAST : Direction.WEST, false, props);
+        return GetGettableItems(requireables, ForceEnterRight ? Direction.EAST : Direction.WEST, shufflableItemsOnly: false, props);
     }
 
-    public List<Collectable> GetGettableItems(IReadOnlySet<RequirementType> requireables, Direction entranceDirection, bool shufflableItemsOnly = false, RandomizerProperties? props = null)
+    public List<Collectable> GetGettableItems(IReadOnlySet<RequirementType> requireables, Direction entranceDirection, bool shufflableItemsOnly, RandomizerProperties? props = null)
     {
         if (Town != null)
         {

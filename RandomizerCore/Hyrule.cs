@@ -1239,7 +1239,7 @@ public class Hyrule
         {
             foreach (Collectable spellItem in spellItems)
             {
-                Location? defaultLocation = possibleItemLocations.FirstOrDefault(i => i.GetAllCollectables().Contains(spellItem));
+                Location? defaultLocation = possibleItemLocations.FirstOrDefault(i => i.GetShufflableCollectables().Contains(spellItem));
                 defaultLocation?.ReplaceCollectable(spellItem, minorItems.Sample(r));
                 GettableItems[spellItem] = true;
             }
