@@ -1,0 +1,1095 @@
+- name: P1 Up Entrance (SGL)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 1
+  sideview: "3460900052073408A0219277022060098041017423C6027F907F22C624C624C624C602749073A424D10DD280F050D20E807FA02F"
+  enemies: "01"
+  connections: "0010"
+  is_entrance: true
+
+- name: P2 Up Entrance (SGL)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 2
+  sideview: "3460900052073408A0219277022060098041017423C6027F907F22C624C624C624C602749073A424D10DD280F050D20E807FA02F"
+  enemies: "034A05"
+  connections: "0010"
+  is_entrance: true
+
+- name: P3 Up Entrance (SGL)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 3
+  sideview: "3460900052073408A0219277022060098041017423C6027F907F22C624C624C624C602749073A424D10DD280F050D20E807FA02F"
+  enemies: "034A05"
+  connections: "0010"
+  is_entrance: true
+
+- name: P4 Up Entrance (SGL)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 4
+  sideview: "3460900052073408A0219277022060098041017423C6027F907F22C624C624C624C602749073A424D10DD280F050D20E807FA02F"
+  enemies: "054A050847"
+  connections: "0010"
+  is_entrance: true
+
+- name: P5 Up Entrance (SGL)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 5
+  sideview: "3460900052073408A0219277022060098041017423C6027F907F22C624C624C624C602749073A424D10DD280F050D20E807FA02F"
+  enemies: "01"
+  connections: "0010"
+  is_entrance: true
+
+- name: P6 Up Entrance (SGL)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 6
+  sideview: "3460900052073408A0219277022060098041017423C6027F907F22C624C624C624C602749073A424D10DD280F050D20E807FA02F"
+  enemies: "034A05"
+  connections: "0010"
+  is_entrance: true
+
+- name: GP Up Entrance (SGL)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "4460904052073408A021929F824082408240D200D10820E621E621E621E621E621E622F6909F23F623F623F623F623F6919B22F623F623F6A42BD10DD280F050D20E8096"
+  enemies: "030160"
+  connections: "0010"
+  is_entrance: true
+
+- name: P1 Bubble Room (Mirrored)
+  author: MiRai
+  duplicate_group: P1 Bubble Room (Mirrored)
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "1E600E08D00FD20E9009F55000F1B071DB08703378357A357A357A35D60E"
+  enemies: "091946138E1D8617C6"
+  connections: "0011"
+
+- name: Vanilla P5 M58 (Mirrored)
+  author: MiRai
+  duplicate_group: P1 Bubble Room (Mirrored)
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "1E600E08D00FD20E9009F55000F1B071DB08703378357A357A357A35D60E"
+  enemies: "0B3B4C729D7C9D39CC5485"
+  connections: "0011"
+
+- name: P1 Statue Head (Mirrored) (Alternate)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "1F600F08D006420F08DE04D20990714302D10DE200DC0EA723F45080F1D20F"
+  enemies: "05728C1A0C"
+  connections: "1100"
+
+- name: Vanilla P5 M42 (Mirrored) (Alternate)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "1E600F08D006E100D004D20990714302D10DE200DC0EA723F45080F1D20F"
+  enemies: "0918187B9825457D58"
+  connections: "1100"
+
+- name: P1 Key Left Deadend (Mirrored)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "1F600F08D00ED2087895529D749F5A93E2007C91529F709F9E0F08A021D20F"
+  enemies: "091F587BD82C044A04"
+  connections: "1000"
+
+- name: P2 Jump/Fairy Crumble Block (Mirrored)
+  author: MiRai
+  tags:
+  - SGL
+  - NoKeyTransform
+  target_palace_number: null
+  sideview: "29600708D00BF01FA02FE100F01FA02FE200F01FA02FE300F01FA020D300A05371524151910F0BD107"
+  enemies: "075F0C5E0C5D19"
+  connections: "1001"
+  requirements:
+  - JUMP
+  - FAIRY
+
+- name: Vanilla P2 M25 (Mirrored) (Alternate)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "22600F08D008570970C3E100580970C3E200590970C3D70EF75000F1B071D20ED50F"
+  enemies: "0740C77C187798"
+  connections: "1010"
+
+- name: Vanilla P2 M30 (Mirrored)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "2D600E08D00FD202800F08D400722144219021742144219021742144219021742144219021742144219021D40E"
+  enemies: "057B1E779E"
+  connections: "0001"
+
+- name: Vanilla P3 Scaffolding Blocks (Mirrored)
+  author: MiRai
+  tags:
+  - SGL
+  - NoKeyTransform
+  target_palace_number: null
+  sideview: "35608010D085170930C2D382D1806328A721D287F05080F12371D286203AD2835030513FD180803627B2803F80B2A10F0B57B588B2"
+  enemies: "0B1D1F70D953C32B834099"
+  connections: "1101"
+
+- name: Vanilla P3 Platforms on Pillars (Mirrored)
+  author: MiRai
+  tags:
+  - SGL
+  - NoKeyTransform
+  target_palace_number: null
+  sideview: "37600310D00B80249073D40CA00F0B812FD709502E359160919091842D3691509160919091522AD1108531627180229091832F9D91D503"
+  enemies: "0744597619449A"
+  connections: "1001"
+  requirements:
+  - [GLOVE, DOWNSTAB]
+  - [GLOVE, UPSTAB]
+
+- name: Vanilla P4 M23 (Mirrored)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "18600F10D0873027D886D2840A7220724022F35000F1D20F"
+  enemies: "03191F"
+  connections: "1110"
+
+- name: Vanilla P4 M17 (Mirrored)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "21600E10D1087025610F0875357625D60E8005A225F25080F1D6085E0970C3DD0E"
+  enemies: "097D8C71DE7159798C"
+  connections: "1101"
+
+- name: Vanilla P4 M24 (Mirrored) (Remix)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "18608710D080E100170930C7DB82D484D486D4873022332E"
+  enemies: "097B18755854911CA3"
+  connections: "1001"
+
+- name: Vanilla P5 Eco Key Room (Mirrored) (Alternate)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "13600D08D007D406E1004E0F085190D100D20D"
+  enemies: "0510587F99"
+  connections: "1001"
+  requirements:
+  - FAIRY
+  - [JUMP, GLOVE]
+
+- name: Vanilla P5 M51 (Mirrored) (Alternate)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "20600E08D00FF75170F1D20D9072A372D60895B196B196B196B196B196B1D90E"
+  enemies: "071A6316A312E3"
+  connections: "0101"
+
+- name: Vanilla P6 M40 (Mirrored) (Alternate)
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "2A600E10D0061023142FDC04D2022071D20CD20E8205D78060714109A363C0F7B471A261D40ED608DB0E"
+  enemies: "07765A208573DA"
+  connections: "1001"
+
+- name: Balcony Escape v3 (SGL)
+  author: Knightcrawler / initsu / MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "536001081027330024C701F9A0292208B0C11408B1C1222C602C011B102B30C270C29325F252500F0870F136C270C201FD20206020A02DB2C12108B4C11108B4C102F53007A025B3C1D365102D20B734003600"
+  mirror_sideview: "53600508102D3300360024B7D10100F5A025B2C1320702FDA02DB1C11308B2C12308B2C1222C602C011B102B30C270C29325F25270F1510F0835C270C201F920206020A0291208B0C12408B1C1132720C73400"
+  enemies: "076D036783285F"
+  connections: "1101"
+  is_drop_zone: true
+  requirements:
+  - [GLOVE, JUMP]
+  - [GLOVE, UPSTAB]
+  - [GLOVE, FAIRY]
+  suppress_warnings:
+  - DropTilesInNonDropRoom
+
+- name: winterSolstice 1 M3 DISABLE
+  overrides: winterSolstice 1 M3
+  enabled: false
+  tags:
+  - SGL
+
+- name: winterSolstice M30 (Indoors/No Curtains)
+  author: winterSolstice
+  overrides: winterSolstice M30
+  tags:
+  - SGL
+  - NoKeyTransform
+  target_palace_number: null
+  sideview: "2B600D08A824D1086032510F0CD20DAA23F15100E901E9D38893767274F513732DF11F81C289C276769076"
+  enemies: "053C9E3F9A"
+  connections: "1011"
+  suppress_warnings: []
+
+- name: Top-Bottom Segmented Item Room A1
+  author: MiRai
+  linked_room_name: Top-Bottom Segmented Item Room B1
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "3B600F08D00ED20843004409602FD10DD200502E4145310F0023C1687C1224157C3305A2216172F15080F1D205D204D302D300440057097020D10E"
+  enemies: "0772D970593CC5"
+  connections: "0001"
+  has_item: true
+
+- name: Top-Bottom Segmented Item Room B1
+  author: MiRai
+  linked_room_name: Top-Bottom Segmented Item Room A1
+  enabled: false
+  tags:
+  - SGL
+  connections: "1100"
+
+- name: Left-Right Segmented Item Room A1
+  author: MiRai
+  linked_room_name: Left-Right Segmented Item Room B1
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "31600F08F75000F1D500A2454100900F0083C14500D40E8605D708207340234700D302D304D3045077D200A0418109D104"
+  enemies: "057B997559"
+  connections: "0001"
+  has_item: true
+
+- name: Left-Right Segmented Item Room B1
+  author: MiRai
+  linked_room_name: Left-Right Segmented Item Room A1
+  enabled: false
+  tags:
+  - SGL
+  connections: "0110"
+
+- name: rightOpenItemRooms M102 (Remix)
+  author: Unknown / MiRai
+  overrides: rightOpenItemRooms M102
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "39600E08D00FD210F01C317050284245310F00602261C622C14363F31C5126622261C6446455937097909BE2005E097021D20EF75000F1B071"
+  enemies: "07065F329E2D03"
+  connections: "0011"
+  has_item: true
+  item_presence_bits: "1111"
+
+- name: Indoor Walkway Between Palace Wings (Remix)
+  author: Chadbert / MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "28600F10F75000F1D27EA023D20011C8470017C9480018C94700A52912C8122190253102D10A8023"
+  enemies: "09735871997E981BC5"
+  connections: "0111"
+
+- name: Up Elevator Dead-End Item Peek (Remix)
+  author: Chadbert / MiRai
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "2B600F08D70EF05080F1A221D100602B5245410F0033C1542F22002800632772278305D702D2045109D10F"
+  enemies: "091A597258709830C5"
+  connections: "0100"
+  has_item: true
+
+- name: Hot Selection V2 (SGL)
+  author: Knightcrawler
+  duplicate_group: knightCrawlerRoomJam M50
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "42600E90D6009373F21F6293A0545471A1314175A43111C21101406DA052F212A131A2238109F312A031A252F11F110211C24075A031A5315171A15461939473D70E"
+  enemies: "0B069709566F451E63609E"
+  connections: "1001"
+
+- name: maxRoomJam 1 (Remix)
+  author: ScorpionMax / MiRai
+  overrides: maxRoomJam 1
+  tags:
+  - SGL
+  - NoKeyTransform
+  target_palace_number: null
+  sideview: "27600E10D2099373F41F922CD308D709F4109173D70EF65000F1B071D7087027610F0C7737D80E"
+  enemies: "073263114615CE"
+  connections: "1011"
+
+- name: aaronRoomJam M9 (Remix)
+  author: aaron2u2 / MiRai
+  overrides: aaronRoomJam M9
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "23600E08D20094757273F41E72581920715FF31E640F0A19207158F1197A739075DA0E"
+  enemies: "09571E58DE088D074D"
+  connections: "1001"
+  item_presence_bits: "1111"
+
+- name: Vanilla P5 M49 (Remix)
+  author: palace5vanilla / MiRai
+  overrides: Vanilla P5 M49
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "22600E08D200A423F41F823F5735F71F523780309233853F5435F31B8930A323D80E"
+  enemies: "07325910843D99"
+  connections: "1001"
+  item_presence_bits: "1111"
+
+- name: benthicKing M2 (Remix)
+  author: benthicKing / MiRai
+  overrides: benthicKing M2
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "2E6000101022809DA03D37008773A02311C6839FA03F36006C7BF350300080F18773A07311C4839DA03D36001522"
+  enemies: "09474445C44B042A84"
+  connections: "1101"
+  item_presence_bits: "1111"
+
+- name: benthicKing M38 (Remix)
+  author: benthicKing / MiRai
+  overrides: benthicKing M38
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "20600E1080F1B071D2089475D90DD5089375D90DA22BF55070F1D9089475DA0E"
+  enemies: "073906384636CE"
+  connections: "1101"
+
+- name: Vanilla P6 M38 (Remix)
+  author: palace6vanilla / MiRai
+  overrides: Vanilla P6 M38
+  tags:
+  - SGL
+  - NoKeyTransform
+  target_palace_number: null
+  sideview: "1F600E10D208937F767A9A77DB0EA229F55000F1D708600F0B70277837D80F"
+  enemies: "073F0615CE79C6"
+  connections: "1110"
+  item_presence_bits: "1111"
+
+- name: easternShadow M9 (Remix)
+  author: easternShadow / MiRai
+  overrides: easternShadow M9
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "24600E08D200957572735271F21D50257625965DF21D7C25F2195425567170739075DB0E"
+  enemies: "0D5704390436C458C43A913551"
+  connections: "1001"
+  item_presence_bits: "1111"
+
+- name: 4-Tile Wide Lava with Steel Bricks (Remix)
+  author: ultimaweapon / MiRai
+  overrides: 4-Tile Wide Lava with Steel Bricks
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "1C600E08D0037A4BDC00F013A141D303704BDC00F013A141D303704B"
+  enemies: "073F2330A33FA3"
+  connections: "1001"
+  requirements:
+  - JUMP
+
+- name: benthicKing M17 (Edit)
+  author: benthicKing / MiRai
+  overrides: benthicKing M17
+  duplicate_group: benthicKing M17
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "22600E08F75080F1E1008705D9084001A43394978433749B909B64335493D4060073"
+  enemies: "0B7384758469845D8441C4"
+  connections: "1101"
+
+- name: benthicKing M4 (Edit)
+  author: benthicKing / MiRai
+  overrides: benthicKing M4
+  duplicate_group: benthicKing M4
+  tags:
+  - SGL
+  - NoKeyTransform
+  target_palace_number: null
+  sideview: "33600010809DA03D37008773A02312C6D180819FA03F3600A00F0DD700D60EF25000F1B071D4008373A07311C6839DA03D3600"
+  enemies: "074C04494444C4"
+  connections: "1011"
+
+- name: benthicKing M15 (Clarification)
+  author: benthicKing / MiRai
+  overrides: benthicKing M15
+  tags:
+  - SGL
+  target_palace_number: null
+  sideview: "1C600E08D208202070357A357A357A357A33D40ED308704C5609D70E"
+  enemies: "091806124E1C461686"
+  connections: "1001"
+  item_presence_bits: "1111"
+
+- name: Lavish Elevator
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "38608508D0021028D501D20012F9D28018F9412750F55125A025210A6023F15070067106210A52F511F9D90011F9112FD201D2022BF61128"
+  enemies: "0751C374837B03"
+  connections: "1101"
+
+- name: The Gallery 1 E1
+  author: MiRai
+  duplicate_group: The Gallery 1
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "42608508D0021323D280202331F7312F4522110A40F64722110A40F6322F45F64125110A130A42F6342F4222110A40F64722110A40F625233021D280102330F7D202"
+  enemies: "0577587898"
+  connections: "1001"
+
+- name: The Gallery 1 E2
+  author: MiRai
+  duplicate_group: The Gallery 1
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "42608508D0021323D280202331F7312F4522110A40F64722110A40F6322F45F64125110A130A42F6342F4222110A40F64722110A40F625233021D280102330F7D202"
+  enemies: "07204F7F592D8F"
+  connections: "1001"
+
+- name: GP Floating Platforms E1
+  author: MiRai
+  duplicate_group: GP Floating Platforms
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "36600508D00ED30010232021309068247122A82411242221902FF21CA021B020AB261124B0202121912068247122182322213190D10E"
+  enemies: "075F511D1D11DD"
+  connections: "1001"
+
+- name: GP Floating Platforms E2
+  author: MiRai
+  duplicate_group: GP Floating Platforms
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "36600508D00ED30010232021309068247122A82411242221902FF21CA021B020AB261124B0202121912068247122182322213190D10E"
+  enemies: "09158C194C11D51D15"
+  connections: "1001"
+
+- name: GP Large Bridge Over Lava E1
+  author: MiRai
+  duplicate_group: GP Large Bridge Over Lava
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "48608508D086F51F91F3D1805023609171F562F6418FFA1F562960F29023A0F26221A025B0F162F361F361219023B1F162F2A0F2F11F408FE300F515502360F6629170F5D28690F3"
+  enemies: "071F5912C41D04"
+  connections: "1001"
+
+- name: GP Large Bridge Over Lava E2
+  author: MiRai
+  duplicate_group: GP Large Bridge Over Lava
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "48608508D086F51F91F3D1805023609171F562F6418FFA1F562960F29023A0F26221A025B0F162F361F361219023B1F162F2A0F2F11F408FE300F515502360F6629170F5D28690F3"
+  enemies: "0510561F96"
+  connections: "1001"
+
+- name: Fallen Memorial 1
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "4A608508D08500241022D981F01C609C8090C02081208A208195C020D186D481F01C409C6091C020760A90F365988195C020D186D481F01CC0208120629988208190C020D18503241222"
+  enemies: "0731C33F030099"
+  connections: "1001"
+
+- name: Hall of Lineage
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "40608508D00ED310109130901220530A70F3360A50F5360A50F5360A50F5250A40F6210A40F6D210330A50F5360A50F5360A50F5560A70F3132011913190D10E"
+  enemies: "09789914D41B147759"
+  connections: "1001"
+
+- name: GP Sunken Bridge E1
+  author: MiRai
+  duplicate_group: GP Sunken Bridge
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "42600508D007D305D300F01D802D91F3122F902395F39223F41B802B91F39223122D93F39223F21B802B93F39223122F93F3F21D802D902395F3922395F3D205D307"
+  enemies: "054B914451"
+  connections: "1001"
+
+- name: GP Sunken Bridge E2
+  author: MiRai
+  duplicate_group: GP Sunken Bridge
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "42600508D007D305D300F01D802D91F3122F902395F39223F41B802B91F39223122D93F39223F21B802B93F39223122F93F3F21D802D902395F3922395F3D205D307"
+  enemies: "050B560496"
+  connections: "1001"
+
+- name: GP Lava Bridge
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "44600508D00510272023D300F01E6092809182F4518CFC1F6126712480F4812283F4528B11292225F51F6426712480F4812283F4528CF51A1627629280F481912123D105"
+  enemies: "051C9D135D"
+  connections: "1001"
+
+- name: GP Statue Bridge 1 E1
+  author: MiRai
+  duplicate_group: GP Statue Bridge 1
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "30600508D002109FD600F011D202D5031324370A50F2D100F01F708FE200D803300A50F21324159FD302D500F011D202"
+  enemies: "033F5D"
+  connections: "1001"
+
+- name: GP Statue Bridge 1 E2
+  author: MiRai
+  duplicate_group: GP Statue Bridge 1
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "36600508D002109FD600F0118081D202D503802A1324370A50F2D100F01F708FE200D803300A50F21324159FD302D500F0118081D202"
+  enemies: "07144F0F571B8F"
+  connections: "1001"
+
+- name: GP Overpass w/ Shortcut
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "46600508D00ED40010916092122071234229D101D302312FD203D500F01A802793F3432991F3322FF21A832790F394F3D40342293123D202D3017223D100132060921191D20E"
+  enemies: "050A4F068F"
+  connections: "1001"
+
+- name: GP Forced Key or Jump Glove Block
+  author: MiRai
+  overrides: GP Forced Key Required
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "2C600E0886D2D20D7001D40B5001D4093001D708642A232470248205DA093602D10B5302D10D7302D10E81D2"
+  enemies: "03595A"
+  connections: "1001"
+  requirements:
+  - [KEY, GLOVE]
+  - [JUMP, GLOVE]
+
+- name: Waffle Left-Down Elevator E1
+  author: MiRai
+  duplicate_group: Waffle Left-Down Elevator
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "4A600E08D20828D841307030A03021D831306030903021D821305030803021D84A002BD821305030803021D831306030903021D841307030A03021D8D90EA121F25080068106D10FD50F"
+  enemies: "0D7B116D117F11769168917A91"
+  connections: "1100"
+  requirements:
+  - GLOVE
+
+- name: Waffle Left-Down Elevator E2
+  author: MiRai
+  duplicate_group: Waffle Left-Down Elevator
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "4A600E08D20828D841307030A03021D831306030903021D821305030803021D84A002BD821305030803021D831306030903021D841307030A03021D8D90EA121F25080068106D10FD50F"
+  enemies: "07795A6A844684"
+  connections: "1100"
+  requirements:
+  - GLOVE
+
+- name: Waffle Left-Down Elevator E3
+  author: MiRai
+  duplicate_group: Waffle Left-Down Elevator
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "4A600E08D20828D841307030A03021D831306030903021D821305030803021D84A002BD821305030803021D831306030903021D841307030A03021D8D90EA121F25080068106D10FD50F"
+  enemies: "076B037E5A6A83"
+  connections: "1100"
+  requirements:
+  - GLOVE
+
+- name: Waffle Left-Down Elevator E4
+  author: MiRai
+  duplicate_group: Waffle Left-Down Elevator
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "4A600E08D20828D841307030A03021D831306030903021D821305030803021D84A002BD821305030803021D831306030903021D841307030A03021D8D90EA121F25080068106D10FD50F"
+  enemies: "0504960156"
+  connections: "1100"
+  requirements:
+  - GLOVE
+
+- name: Waffle Right-Down Elevator E1
+  author: MiRai
+  duplicate_group: Waffle Right-Down Elevator
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "48600F08D70EF05080068106A121D30828D841307030A03021D831306030903021D821305030803021D84A002BD821305030803021D831306030903021D841307030A03021D8D90E"
+  enemies: "09655442C564D419D1"
+  connections: "0101"
+  requirements:
+  - GLOVE
+
+- name: Waffle Right-Down Elevator E2
+  author: MiRai
+  duplicate_group: Waffle Right-Down Elevator
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "48600F08D70EF05080068106A121D30828D841307030A03021D831306030903021D821305030803021D84A002BD821305030803021D831306030903021D841307030A03021D8D90E"
+  enemies: "0D64D152D140D1495157516551"
+  connections: "0101"
+  requirements:
+  - GLOVE
+
+- name: Waffle Right-Down Elevator E3
+  author: MiRai
+  duplicate_group: Waffle Right-Down Elevator
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "48600F08D70EF05080068106A121D30828D841307030A03021D831306030903021D821305030803021D84A002BD821305030803021D831306030903021D841307030A03021D8D90E"
+  enemies: "07759A79446544"
+  connections: "0101"
+  requirements:
+  - GLOVE
+
+- name: Waffle Right-Down Elevator E4
+  author: MiRai
+  duplicate_group: Waffle Right-Down Elevator
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "48600F08D70EF05080068106A121D30828D841307030A03021D831306030903021D821305030803021D84A002BD821305030803021D831306030903021D841307030A03021D8D90E"
+  enemies: "076543709A64C3"
+  connections: "0101"
+  requirements:
+  - GLOVE
+
+- name: Waffle Right-Down Elevator E5
+  author: MiRai
+  duplicate_group: Waffle Right-Down Elevator
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "48600F08D70EF05080068106A121D30828D841307030A03021D831306030903021D821305030803021D84A002BD821305030803021D831306030903021D841307030A03021D8D90E"
+  enemies: "0504960B56"
+  connections: "0101"
+  requirements:
+  - GLOVE
+
+- name: eunosGpRooms M44 (Remix)
+  author: Eunos / MiRai
+  overrides: eunosGpRooms M44
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "36600E088621D2082030303080706270D107102BDB08509170939093F41D808DD20CD300109158249192F31B808B1791D20CD3023400"
+  enemies: "051805199A"
+  connections: "1001"
+
+- name: link7777RoomJam M42 (Remix)
+  author: link_7777 / MiRai
+  overrides: link7777RoomJam M42
+  tags:
+  - SGL
+  - Expert
+  target_palace_number: 7
+  sideview: "5C600A0870939093D208F212622271909090F113632271909090F114742281209090F11484229190F1149422A120F112A32BD20EF35000060106D408F11F90318131413C70315131603A913971C175C15231713181319131F110D10F"
+  enemies: "0B3C04424458446E4455C0"
+  connections: "1110"
+
+- name: gtmNewgpRooms M4 (Clarification)
+  author: gtm / MiRai
+  overrides: gtmNewgpRooms M4
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "2A600E08D50860D082D0519470969098AC318431A5318531A5318531A5312490D10EF15080068106D10F"
+  enemies: "05339A1A15"
+  connections: "1100"
+
+- name: 'MaybeBrokenElevatorRoom #1 (Remix)'
+  author: ultimaweapon / MiRai
+  overrides: 'MaybeBrokenElevatorRoom #1'
+  duplicate_group: Triforce of Courage M31 (Remix)
+  tags:
+  - SGL
+  - Expert
+  target_palace_number: 7
+  sideview: "24600F08D20EF5500006B0900106B090D80010AF9994F51112AF909FE300F01110AF9294"
+  enemies: "092446449853D83A94"
+  connections: "0011"
+
+- name: 'MaybeBrokenElevatorRoom #2 (Remix)'
+  author: ultimaweapon / MiRai
+  overrides: 'MaybeBrokenElevatorRoom #2'
+  duplicate_group: Triforce of Courage M31 (Remix)
+  tags:
+  - SGL
+  - Expert
+  target_palace_number: 7
+  sideview: "24600F08D20EF5500006B0900106B090D80010AF9994F51112AF909FE300F01110AF9294"
+  enemies: "071554489A15D4"
+  connections: "0011"
+
+- name: Triforce of Courage M31 (Remix)
+  author: ultimaweapon / MiRai
+  overrides: triforceOfCourageGP M31
+  duplicate_group: Triforce of Courage M31 (Remix)
+  tags:
+  - SGL
+  - Expert
+  target_palace_number: 7
+  sideview: "24600F08D20EF5500006B0900106B090D80010AF9994F51112AF909FE300F01110AF9294"
+  enemies: "051497589A"
+  connections: "0011"
+
+- name: Triforce of Courage M40 (Remix)
+  author: ultimaweapon / MiRai
+  overrides: triforceOfCourageGP M40
+  duplicate_group: Triforce of Courage M31 (Remix)
+  tags:
+  - SGL
+  - Expert
+  target_palace_number: 7
+  sideview: "24600F08D20EF5500006B0900106B090D80010AF9994F51112AF909FE300F01110AF9294"
+  enemies: "0B27C630966B515A983496"
+  connections: "0011"
+
+- name: GP Inverted T Statue Head Elevator Left E1
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "44600808D00010F9350015F9350013021129A023210221253095D10EF1500006A020B0900106A022B090D20121011201330015F8D101340015F8D102340015F7D1033300"
+  enemies: "036C99"
+  connections: "1011"
+
+- name: GP Inverted T Statue Head Elevator Right E1
+  author: MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "44600808D0033200D40210F73500D50110F8350015F8350013021129200221273195D10EA020F1500006A020B0900106A022B090D2012201D1001001330015F9350015F9"
+  enemies: "0569445D19"
+  connections: "1011"
+
+- name: gtmNewgpRooms M10 Modified Mirror (SGL)
+  author: gtm
+  overrides: gtmNewgpRooms M10 modified mirror
+  tags:
+  - SGL
+
+- name: Right T Broken Waffle (Extended Remix)
+  author: initsu / MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "48600F08F75000060106D10EA022D200340014D9113040307030A03021D85130803041D66130903061D43A006AD46130903041D65130803021D8113040307030A03011D93400D40E"
+  enemies: "075651739872D1"
+  connections: "0111"
+  requirements:
+  - GLOVE
+
+- name: Indoor Pillars GP L (Remix)
+  author: initsu / MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "44600F08D780F05C0006509070909090B0900106509070909090B090D106D404D50212F7D300602E72F3713814F4D28073F38D2591F1913192F1D5810021D282009421F6"
+  enemies: "0552D12C5D"
+  connections: "0011"
+
+- name: Indoor Pillars GP L Mirrored (Remix)
+  author: initsu / MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "3E608008D082009423F6D2810021D280832591F1913192F1652C71F37138D50011F473F37520D10411F5F258000670909090B090010670909090B090D10F"
+  enemies: "055C12295D"
+  connections: "1010"
+
+- name: gtmNewgpRooms M49 (Revival Remix)
+  author: gtm / MiRai
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "2A608008D00CD30AD108D1804F0A60F46E9781F25125D181F25080068106D184D382D280DD08D10AD10C"
+  enemies: "076E1D16982445"
+  connections: "1101"
+  requirements:
+  - JUMP
+  - FAIRY
+
+- name: gtmNewgpRooms M11 v1 (Remix)
+  author: gtm / MiRai
+  overrides: gtmNewgpRooms M11
+  duplicate_group: gtmNewgpRooms M11 (Remix)
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "30600008D0041097D880F01D7289D30931D431D4D280D503102FE2001622D380F01D7289D30931D431D4D280D5041098"
+  enemies: "034F44"
+  connections: "1001"
+  requirements:
+  - GLOVE
+  - FAIRY
+
+- name: gtmNewgpRooms M11 v2 (Remix)
+  author: gtm / MiRai
+  overrides: gtmNewgpRooms M11
+  duplicate_group: gtmNewgpRooms M11 (Remix)
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "30600008D0041097D880F01D7289D30931D431D4D280D503102FE2001622D380F01D7289D30931D431D4D280D5041098"
+  enemies: "032F85"
+  connections: "1001"
+  requirements:
+  - GLOVE
+  - FAIRY
+
+- name: Vanilla P7 M49 (Remix)
+  author: palace7vanilla / MiRai
+  overrides: Vanilla P7 M49
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "23608608D680F01F507E5F7FF11E5F7F60D3A02261C0900F1261D3F11F5D74F311D286"
+  enemies: "0507560896"
+  connections: "1001"
+  has_drop: false
+  item_presence_bits: "1111"
+
+- name: Vanilla GP L7 Dead-End Top (Fairy)
+  author: palace7vanilla / MiRai
+  linked_room_name: Vanilla GP L7 Dead-End Bottom (Jar)
+  overrides: L7 Top Side
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "166005081023D408609E6F9F8B3190C1D280639CDD0E"
+  enemies: "090B567E4508800496"
+  connections: "1000"
+  is_drop_zone: false
+  item_presence_bits: "1111"
+  suppress_warnings: []
+
+- name: Vanilla GP L7 Dead-End Bottom (Jar)
+  author: palace7vanilla / MiRai
+  linked_room_name: Vanilla GP L7 Dead-End Top (Fairy)
+  overrides: L7 Bottom Side
+  enabled: false
+  tags:
+  - SGL
+  connections: "0001"
+  has_drop: false
+  requirements: []
+
+- name: Vanilla GP Reverse L7 Dead-End Top (Fairy)
+  author: flippedGP / MiRai
+  linked_room_name: Vanilla GP Reverse L7 Dead-End Bottom (Jar)
+  overrides: Reverse L7 Top Side
+  tags:
+  - SGL
+  target_palace_number: 7
+  sideview: "18600E08E100D080609C6D9FD308803190C16D9EDF051023"
+  enemies: "090B56718508400496"
+  connections: "0001"
+  is_drop_zone: false
+  suppress_warnings: []
+
+- name: Vanilla GP Reverse L7 Dead-End Bottom (Jar)
+  author: flippedGP / MiRai
+  linked_room_name: Vanilla GP Reverse L7 Dead-End Top (Fairy)
+  overrides: Reverse L7 Bottom Side
+  enabled: false
+  tags:
+  - SGL
+  connections: "1000"
+  has_drop: false
+  requirements: []
+
+- name: winterSolstice 1 M45 DISABLE
+  overrides: winterSolstice 1 M45
+  enabled: false
+  tags:
+  - SGL
+
+- name: winterSolstice M49 DISABLE
+  overrides: winterSolstice M49
+  enabled: false
+  tags:
+  - SGL
+
+- name: winterSolstice M27 DISABLE
+  overrides: winterSolstice M27
+  enabled: false
+  tags:
+  - SGL
+
+- name: link7777RoomJam M11 DISABLE
+  overrides: link7777RoomJam M11
+  enabled: false
+  tags:
+  - SGL
+
+- name: link7777RoomJam M18 DISABLE
+  overrides: link7777RoomJam M18
+  enabled: false
+  tags:
+  - SGL
+
+- name: gtmOldgpRooms M41 DISABLE
+  overrides: gtmOldgpRooms M41
+  enabled: false
+  tags:
+  - SGL
+
+- name: triforceOfCourage M39 DISABLE
+  overrides: triforceOfCourage M39
+  enabled: false
+  tags:
+  - SGL
+
+- name: triforceOfCourageGP M8 DISABLE
+  overrides: triforceOfCourageGP M8
+  enabled: false
+  tags:
+  - SGL
+
+- name: easternShadow M7 DISABLE
+  overrides: easternShadow M7
+  enabled: false
+  tags:
+  - SGL
+
+- name: eunosGpRooms M6 DISABLE
+  overrides: eunosGpRooms M6
+  enabled: false
+  tags:
+  - SGL
+
+- name: flippedGp M11 DISABLE
+  overrides: flippedGp M11
+  enabled: false
+  tags:
+  - SGL
+
+- name: flippedGp M18 DISABLE
+  overrides: flippedGp M18
+  enabled: false
+  tags:
+  - SGL
+
+- name: flippedGp M41 segmented room right side DISABLE
+  overrides: flippedGp M41 segmented room right side
+  enabled: false
+  tags:
+  - SGL
+
+- name: flippedGp M41 segmented room left side DISABLE
+  overrides: flippedGp M41 segmented room left side
+  enabled: false
+  tags:
+  - SGL
+
+- name: Reverse EON drop? DISABLE
+  overrides: Reverse EON drop?
+  enabled: false
+  tags:
+  - SGL
+
+- name: Vanilla P5 M45 DISABLE
+  overrides: Vanilla P5 M45
+  enabled: false
+  tags:
+  - SGL
+
+- name: Vanilla P6 M37 DISABLE
+  overrides: Vanilla P6 M37
+  enabled: false
+  tags:
+  - SGL
+
+- name: Vanilla P6 M49 DISABLE
+  overrides: Vanilla P6 M49
+  enabled: false
+  tags:
+  - SGL
+
+- name: Vanilla P7 M11 DISABLE
+  overrides: Vanilla P7 M11
+  enabled: false
+  tags:
+  - SGL
+
+- name: Vanilla P7 M18 DISABLE
+  overrides: Vanilla P7 M18
+  enabled: false
+  tags:
+  - SGL
+
+- name: GP segmented drop/1up room left side DISABLE
+  overrides: GP segmented drop/1up room left side
+  enabled: false
+  tags:
+  - SGL
+
+- name: GP segmented drop/1up room right side DISABLE
+  overrides: GP segmented drop/1up room right side
+  enabled: false
+  tags:
+  - SGL
