@@ -2334,6 +2334,7 @@
   {
     "name": "Outside rebo with left/right ceilings item room",
     "author": "leftOpenItemRooms",
+    "duplicateGroup": "Outside rebo with left/right ceilings item room",
     "group": "V4_0",
     "targetPalaceNumber": null,
     "sideview": "1F601E00DC88320802CA2507160A04CA210AD40E8405D509A547940F02D80F",
@@ -2345,6 +2346,7 @@
   {
     "name": "Outside rebo with left/right ceilings item room Horsehead",
     "author": "leftOpenItemRooms",
+    "duplicateGroup": "Outside rebo with left/right ceilings item room",
     "group": "V4_0",
     "targetPalaceNumber": null,
     "sideview": "1F601E00DC88320802CA2507160A04CA210AD40E8405D509A547940F02D80F",
@@ -2356,6 +2358,7 @@
   {
     "name": "leftOpenItemRooms M13",
     "author": "leftOpenItemRooms",
+    "duplicateGroup": "leftOpenItemRooms M13",
     "group": "V4_0",
     "targetPalaceNumber": null,
     "sideview": "2F600E08D3002200D30ED3002200D30ED30022002500D30ED470102F20734071D202D204D2064445330F002209D10F",
@@ -2367,6 +2370,7 @@
   {
     "name": "leftOpenItemRooms M13 Rebo",
     "author": "leftOpenItemRooms",
+    "duplicateGroup": "leftOpenItemRooms M13",
     "group": "V4_0",
     "targetPalaceNumber": null,
     "sideview": "2F600E08D3002200D30ED3002200D30ED30022002500D30ED470102F20734071D202D204D2064445330F002209D10F",
