@@ -99,6 +99,56 @@ public class LocationLifecycleTests
     }
 
     [TestMethod]
+    public void RestartTerrainCandidateRestoresCommittedStateAndDiscardsOnlyCandidateChanges()
+    {
+        var location = Entrance();
+        var originalRequirements = new Requirements([RequirementType.HAMMER]);
+        location.AccessRequirements = originalRequirements;
+        location.SetCollectables([Collectable.RAFT]);
+        location.BeginTerrainCandidate();
+        location.Pos = new(12, 14);
+        location.TerrainType = Terrain.FOREST;
+        location.AccessRequirements = new Requirements([RequirementType.FLUTE]);
+        location.IsHidden = true;
+        location.Reachable = true;
+        location.CanShuffle = false;
+        location.IsExternalWorld = false;
+        location.EntranceNumber = 0;
+        location.IsPassthrough = false;
+
+        location.RestartTerrainCandidate();
+
+        location.Pos.Should().Be(new IntVector2(7, 10));
+        location.TerrainType.Should().Be(Terrain.GRASS);
+        location.AccessRequirements.Should().BeSameAs(originalRequirements);
+        location.IsHidden.Should().BeFalse();
+        location.Reachable.Should().BeFalse();
+        location.CanShuffle.Should().BeTrue();
+        location.GetLocationBytes().Should().Equal(0xA8, 0x87, 0x45, 0xE0);
+        location.GetAllCollectables().Should().Equal(Collectable.RAFT);
+
+        location.Pos = new(15, 20);
+        location.EndTerrainCandidate(accept: true);
+        location.BeginTerrainCandidate();
+        location.Pos = new(17, 22);
+        location.EndTerrainCandidate(accept: false);
+        location.Pos.Should().Be(new IntVector2(15, 20));
+    }
+
+    [TestMethod]
+    public void StartingAnotherCandidateCannotDiscardAnActiveCandidate()
+    {
+        var location = Entrance();
+        location.BeginTerrainCandidate();
+        location.Pos = new(14, 15);
+        var act = () => location.BeginTerrainCandidate();
+        act.Should().Throw<InvalidOperationException>();
+        location.Pos.Should().Be(new IntVector2(14, 15));
+        location.EndTerrainCandidate(accept: false);
+        location.Pos.Should().Be(new IntVector2(7, 10));
+    }
+
+    [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
     public void WorldRemovalAndMinorRemovalPreserveEntranceMetadataButHaveDifferentMembership(bool removeFromWorld)

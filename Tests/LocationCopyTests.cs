@@ -1,6 +1,8 @@
 using FluentAssertions;
 using Z2Randomizer.RandomizerCore;
 using Z2Randomizer.RandomizerCore.Overworld;
+using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
+using Z2Randomizer.RandomizerCore.Sidescroll.Town;
 
 namespace Z2Randomizer.Tests;
 
@@ -70,5 +72,27 @@ public class LocationCopyTests
         copy.IsHidden.Should().BeTrue();
         source.IsHidden.Should().BeFalse();
         source.Pos.Should().Be(new IntVector2(7, 10));
+    }
+
+    [TestMethod]
+    public void CopyRetainsTownAndPalaceModelReferences()
+    {
+        var townLocation = new Location(LocationID.WEST_TOWN_RAURU, 40, 7, 0, Continent.WEST)
+        {
+            Town = new Town([], [], []) { Type = TownType.RAURU },
+        };
+        var palaceLocation = new Location(LocationID.WEST_PALACE1, 41, 8, 0, Continent.WEST)
+        {
+            Palace = new Palace(1, true),
+        };
+        var townCopy = new Location(townLocation);
+        var palaceCopy = new Location(palaceLocation);
+
+        townCopy.Town.Should().BeSameAs(townLocation.Town);
+        palaceCopy.Palace.Should().BeSameAs(palaceLocation.Palace);
+        townCopy.Town = null;
+        palaceCopy.Palace = null;
+        townLocation.Town.Should().NotBeNull();
+        palaceLocation.Palace.Should().NotBeNull();
     }
 }
