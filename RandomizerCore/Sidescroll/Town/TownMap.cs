@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System;
+using System.Diagnostics;
 using Z2Randomizer.RandomizerCore.Enemy;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Town;
@@ -10,8 +11,44 @@ public class TownMap
     public int Map { get; set; }
     public bool IsInternalLocation { get; }
     public SideviewEditable<TownObject> Sideview { get; }
-    public Collectable? Collectable { get; set; }
-    public bool CollectableIsShufflable { get; set; }
+
+    private Collectable? collectable;
+    private bool collectableIsShufflable;
+
+    /// <summary>
+    /// The collectable present on this map, or null if the map has no item.
+    /// Clear shuffle eligibility before removing a collectable.
+    /// </summary>
+    public Collectable? Collectable
+    {
+        get => collectable;
+        set
+        {
+            if (value == null && CollectableIsShufflable)
+            {
+                throw new InvalidOperationException("Cannot remove a collectable while it is marked as shufflable.");
+            }
+            collectable = value;
+        }
+    }
+
+    /// <summary>
+    /// Whether this map's collectable is eligible for shuffling.
+    /// A collectable must be assigned before enabling shuffle eligibility.
+    /// </summary>
+    public bool CollectableIsShufflable
+    {
+        get => collectableIsShufflable;
+        set
+        {
+            if (value && Collectable == null)
+            {
+                throw new InvalidOperationException("Cannot mark a map without a collectable as shufflable.");
+            }
+            collectableIsShufflable = value;
+        }
+    }
+
     public TownMap? Left { get; set; }
     public TownMap? Right { get; set; }
     public TownMap? Door0 { get; set; }

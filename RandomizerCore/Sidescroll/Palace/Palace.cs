@@ -1416,6 +1416,14 @@ public class Palace(int number, bool palaceItemsAreShufflable)
     private long itemBfsDequeues;
 #endif
 
+    /// <summary>
+    /// Returns a new list of collectables obtainable inside the palace from its entrance,
+    /// given the initial requirements and key logic. Includes one entry per reachable item room
+    /// in discovery order, preserving duplicate collectables.
+    /// </summary>
+    /// <param name="props">Resolved randomizer properties used for palace key logic.</param>
+    /// <param name="initialRequireables">The requirements satisfied on entry to the palace.</param>
+    /// <param name="shufflableItemsOnly">Whether to return an empty list for a palace with fixed items.</param>
     public List<Collectable> GetGettableItems(RandomizerProperties props, IReadOnlyCollection<RequirementType> initialRequireables, bool shufflableItemsOnly)
     {
 #if Z2R_DIAGNOSTICS
@@ -1513,34 +1521,55 @@ public class Palace(int number, bool palaceItemsAreShufflable)
         return gettableItemList;
     }
 
-    // The collectables present in this palace's item rooms, independent of reachability
+    /// <summary>
+    /// Returns a new list of the collectables present in this palace's item rooms, in
+    /// <see cref="ItemRooms"/> order, independent of reachability and preserving duplicates.
+    /// Requires every item room to have been assigned a collectable.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">An item room has no assigned collectable.</exception>
     public List<Collectable> GetAllCollectables()
     {
         return [.. ItemRooms.Select(room => room.Collectable!.Value)];
     }
 
+    /// <summary>
+    /// Returns a new list in <see cref="ItemRooms"/> order if palace items are shufflable;
+    /// otherwise returns an empty list. All item rooms share the palace's shuffle eligibility.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A shufflable item room has no assigned collectable.</exception>
     public List<Collectable> GetShufflableCollectables()
     {
         return PalaceItemsAreShufflable ? GetAllCollectables() : [];
     }
 
+    /// <summary>
+    /// Counts allocated item rooms regardless of reachability or whether a collectable has been assigned.
+    /// Returns zero for fixed palaces when counting shufflable slots only.
+    /// </summary>
+    /// <param name="shufflableOnly">Whether to count only shufflable item rooms.</param>
     public int GetCollectableCount(bool shufflableOnly = false)
     {
         return shufflableOnly && !PalaceItemsAreShufflable ? 0 : ItemRooms.Count;
     }
 
+    /// <summary>
+    /// Assigns one collectable to each eligible item room, in <see cref="ItemRooms"/> order.
+    /// All input is enumerated and the count validated before any rooms are modified.
+    /// Palace item shuffle eligibility applies to every item room, so an input must be empty
+    /// for a shuffle-only write to a fixed palace.
+    /// </summary>
+    /// <param name="collectables">Exactly one collectable per eligible item room, in room order.</param>
+    /// <param name="shufflableOnly">Whether to restrict the write to shufflable rooms.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="collectables"/> is null.</exception>
+    /// <exception cref="ArgumentException">The input count does not match the eligible item rooms.</exception>
     public void SetCollectables(IEnumerable<Collectable> collectables, bool shufflableOnly = false)
     {
-        // Palace item shuffle eligibility applies to all item rooms in the palace.
-        if (shufflableOnly && !PalaceItemsAreShufflable)
-        {
-            return;
-        }
-
+        ArgumentNullException.ThrowIfNull(collectables);
         List<Collectable> items = [.. collectables];
-        if (items.Count != ItemRooms.Count)
+        int expectedCount = GetCollectableCount(shufflableOnly);
+        if (items.Count != expectedCount)
         {
-            throw new ArgumentException("Collectable count must match the palace's item rooms.", nameof(collectables));
+            throw new ArgumentException($"Expected {expectedCount} palace collectables, but received {items.Count}.", nameof(collectables));
         }
 
         for (int i = 0; i < items.Count; i++)
@@ -1549,6 +1578,15 @@ public class Palace(int number, bool palaceItemsAreShufflable)
         }
     }
 
+    /// <summary>
+    /// Replaces exactly one matching collectable in an eligible item room, regardless of reachability.
+    /// Chooses the first matching room in <see cref="ItemRooms"/> order, or a random match if an RNG is supplied.
+    /// </summary>
+    /// <param name="toReplace">The collectable to find.</param>
+    /// <param name="replacement">The collectable to assign.</param>
+    /// <param name="r">An optional RNG for choosing among matching rooms.</param>
+    /// <param name="shufflableOnly">Whether to exclude palaces with fixed item rooms.</param>
+    /// <returns>True if a matching room was found and assigned; false if none matched, without modifying any collectables.</returns>
     public bool ReplaceCollectable(Collectable toReplace, Collectable replacement, Random? r = null, bool shufflableOnly = false)
     {
         if (shufflableOnly && !PalaceItemsAreShufflable)
@@ -1709,6 +1747,13 @@ public class Palace(int number, bool palaceItemsAreShufflable)
         AllRooms.Add(newRoom);
     }
 
+    /// <summary>
+    /// Returns a new list of the default collectables for this palace, with its vanilla item
+    /// in the first slot and large bags in additional slots for palaces 1 through 6.
+    /// Great Palace has no vanilla collectable and is expected to request zero item rooms.
+    /// Does not inspect or modify the currently assigned item rooms.
+    /// </summary>
+    /// <param name="itemCount">The requested number of item rooms.</param>
     public List<Collectable> GetVanillaCollectables(int itemCount)
     {
         if (itemCount == 0)

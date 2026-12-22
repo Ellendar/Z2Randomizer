@@ -366,32 +366,69 @@ public class Location
 
     private Direction EntranceDirection => ForceEnterRight ? Direction.EAST : Direction.WEST;
 
+    /// <summary>
+    /// Returns a copy of the location's collectable inventory, including fixed collectables and duplicates.
+    /// For ordinary overworld locations and palaces, this is independent of reachability.
+    /// For towns, only slots reachable from this entrance with all in-logic requirements are included,
+    /// since a town (such as Saria) may span multiple overworld locations.
+    /// The order is the same as the corresponding slots used by <see cref="SetCollectables"/>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A palace item room has no assigned collectable.</exception>
     public List<Collectable> GetAllCollectables()
     {
         if (Palace != null)
         {
-            // For palace locations, the collectables are always equal to the palaces' collectables
             return Palace.GetAllCollectables();
         }
-        // Towns (Saria) may be split into multiple locations
-        // Keeping previous logic for the rest
-        return GetGettableItems(RequirementTypeExtensions.ALL);
+        if (Town != null)
+        {
+            return Town.GetGettableItems(EntranceDirection, RequirementTypeExtensions.ALL);
+        }
+        return [.. NonPalaceTownCollectables];
     }
 
+    /// <summary>
+    /// Returns a copy of the shufflable subset of <see cref="GetAllCollectables"/>, preserving slot order
+    /// and duplicates. Returns an empty list if no slots are shufflable.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A shufflable palace item room has no assigned collectable.</exception>
     public List<Collectable> GetShufflableCollectables()
     {
         if (Palace != null)
         {
             return Palace.GetShufflableCollectables();
         }
-        return GetGettableItems(RequirementTypeExtensions.ALL, EntranceDirection, shufflableItemsOnly: true);
+        if (Town != null)
+        {
+            return Town.GetGettableItems(EntranceDirection, RequirementTypeExtensions.ALL, shufflableItemsOnly: true);
+        }
+        return CollectablesAreShufflable ? [.. NonPalaceTownCollectables] : [];
     }
 
+    /// <summary>
+    /// Returns a new list of collectables obtainable with the supplied requirements, including fixed
+    /// collectables and duplicates, using this location's entrance direction.
+    /// </summary>
+    /// <param name="requireables">The requirements currently satisfied by the player.</param>
+    /// <param name="props">Resolved randomizer properties, required for palace reachability.</param>
+    /// <exception cref="ArgumentNullException">A palace location was queried without properties.</exception>
     public List<Collectable> GetGettableItems(IReadOnlySet<RequirementType> requireables, RandomizerProperties? props = null)
     {
         return GetGettableItems(requireables, EntranceDirection, shufflableItemsOnly: false, props);
     }
 
+    /// <summary>
+    /// Returns a new list of collectables obtainable with the supplied requirements, preserving duplicates.
+    /// Ordinary overworld locations check their access requirements; towns and palaces use their own
+    /// room traversal and requirements.
+    /// </summary>
+    /// <param name="requireables">The requirements currently satisfied by the player.</param>
+    /// <param name="entranceDirection">The direction of entry for towns (west or east); ignored for other locations.</param>
+    /// <param name="shufflableItemsOnly">Whether to exclude fixed collectable slots.</param>
+    /// <param name="props">Resolved randomizer properties, required for palace reachability.</param>
+    /// <returns>Collectables in inventory or traversal order, or an empty list if none are obtainable.</returns>
+    /// <exception cref="ArgumentNullException">A palace location was queried without properties.</exception>
+    /// <exception cref="ArgumentException">A nonempty town was queried with an invalid entrance direction.</exception>
     public List<Collectable> GetGettableItems(IReadOnlySet<RequirementType> requireables, Direction entranceDirection, bool shufflableItemsOnly, RandomizerProperties? props = null)
     {
         if (Town != null)
@@ -410,8 +447,22 @@ public class Location
         return AccessRequirements.AreSatisfiedBy(requireables) ? [.. NonPalaceTownCollectables] : [];
     }
 
+    /// <summary>
+    /// Sets collectables in the same slot order as <see cref="GetAllCollectables"/> or
+    /// <see cref="GetShufflableCollectables"/> when <paramref name="shufflableOnly"/> is true.
+    /// Towns and palaces require exactly one collectable per eligible slot. Ordinary overworld
+    /// locations can replace their entire list, including changing its length.
+    /// If there are no eligible slots because the location is fixed, a shuffle-only write must be empty.
+    /// The input is fully enumerated and validated before any slots are changed.
+    /// </summary>
+    /// <param name="collectables">The collectables to assign in slot order.</param>
+    /// <param name="shufflableOnly">Whether to restrict the write to shufflable slots.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="collectables"/> is null.</exception>
+    /// <exception cref="ArgumentException">The input count does not match the eligible town or palace slots,
+    /// or a nonempty shuffle-only write targets a fixed overworld location.</exception>
     public void SetCollectables(IEnumerable<Collectable> collectables, bool shufflableOnly = false)
     {
+        ArgumentNullException.ThrowIfNull(collectables);
         Debug.Assert(Town == null || Palace == null);
         if (Town != null)
         {
@@ -421,21 +472,30 @@ public class Location
         {
             Palace.SetCollectables(collectables, shufflableOnly);
         }
-        else if (!shufflableOnly || CollectablesAreShufflable)
+        else
         {
-            NonPalaceTownCollectables = [.. collectables];
+            List<Collectable> items = [.. collectables];
+            if (shufflableOnly && !CollectablesAreShufflable)
+            {
+                if (items.Count != 0)
+                {
+                    throw new ArgumentException("A fixed location has no shufflable collectable slots.", nameof(collectables));
+                }
+                return;
+            }
+            NonPalaceTownCollectables = items;
         }
     }
 
     /// <summary>
-    /// Replaces an instance of a given collectable at a location with the indicated collectable.
-    /// If random is specified, replaces a random indicated collectable at the location if multiple exist
-    /// otherwise, replaces the first matching collectable in the location's item slot order.
-    /// When shufflableOnly is true, only shufflable slots are eligible for replacement.
+    /// Replaces exactly one eligible instance of a collectable, choosing the first matching slot
+    /// in inventory order or a random matching slot if an RNG is provided.
     /// </summary>
-    /// <param name="toReplace"></param>
-    /// <param name="replacement"></param>
-    /// <param name="r"></param>
+    /// <param name="toReplace">The collectable to find.</param>
+    /// <param name="replacement">The collectable to assign to the matching slot.</param>
+    /// <param name="r">An optional RNG for choosing among matching slots.</param>
+    /// <param name="shufflableOnly">Whether to restrict the search to shufflable slots.</param>
+    /// <returns>True if a matching slot was found and assigned; false if none matched, without modifying any collectables.</returns>
     public bool ReplaceCollectable(Collectable toReplace, Collectable replacement, Random? r = null, bool shufflableOnly = false)
     {
         Debug.Assert(Town == null || Palace == null);
@@ -466,6 +526,13 @@ public class Location
         return false;
     }
 
+    /// <summary>
+    /// Returns the number of collectable slots represented by <see cref="GetAllCollectables"/>,
+    /// or <see cref="GetShufflableCollectables"/> when <paramref name="shufflableOnly"/> is true.
+    /// Duplicate collectables count separately. Palace item rooms count even before their
+    /// collectables are assigned.
+    /// </summary>
+    /// <param name="shufflableOnly">Whether to count only shufflable slots.</param>
     public int GetCollectableCount(bool shufflableOnly = false)
     {
         if (Town != null)
