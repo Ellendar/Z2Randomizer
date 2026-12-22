@@ -1002,7 +1002,19 @@ public sealed partial class RandomizerConfiguration() : INotifyPropertyChanged
 
             if (NormalPalaceStyle.IsMetastyle())
             {
-                allowedPalaceStyles = [.. Enums.GetShufflableList<PalaceStyle>().Where(i => i.NormalPalaceStyle())];
+                if (NormalPalaceStyle == PalaceStyle.RANDOM_EUCLIDEAN_PER_PALACE)
+                {
+                    allowedPalaceStyles = [
+                        PalaceStyle.SEQUENTIAL,
+                        PalaceStyle.RANDOM_WALK,
+                        PalaceStyle.TOWER,
+                        PalaceStyle.MIRROR,
+                    ];
+                }
+                else
+                {
+                    allowedPalaceStyles = [.. Enums.GetShufflableList<PalaceStyle>().Where(i => i.NormalPalaceStyle())];
+                }
                 if (!randomStylesAllowVanilla)
                 {
                     allowedPalaceStyles.RemoveAll(i => i.UsesVanillaRoomPool());
@@ -1015,7 +1027,8 @@ public sealed partial class RandomizerConfiguration() : INotifyPropertyChanged
             PalaceStyle singlePalaceStyle = allowedPalaceStyles.Sample(r);
             for (int i = 0; i < 6; i++)
             {
-                if (normalPalaceStyle == PalaceStyle.RANDOM_PER_PALACE)
+                if (normalPalaceStyle == PalaceStyle.RANDOM_PER_PALACE ||
+                    normalPalaceStyle == PalaceStyle.RANDOM_EUCLIDEAN_PER_PALACE)
                 {
                     properties.PalaceStyles[i] = allowedPalaceStyles.Sample(r);
                 }
