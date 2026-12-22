@@ -346,6 +346,8 @@ public enum PalaceStyle
     RANDOM_PER_PALACE,
     [Description("Random (Unique Per Palace)"), Metastyle]
     RANDOM_UNIQUE,
+    [Description("Random (Euclidean, Per Palace)"), Metastyle]
+    RANDOM_EUCLIDEAN_PER_PALACE,
 }
 
 public static class PalaceStyleExtensions
@@ -387,6 +389,7 @@ public static class PalaceStyleExtensions
             PalaceStyle.MIRROR => false,
             PalaceStyle.RANDOM_ALL => false,
             PalaceStyle.RANDOM_PER_PALACE => false,
+            PalaceStyle.RANDOM_EUCLIDEAN_PER_PALACE => false,
             PalaceStyle.RANDOM_UNIQUE => false,
             _ => true
         };
