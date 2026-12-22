@@ -393,9 +393,18 @@ public partial class RandomizerProperties
             overworldMinorItemCount += 2;
         }
 
-        //more or less than 4 containers in the seed adds/removes overworld minor items
-        overworldMinorItemCount -= MaxHearts - StartHearts - 4;
-        overworldMinorItemCount -= MaxMagicContainers - StartMagicContainers - 4;
+        // More or fewer than four container pickups in the seed change the minor-item capacity.
+        int heartContainerAdjustment = 4 - (MaxHearts - StartHearts);
+        int magicContainerAdjustment = 4 - (MaxMagicContainers - StartMagicContainers);
+        if (ShuffleOverworldItems)
+        {
+            overworldMinorItemCount += heartContainerAdjustment + magicContainerAdjustment;
+        }
+        else if (heartContainerAdjustment < 0 || magicContainerAdjustment < 0)
+        {
+            // Replaced containers in unshuffled locations cannot be used to place excess items.
+            return false;
+        }
 
         //palace items other than 1 adjusts the count
         palaceMinorItemCount += PalaceItemRoomCounts.Take(6).Sum(c => c - 1);

@@ -1842,7 +1842,7 @@ public sealed partial class RandomizerConfiguration() : INotifyPropertyChanged
         ValidateRemovalOptions();
 
         (int overworldMinorItemCount, int palaceMinorItemCount) = CountPossibleMinorItems();
-        if (mixOverworldAndPalaceItems == true)
+        if (mixOverworldAndPalaceItemsIncluded() && mixOverworldAndPalaceItems == true)
         {
             if (overworldMinorItemCount + palaceMinorItemCount < 0)
             {
@@ -2098,12 +2098,13 @@ public sealed partial class RandomizerConfiguration() : INotifyPropertyChanged
         {
             overworldMinorItemCount += 2;
         }
-        //Unshuffled regions must still contain their two vanilla Heart/Magic containers.
-        if (shuffleOverworldItems == false || !westBiome.InItemShuffle())
+        // Continents excluded from the item shuffle by their biome must retain their vanilla containers.
+        // Disabling overworld item shuffling alone still allows surplus containers to be replaced.
+        if (!westBiome.InItemShuffle())
         {
             mustExistContainers += 2;
         }
-        if (shuffleOverworldItems == false || !eastBiome.InItemShuffle())
+        if (!eastBiome.InItemShuffle())
         {
             mustExistContainers += 2;
         }
@@ -2168,20 +2169,31 @@ public sealed partial class RandomizerConfiguration() : INotifyPropertyChanged
             }
         }
 
-        if (8 - startingHeartContainersMax < mustExistContainers)
+        var minMaxHearts = maxHeartContainers == MaxHeartsOption.RANDOM ? MaxHeartsOption.ONE : maxHeartContainers;
+        var minHeartsInPool = minMaxHearts.HeartsInPool(startingHeartContainersMax);
+        var minMagicContainersInPool = 8 - startingMagicContainersMax;
+        // A random heart maximum may still resolve to eight; check whether fixed pickups can fit.
+        var maxHeartsForFixedContainers = maxHeartContainers == MaxHeartsOption.RANDOM ? MaxHeartsOption.EIGHT : maxHeartContainers;
+        if (maxHeartsForFixedContainers.HeartsInPool(startingHeartContainersMax) < mustExistContainers)
         {
-            throw new UserFacingException("Heart Container Mismatch", "Unshuffled West and East must each contain their two vanilla Heart Containers. Your starting container configuration does not allow this.");
+            throw new UserFacingException("Heart Container Mismatch", "Unshuffled West and East must each contain their two vanilla Heart Containers. Your starting and maximum container configuration does not allow this.");
         }
-        if (8 - startingMagicContainersMax < mustExistContainers)
+        if (minMagicContainersInPool < mustExistContainers)
         {
             throw new UserFacingException("Magic Container Mismatch", "Unshuffled West and East must each contain their two vanilla Magic Containers. Your starting container configuration does not allow this.");
         }
 
-        var effectiveMaxHearts = maxHeartContainers == MaxHeartsOption.RANDOM ? MaxHeartsOption.ONE : maxHeartContainers;
-        var minHeartsInPool = effectiveMaxHearts.HeartsInPool(startingHeartContainersMax);
-        overworldMinorItemCount += 4 - minHeartsInPool;
-        var minMagicContainersInPool = 8 - startingMagicContainersMax;
-        overworldMinorItemCount += 4 - minMagicContainersInPool;
+        int heartContainerAdjustment = 4 - minHeartsInPool;
+        int magicContainerAdjustment = 4 - minMagicContainersInPool;
+        if (shuffleOverworldItems == false)
+        {
+            // Surplus containers can be removed, but their unshuffled locations cannot hold excess items.
+            overworldMinorItemCount = Math.Min(0, heartContainerAdjustment) + Math.Min(0, magicContainerAdjustment);
+        }
+        else
+        {
+            overworldMinorItemCount += heartContainerAdjustment + magicContainerAdjustment;
+        }
 
         var palaceLengthsMax = Palaces.VANILLA_LENGTHS[..6].Select(n => Palaces.MaxLengthRoll(n, normalPalaceLength)).ToArray();
         var itemCountMaxRoll = GetPalaceItemRoomMaxCounts(palaceItemRoomCount, palaceLengthsMax);

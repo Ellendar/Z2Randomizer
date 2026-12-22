@@ -335,6 +335,97 @@ public class ItemBucketTests
     }
 
     [TestMethod]
+    [DataRow(false, 4, MaxHeartsOption.SEVEN, 3, -1)]
+    [DataRow(true, 4, MaxHeartsOption.SEVEN, 3, 0)]
+    [DataRow(false, 3, MaxHeartsOption.EIGHT, 5, -1)]
+    [DataRow(true, 3, MaxHeartsOption.EIGHT, 5, 0)]
+    [DataRow(false, 4, MaxHeartsOption.EIGHT, 4, 0)]
+    [DataRow(false, 4, MaxHeartsOption.FOUR, 4, 0)]
+    [DataRow(false, 6, MaxHeartsOption.EIGHT, 6, 0)]
+    [DataRow(false, 8, MaxHeartsOption.EIGHT, 8, 0)]
+    [DataRow(true, 6, MaxHeartsOption.EIGHT, 6, 4)]
+    public void ReplacedContainersOnlyAddCapacityWhenShuffled(bool shuffleOverworld, int startHearts,
+        MaxHeartsOption maxHearts, int startMagic, int expectedOverworldCapacity)
+    {
+        var config = new RandomizerConfiguration
+        {
+            ShuffleOverworldItems = shuffleOverworld,
+            IncludePBagCavesInItemShuffle = false,
+            StartingHeartContainersMin = startHearts,
+            StartingHeartContainersMax = startHearts,
+            MaxHeartContainers = maxHearts,
+            StartingMagicContainersMin = startMagic,
+            StartingMagicContainersMax = startMagic,
+        };
+
+        Assert.AreEqual(expectedOverworldCapacity, config.CountPossibleMinorItems().OverworldMinorItemCount);
+        var props = BestCaseProperties();
+        using (props.AllowRewrites())
+        {
+            props.ShuffleOverworldItems = shuffleOverworld;
+            props.PbagItemShuffle = false;
+            props.StartHearts = startHearts;
+            props.MaxHearts = (int)maxHearts;
+            props.StartMagicContainers = startMagic;
+        }
+        Assert.AreEqual(expectedOverworldCapacity >= 0, props.HasEnoughSpaceToAllocateItems());
+
+        if (expectedOverworldCapacity >= 0)
+        {
+            config.CheckForFlagConflicts();
+            var resolved = config.Export(new Random(42));
+            Assert.AreEqual(startHearts, resolved.StartHearts);
+            Assert.AreEqual((int)maxHearts, resolved.MaxHearts);
+            Assert.AreEqual(startMagic, resolved.StartMagicContainers);
+        }
+        else
+        {
+            var act = () => config.CheckForFlagConflicts();
+            act.Should().Throw<UserFacingException>();
+        }
+    }
+
+    [TestMethod]
+    public void DisabledOverworldShuffleCannotBorrowPalaceCapacityForExcessContainers()
+    {
+        var config = new RandomizerConfiguration
+        {
+            ShuffleOverworldItems = false,
+            ShufflePalaceItems = true,
+            MixOverworldAndPalaceItems = true,
+            NormalPalaceStyle = PalaceStyle.SHUFFLED,
+            PalaceItemRoomCount = PalaceItemRoomCount.TWO,
+            StartingMagicContainersMin = 3,
+            StartingMagicContainersMax = 3,
+        };
+
+        var (overworld, palace) = config.CountPossibleMinorItems();
+        Assert.AreEqual(-1, overworld);
+        Assert.IsTrue(palace > 0);
+        var act = () => config.CheckForFlagConflicts();
+        act.Should().Throw<UserFacingException>();
+    }
+
+    [TestMethod]
+    public void IndeterminateOverworldShuffleMustResolveOnWhenExcessContainersNeedReplacedContainerSlots()
+    {
+        var config = new RandomizerConfiguration
+        {
+            ShuffleOverworldItems = null,
+            MaxHeartContainers = MaxHeartsOption.SEVEN,
+            StartingMagicContainersMin = 3,
+            StartingMagicContainersMax = 3,
+        };
+
+        config.CheckForFlagConflicts();
+        for (int seed = 0; seed < 32; seed++)
+        {
+            var props = config.Export(new Random(seed));
+            Assert.IsTrue(props.ShuffleOverworldItems, $"Seed {seed} needs a shufflable location for the extra Magic Container");
+        }
+    }
+
+    [TestMethod]
     public void ContainerAdjustment_ConfigLevel_Matches()
     {
         var config1 = new RandomizerConfiguration { ShuffleOverworldItems = true };
