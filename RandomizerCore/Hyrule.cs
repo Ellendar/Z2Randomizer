@@ -1111,7 +1111,10 @@ public class Hyrule
             {
                 Location minorItemLocation = minorItemLocations.Sample(r) ?? throw new ImpossibleException("No minor item to replace after promotion???");
                 Collectable minorItem = minorItemLocation.GetShufflableCollectables().Where(i => i.IsMinorItem()).ToList().Sample(r);
-                minorItemLocation.ReplaceCollectable(minorItem, excessItem, r);
+                if (!minorItemLocation.ReplaceCollectable(minorItem, excessItem, r, shufflableOnly: true))
+                {
+                    throw new ImpossibleException("Selected shufflable minor item could not be replaced.");
+                }
                 if (!minorItemLocation.GetShufflableCollectables().Any(i => i.IsMinorItem()))
                 {
                     minorItemLocations.Remove(minorItemLocation);
@@ -1180,15 +1183,15 @@ public class Hyrule
             for (int itemIndex = 0; itemIndex < importantItemsToDuplicate.Count; itemIndex++)
             {
                 Location minorItemLocation = minorItemLocations.Sample(r)!;
-                List<Collectable> locationCollectables = minorItemLocation.GetAllCollectables();
-                List<int> collectableIndexes = Enumerable.Range(0, minorItemLocation.GetCollectableCount()).ToList();
+                List<Collectable> locationCollectables = minorItemLocation.GetShufflableCollectables();
+                List<int> collectableIndexes = Enumerable.Range(0, locationCollectables.Count).ToList();
                 collectableIndexes.FisherYatesShuffle(r);
                 foreach (int collectableIndex in collectableIndexes)
                 {
                     if (locationCollectables[collectableIndex].IsMinorItem())
                     {
                         locationCollectables[collectableIndex] = importantItemsToDuplicate[itemIndex];
-                        minorItemLocation.SetCollectables(locationCollectables);
+                        minorItemLocation.SetCollectables(locationCollectables, shufflableOnly: true);
                         if (!locationCollectables.Any(c => c.IsMinorItem()))
                         {
                             minorItemLocations.Remove(minorItemLocation);
@@ -1240,7 +1243,7 @@ public class Hyrule
             foreach (Collectable spellItem in spellItems)
             {
                 Location? defaultLocation = possibleItemLocations.FirstOrDefault(i => i.GetShufflableCollectables().Contains(spellItem));
-                defaultLocation?.ReplaceCollectable(spellItem, minorItems.Sample(r));
+                defaultLocation?.ReplaceCollectable(spellItem, minorItems.Sample(r), shufflableOnly: true);
                 GettableItems[spellItem] = true;
             }
         }
@@ -1282,8 +1285,9 @@ public class Hyrule
         foreach (Location wizardLocation in locationsThatContainWizards)
         {
             bool replaced = false;
-            Collectable wizardCollectable = (Collectable)wizardLocation.Town?.GetWizard()?.Collectable!;
-            if (!wizardCollectable.IsSpellItem())
+            TownMap wizard = wizardLocation.Town!.GetWizard()!;
+            Collectable wizardCollectable = wizard.Collectable!.Value;
+            if (!wizard.CollectableIsShufflable || !wizardCollectable.IsSpellItem())
             {
                 continue;
             }
@@ -1297,8 +1301,11 @@ public class Hyrule
                 {
                     if (!replacementCollectable.IsSpellItem())
                     {
-                        replacementLocation.ReplaceCollectable(replacementCollectable, wizardCollectable, r);
-                        wizardLocation.ReplaceCollectable(wizardCollectable, replacementCollectable, r);
+                        if (!replacementLocation.ReplaceCollectable(replacementCollectable, wizardCollectable, r, shufflableOnly: true))
+                        {
+                            throw new ImpossibleException("Selected shufflable item could not be swapped with a wizard.");
+                        }
+                        wizard.Collectable = replacementCollectable;
                         //WTB C# 15 labeled continue
                         replaced = true;
                         break;

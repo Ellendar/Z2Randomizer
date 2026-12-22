@@ -1524,19 +1524,38 @@ public class Palace(int number, bool palaceItemsAreShufflable)
         return PalaceItemsAreShufflable ? GetAllCollectables() : [];
     }
 
+    public int GetCollectableCount(bool shufflableOnly = false)
+    {
+        return shufflableOnly && !PalaceItemsAreShufflable ? 0 : ItemRooms.Count;
+    }
+
     public void SetCollectables(IEnumerable<Collectable> collectables, bool shufflableOnly = false)
     {
-        //Shufflable marking NYI for palaces (and probably not needed) so it's NOP for now
-        Debug.Assert(collectables.Count() == ItemRooms.Count);
-        int i = 0;
-        foreach (Collectable collectable in collectables)
+        // Palace item shuffle eligibility applies to all item rooms in the palace.
+        if (shufflableOnly && !PalaceItemsAreShufflable)
         {
-            ItemRooms[i++].Collectable = collectable;
+            return;
+        }
+
+        List<Collectable> items = [.. collectables];
+        if (items.Count != ItemRooms.Count)
+        {
+            throw new ArgumentException("Collectable count must match the palace's item rooms.", nameof(collectables));
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            ItemRooms[i].Collectable = items[i];
         }
     }
 
-    public bool ReplaceCollectable(Collectable toReplace, Collectable replacement, Random? r = null)
+    public bool ReplaceCollectable(Collectable toReplace, Collectable replacement, Random? r = null, bool shufflableOnly = false)
     {
+        if (shufflableOnly && !PalaceItemsAreShufflable)
+        {
+            return false;
+        }
+
         List<int> replacementIndexCandidates =
             Enumerable.Range(0, ItemRooms.Count)
             .Where(i => ItemRooms[i].Collectable == toReplace).ToList();
@@ -1549,27 +1568,6 @@ public class Palace(int number, bool palaceItemsAreShufflable)
             replacementIndexCandidates.FisherYatesShuffle(r);
         }
         ItemRooms[replacementIndexCandidates[0]].Collectable = replacement;
-        return true;
-    }
-
-    public void SetCollectables(IEnumerable<Collectable> collectables)
-    {
-        Debug.Assert(collectables.Count() == ItemRooms.Count);
-        int i = 0;
-        foreach (Collectable collectable in collectables)
-        {
-            ItemRooms[i++].Collectable = collectable;
-        }
-    }
-
-    public bool ReplaceCollectable(Collectable toReplace, Collectable replacement)
-    {
-        Room? room = ItemRooms.FirstOrDefault(i => i.Collectable == toReplace);
-        if (room == null)
-        {
-            return false;
-        }
-        room.Collectable = replacement;
         return true;
     }
 

@@ -364,6 +364,8 @@ public class Location
         return YRaw != 0;
     }
 
+    private Direction EntranceDirection => ForceEnterRight ? Direction.EAST : Direction.WEST;
+
     public List<Collectable> GetAllCollectables()
     {
         if (Palace != null)
@@ -382,12 +384,12 @@ public class Location
         {
             return Palace.GetShufflableCollectables();
         }
-        return GetGettableItems(RequirementTypeExtensions.ALL, ForceEnterRight ? Direction.EAST : Direction.WEST, shufflableItemsOnly: true);
+        return GetGettableItems(RequirementTypeExtensions.ALL, EntranceDirection, shufflableItemsOnly: true);
     }
 
     public List<Collectable> GetGettableItems(IReadOnlySet<RequirementType> requireables, RandomizerProperties? props = null)
     {
-        return GetGettableItems(requireables, ForceEnterRight ? Direction.EAST : Direction.WEST, shufflableItemsOnly: false, props);
+        return GetGettableItems(requireables, EntranceDirection, shufflableItemsOnly: false, props);
     }
 
     public List<Collectable> GetGettableItems(IReadOnlySet<RequirementType> requireables, Direction entranceDirection, bool shufflableItemsOnly, RandomizerProperties? props = null)
@@ -405,7 +407,7 @@ public class Location
         {
             return [];
         }
-        return AccessRequirements.AreSatisfiedBy(requireables) ? NonPalaceTownCollectables : [];
+        return AccessRequirements.AreSatisfiedBy(requireables) ? [.. NonPalaceTownCollectables] : [];
     }
 
     public void SetCollectables(IEnumerable<Collectable> collectables, bool shufflableOnly = false)
@@ -413,7 +415,7 @@ public class Location
         Debug.Assert(Town == null || Palace == null);
         if (Town != null)
         {
-            Town.SetCollectables(collectables, shufflableOnly);
+            Town.SetCollectables(EntranceDirection, collectables, shufflableOnly);
         }
         else if (Palace != null)
         {
@@ -428,23 +430,24 @@ public class Location
     /// <summary>
     /// Replaces an instance of a given collectable at a location with the indicated collectable.
     /// If random is specified, replaces a random indicated collectable at the location if multiple exist
-    /// otherwise, replaces the "first" such collectable, where first is defined separately for each location type
+    /// otherwise, replaces the first matching collectable in the location's item slot order.
+    /// When shufflableOnly is true, only shufflable slots are eligible for replacement.
     /// </summary>
     /// <param name="toReplace"></param>
     /// <param name="replacement"></param>
     /// <param name="r"></param>
-    public bool ReplaceCollectable(Collectable toReplace, Collectable replacement, Random? r = null)
+    public bool ReplaceCollectable(Collectable toReplace, Collectable replacement, Random? r = null, bool shufflableOnly = false)
     {
         Debug.Assert(Town == null || Palace == null);
         if (Town != null)
         {
-            return Town.ReplaceCollectable(toReplace, replacement, r);
+            return Town.ReplaceCollectable(EntranceDirection, toReplace, replacement, r, shufflableOnly);
         }
         else if (Palace != null)
         {
-            return Palace.ReplaceCollectable(toReplace, replacement, r);
+            return Palace.ReplaceCollectable(toReplace, replacement, r, shufflableOnly);
         }
-        else if (NonPalaceTownCollectables.Contains(toReplace))
+        else if (!shufflableOnly || CollectablesAreShufflable)
         {
             List<int> replacementIndexCandidates =
                 Enumerable.Range(0, NonPalaceTownCollectables.Count)
@@ -467,11 +470,11 @@ public class Location
     {
         if (Town != null)
         {
-            return Town.TownMaps.Count(i => i.Collectable != null && (!shufflableOnly || i.CollectableIsShufflable));
+            return Town.GetCollectableCount(EntranceDirection, shufflableOnly);
         }
         else if (Palace != null)
         {
-            return Palace.ItemRooms.Count;
+            return Palace.GetCollectableCount(shufflableOnly);
         }
         return (CollectablesAreShufflable || !shufflableOnly) ? NonPalaceTownCollectables.Count : 0;
     }

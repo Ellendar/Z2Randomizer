@@ -82,11 +82,102 @@ public class StartingSpellItemTests
         }
     }
 
+    [TestMethod]
+    [DataRow(false, false)]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public void ExcessContainersAndImportantDuplicatesDoNotOverwriteFixedTownMinorItems(bool mixedPools, bool duplicates)
+    {
+        for (int seed = 0; seed < 16; seed++)
+        {
+            Hyrule hyrule = ShuffleItems(seed, true, mixedPools, true, configure: props =>
+            {
+                props.TownQuestLocationsAreMinorItems = true;
+                props.IncludeSwordTechsInShuffle = false;
+                props.AllowImportantItemDuplicates = duplicates;
+                props.KeyLogic = KeyLogicOption.FAIRY_OR_MAGICKEY;
+                props.StartHearts = 3;
+                props.StartMagicContainers = 3;
+            });
+
+            var table = hyrule.westHyrule.sariaNorth.Town!.GetTownMap(VanillaTownMap.SARIA_TABLE)!;
+            var fountain = hyrule.eastHyrule.nabooru.Town!.GetTownMap(VanillaTownMap.NABOORU_MID)!;
+            foreach (TownMap map in new[] { table, fountain })
+            {
+                map.CollectableIsShufflable.Should().BeFalse();
+                map.Collectable!.Value.IsMinorItem().Should().BeTrue($"seed {seed}: {map.Name} is fixed");
+            }
+            List<Collectable> items = hyrule.ItemLocations().SelectMany(location => location.GetAllCollectables()).ToList();
+            items.Count(item => item == Collectable.HEART_CONTAINER).Should().Be(5);
+            items.Count(item => item == Collectable.MAGIC_CONTAINER).Should().Be(5);
+        }
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void PreventingSpellItemChainsPreservesFixedTownMinorItemsAndQuestItems(bool mixedPools)
+    {
+        for (int seed = 0; seed < 16; seed++)
+        {
+            Hyrule hyrule = ShuffleItems(seed, true, mixedPools, false, configure: props =>
+            {
+                props.TownQuestLocationsAreMinorItems = true;
+                props.IncludeSwordTechsInShuffle = false;
+                props.PreventSpellItemChains = true;
+                props.KeyLogic = KeyLogicOption.FAIRY_OR_MAGICKEY;
+            });
+
+            var table = hyrule.westHyrule.sariaNorth.Town!.GetTownMap(VanillaTownMap.SARIA_TABLE)!;
+            var fountain = hyrule.eastHyrule.nabooru.Town!.GetTownMap(VanillaTownMap.NABOORU_MID)!;
+            foreach (TownMap map in new[] { table, fountain })
+            {
+                map.CollectableIsShufflable.Should().BeFalse();
+                map.Collectable!.Value.IsMinorItem().Should().BeTrue($"seed {seed}: {map.Name} is fixed");
+            }
+            List<Collectable> items = hyrule.ItemLocations().SelectMany(location => location.GetAllCollectables()).ToList();
+            foreach (Collectable item in questItems)
+            {
+                items.Count(collectable => collectable == item).Should().Be(1);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void ReducingUnshuffledContainersPreservesOtherNewKasutoCollectables()
+    {
+        bool replacedGrannyContainer = false;
+        for (int seed = 0; seed < 16; seed++)
+        {
+            Hyrule hyrule = ShuffleItems(seed, false, false, false,
+                includeQuestItems: false, shuffleOverworld: false, configure: props =>
+                {
+                    props.ShuffleSpellLocations = false;
+                    props.ShufflePalaceItems = false;
+                    props.StartHearts = 5;
+                    props.StartMagicContainers = 5;
+                    props.KeyLogic = KeyLogicOption.FAIRY_OR_MAGICKEY;
+                });
+
+            var town = hyrule.eastHyrule.newKasuto.Town!;
+            town.GetWizard()!.Collectable.Should().Be(Collectable.SPELL_SPELL);
+            town.GetTownMap(VanillaTownMap.SPELL_TOWER_INTERIOR)!.Collectable.Should().Be(Collectable.MAGIC_KEY);
+            var grannyItem = town.GetTownMap(VanillaTownMap.GRANNYS_BASEMENT)!.Collectable!.Value;
+            (grannyItem == Collectable.MAGIC_CONTAINER || grannyItem.IsMinorItem()).Should().BeTrue();
+            replacedGrannyContainer |= grannyItem.IsMinorItem();
+            List<Collectable> items = hyrule.ItemLocations().SelectMany(location => location.GetAllCollectables()).ToList();
+            items.Count(item => item == Collectable.HEART_CONTAINER).Should().Be(3);
+            items.Count(item => item == Collectable.MAGIC_CONTAINER).Should().Be(3);
+        }
+        replacedGrannyContainer.Should().BeTrue("the test must exercise the container replacement in New Kasuto");
+    }
+
     // Exercise one real item shuffle before the reachability simulation can
     // acquire anything. Town maps and location data come from the vanilla ROM.
     // No terrain generation or ROM linking is needed.
     private static Hyrule ShuffleItems(int seed, bool includeSpells, bool mixedPools, bool startWithSpellItems,
-        bool includeQuestItems = true, bool shuffleOverworld = true)
+        bool includeQuestItems = true, bool shuffleOverworld = true, Action<RandomizerProperties>? configure = null)
     {
         var rng = new Random(seed);
         var props = VanillaRomTestInputs.ClonePreset("StandardPreset").Export(rng);
@@ -110,6 +201,7 @@ public class StartingSpellItemTests
             props.MaxHearts = 8;
             props.StartMagicContainers = 4;
             props.MaxMagicContainers = 8;
+            configure?.Invoke(props);
         }
         var rom = VanillaRomTestInputs.PrepareRom(props, VanillaRomTestInputs.ReadBaseRom());
         var west = new WestHyrule(props, rng, rom);
@@ -120,7 +212,7 @@ public class StartingSpellItemTests
             maze.locationAtPalace4, east.locationAtPalace5, east.locationAtPalace6, east.locationAtGP];
         for (int i = 0; i < palaces.Length; i++)
         {
-            palaces[i].Palace = new Palace(i + 1, false)
+            palaces[i].Palace = new Palace(i + 1, props.ShufflePalaceItems)
             {
                 ItemRooms = i == 6 ? [] : [new Room { Collectable = Collectable.KEY }]
             };

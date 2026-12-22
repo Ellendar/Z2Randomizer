@@ -199,6 +199,157 @@ public class LocationCollectableTests
             .Should().Equal(shufflable ? [Collectable.HEART_CONTAINER, Collectable.HEART_CONTAINER] : []);
     }
 
+    [TestMethod]
+    [DataRow(LocationKind.Overworld)]
+    [DataRow(LocationKind.Town)]
+    [DataRow(LocationKind.Palace)]
+    public void ShuffleOnlyMutationsCannotReplaceFixedCollectables(LocationKind kind)
+    {
+        var location = LocationWithItems(kind, Collectable.KEY);
+        switch (kind)
+        {
+            case LocationKind.Overworld:
+                location.CollectablesAreShufflable = false;
+                break;
+            case LocationKind.Town:
+                location.Town!.TownMaps[0].CollectableIsShufflable = false;
+                break;
+            case LocationKind.Palace:
+                location.Palace!.PalaceItemsAreShufflable = false;
+                break;
+        }
+
+        location.GetShufflableCollectables().Should().BeEmpty();
+        location.GetCollectableCount(shufflableOnly: true).Should().Be(0);
+        location.SetCollectables([], shufflableOnly: true);
+        location.SetCollectables([Collectable.HAMMER], shufflableOnly: true);
+        location.ReplaceCollectable(Collectable.KEY, Collectable.HAMMER, shufflableOnly: true).Should().BeFalse();
+        location.GetAllCollectables().Should().Equal(Collectable.KEY);
+
+        // Explicit mutations, such as container adjustments and overworld key removal,
+        // are not restricted to the shuffle pool.
+        location.ReplaceCollectable(Collectable.KEY, Collectable.ONEUP).Should().BeTrue();
+        location.SetCollectables([Collectable.HEART_CONTAINER]);
+        location.GetAllCollectables().Should().Equal(Collectable.HEART_CONTAINER);
+        location.GetShufflableCollectables().Should().BeEmpty();
+    }
+
+    [TestMethod]
+    [DataRow(LocationKind.Overworld)]
+    [DataRow(LocationKind.Town)]
+    [DataRow(LocationKind.Palace)]
+    public void CollectableQueriesReturnIndependentLists(LocationKind kind)
+    {
+        var location = LocationWithItems(kind, Collectable.KEY, Collectable.GLOVE);
+        location.GetAllCollectables().Clear();
+        location.GetShufflableCollectables()[0] = Collectable.HAMMER;
+        location.GetAllCollectables().Should().Equal(Collectable.KEY, Collectable.GLOVE);
+
+        if (kind != LocationKind.Palace)
+        {
+            location.GetGettableItems(RequirementTypeExtensions.ALL).Clear();
+            location.GetAllCollectables().Should().Equal(Collectable.KEY, Collectable.GLOVE);
+        }
+    }
+
+    [TestMethod]
+    [DataRow(LocationKind.Town)]
+    [DataRow(LocationKind.Palace)]
+    public void InvalidSlotCountDoesNotPartiallyWriteCollectables(LocationKind kind)
+    {
+        var location = LocationWithItems(kind, Collectable.KEY, Collectable.GLOVE);
+        var tooFew = () => location.SetCollectables([Collectable.HAMMER]);
+        var tooMany = () => location.SetCollectables([Collectable.HAMMER, Collectable.ONEUP, Collectable.BLUE_JAR], shufflableOnly: true);
+        tooFew.Should().Throw<ArgumentException>();
+        tooMany.Should().Throw<ArgumentException>();
+        location.GetAllCollectables().Should().Equal(Collectable.KEY, Collectable.GLOVE);
+    }
+
+    [TestMethod]
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    [DataRow(false, true)]
+    [DataRow(true, true)]
+    public void TownReadModifyWritePreservesOtherSlotsInEitherEntranceDirection(bool forceEnterRight, bool internalMapFirst)
+    {
+        var left = Map(0, Collectable.MIRROR, shufflable: false);
+        var middle = Map(1, null);
+        var right = Map(2, Collectable.WATER);
+        var wizard = Map(3, Collectable.MAGIC_CONTAINER, isInternal: true);
+        var location = TownLocation(left, middle, right);
+        if (internalMapFirst)
+        {
+            location.Town!.TownMaps.Insert(0, wizard);
+        }
+        else
+        {
+            location.Town!.TownMaps.Add(wizard);
+        }
+        middle.Door0 = wizard;
+        location.ForceEnterRight = forceEnterRight;
+
+        location.SetCollectables(location.GetAllCollectables());
+        left.Collectable.Should().Be(Collectable.MIRROR);
+        right.Collectable.Should().Be(Collectable.WATER);
+        wizard.Collectable.Should().Be(Collectable.MAGIC_CONTAINER);
+
+        var shufflable = location.GetShufflableCollectables();
+        shufflable[shufflable.IndexOf(Collectable.MAGIC_CONTAINER)] = Collectable.ONEUP;
+        location.SetCollectables(shufflable, shufflableOnly: true);
+        left.Collectable.Should().Be(Collectable.MIRROR);
+        right.Collectable.Should().Be(Collectable.WATER);
+        wizard.Collectable.Should().Be(Collectable.ONEUP);
+    }
+
+    [TestMethod]
+    public void TownInventoryMutationsDoNotCrossAnUnreachableEntrance()
+    {
+        var left = Map(0, Collectable.KEY);
+        var blocked = Map(1, null);
+        blocked.AccessRequirements = new Requirements([RequirementType.OUT_OF_LOGIC]);
+        var right = Map(2, Collectable.KEY);
+        var west = TownLocation(left, blocked, right);
+        var east = new Location(LocationID.WEST_TOWN_SARIA_SOUTH, 41, 7, 0, Continent.WEST)
+        {
+            Town = west.Town,
+            ForceEnterRight = true,
+        };
+        var disconnected = Map(3, Collectable.HEART_CONTAINER, isInternal: true);
+        west.Town!.TownMaps.Add(disconnected);
+
+        west.GetAllCollectables().Should().Equal(Collectable.KEY);
+        west.GetCollectableCount().Should().Be(1);
+        west.GetCollectableCount(shufflableOnly: true).Should().Be(1);
+        west.ReplaceCollectable(Collectable.HEART_CONTAINER, Collectable.ONEUP).Should().BeFalse();
+        west.SetCollectables([Collectable.HAMMER], shufflableOnly: true);
+        left.Collectable.Should().Be(Collectable.HAMMER);
+        right.Collectable.Should().Be(Collectable.KEY);
+        disconnected.Collectable.Should().Be(Collectable.HEART_CONTAINER);
+
+        east.GetAllCollectables().Should().Equal(Collectable.KEY);
+        east.GetCollectableCount(shufflableOnly: true).Should().Be(1);
+        east.ReplaceCollectable(Collectable.KEY, Collectable.ONEUP, shufflableOnly: true).Should().BeTrue();
+        right.Collectable.Should().Be(Collectable.ONEUP);
+        left.Collectable.Should().Be(Collectable.HAMMER);
+    }
+
+    [TestMethod]
+    public void TownShuffleReplacementCannotChooseAnIdenticalFixedCollectable()
+    {
+        for (int seed = 0; seed < 32; seed++)
+        {
+            var fixedSlot = Map(0, Collectable.KEY, shufflable: false);
+            var shufflableSlot = Map(1, Collectable.KEY);
+            var location = TownLocation(fixedSlot, shufflableSlot);
+
+            location.ReplaceCollectable(Collectable.KEY, Collectable.HAMMER, new Random(seed), shufflableOnly: true)
+                .Should().BeTrue();
+            fixedSlot.Collectable.Should().Be(Collectable.KEY);
+            shufflableSlot.Collectable.Should().Be(Collectable.HAMMER);
+            location.ReplaceCollectable(Collectable.KEY, Collectable.ONEUP, shufflableOnly: true).Should().BeFalse();
+        }
+    }
+
     private static Location OverworldLocation() => new(LocationID.WEST_GRASS, 40, 7, 0, Continent.WEST);
 
     private static TownMap Map(int map, Collectable? collectable, bool shufflable = true, bool isInternal = false)
