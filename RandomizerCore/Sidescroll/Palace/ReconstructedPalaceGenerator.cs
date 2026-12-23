@@ -150,9 +150,15 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
                     if (added && roomToAdd.LinkedRoomName != null)
                     {
                         Room linkedRoom = new(roomPool.LinkedRooms[roomToAdd.LinkedRoomName]);
+                        // Both segments must be placed before accepting a segmented room.
+                        // The primary has already modified the graph, so retry the palace if its companion cannot fit.
+                        if (!AddRoom(palace, linkedRoom, props.BlockersAnywhere))
+                        {
+                            palace.IsValid = false;
+                            return palace;
+                        }
                         linkedRoom.LinkedRoom = roomToAdd;
                         roomToAdd.LinkedRoom = linkedRoom;
-                        AddRoom(palace, linkedRoom, props.BlockersAnywhere);
                     }
                 }
                 if (added)
@@ -207,15 +213,17 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
                                 if (dropZoneRoom.LinkedRoomName != null)
                                 {
                                     Room linkedRoom = new(roomPool.LinkedRooms[dropZoneRoom.LinkedRoomName]);
-                                    if (AddRoom(palace, linkedRoom, props.BlockersAnywhere))
+                                    if (!AddRoom(palace, linkedRoom, props.BlockersAnywhere))
                                     {
-                                        linkedRoom.LinkedRoom = dropZoneRoom;
-                                        dropZoneRoom.LinkedRoom = linkedRoom;
-                                        //If the drop zone isn't a drop, but is linked to a room that is a drop, keep dropping from the linked room
-                                        if (!continueDropping && linkedRoom.HasDrop)
-                                        {
-                                            continueDropping = true;
-                                        }
+                                        palace.IsValid = false;
+                                        return palace;
+                                    }
+                                    linkedRoom.LinkedRoom = dropZoneRoom;
+                                    dropZoneRoom.LinkedRoom = linkedRoom;
+                                    //If the drop zone isn't a drop, but is linked to a room that is a drop, keep dropping from the linked room
+                                    if (!continueDropping && linkedRoom.HasDrop)
+                                    {
+                                        continueDropping = true;
                                     }
                                 }
                                 j++;
