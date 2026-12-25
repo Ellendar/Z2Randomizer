@@ -44,10 +44,14 @@ public partial class MainViewModel : ReactiveObject, IScreen, IActivatableViewMo
     public SpriteCustomizationViewModel SpriteCustomizationViewModel { get; }
 
     [RUISG.Reactive]
-    public partial CustomPixelPoint WindowPosition { get; set; } = null!;
+    public partial CustomPixelPoint WindowPosition { get; set; } = new();
 
     [RUISG.Reactive]
-    public partial CustomSize WindowSize { get; set; } = null!;
+    public partial CustomSize WindowSize { get; set; } = new()
+    {
+        Width = MainWindowSize.DefaultWidth,
+        Height = MainWindowSize.DefaultHeight
+    };
 
     public MainViewModel()
     {
@@ -97,18 +101,6 @@ public partial class MainViewModel : ReactiveObject, IScreen, IActivatableViewMo
         });
     }
 
-    // Window/Desktop specific data
-
-    private CustomPixelPoint windowPosition = new()
-    {
-        X = 0,
-        Y = 0
-    };
-    private CustomSize windowSize = new()
-    {
-        Width = MainWindowSize.DefaultWidth,
-        Height = MainWindowSize.DefaultHeight
-    };
     // public void OnDeserializing()
     // {
     //     App.Main = this;
