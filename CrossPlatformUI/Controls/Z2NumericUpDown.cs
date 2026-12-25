@@ -2,10 +2,9 @@ using System;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.VisualTree;
+using Avalonia.Input;
 using CrossPlatformUI.Controls.Generated;
 using Z2Randomizer.RandomizerCore.Flags;
-using Material.Styles.Assists;
 
 namespace CrossPlatformUI.Controls;
 
@@ -25,6 +24,15 @@ public sealed class Z2NumericUpDown : NumericUpDown
     public static readonly StyledProperty<ConfigFlag?> FlagProperty =
         AvaloniaProperty.Register<Z2NumericUpDown, ConfigFlag?>(nameof(Flag));
 
+    public static readonly StyledProperty<string?> HintProperty =
+        AvaloniaProperty.Register<Z2NumericUpDown, string?>(nameof(Hint));
+
+    public string? Hint
+    {
+        get => GetValue(HintProperty);
+        set => SetValue(HintProperty, value);
+    }
+
     private FlagBinding? _binding;
 
     /// <summary>
@@ -40,10 +48,6 @@ public sealed class Z2NumericUpDown : NumericUpDown
         get => GetValue(FlagProperty);
         set => SetValue(FlagProperty, value);
     }
-
-    // NumericUpDown's Material template is selected on StyleKey, which defaults to
-    // the concrete type; without this the control has no template at all.
-    protected override Type StyleKeyOverride => typeof(NumericUpDown);
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -81,6 +85,14 @@ public sealed class Z2NumericUpDown : NumericUpDown
         base.OnDetachedFromVisualTree(e);
     }
 
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        base.OnLostFocus(e);
+
+        if (Value is null)
+            Binding.Pull();
+    }
+
     /// <summary>
     /// Takes the flag's presentation and bounds from the registry. The flag is set
     /// while the XAML is parsed, i.e. before the control is attached, so the initial
@@ -97,9 +109,8 @@ public sealed class Z2NumericUpDown : NumericUpDown
         ClipValueToMinMax = true;
         Minimum = numeric.Minimum;
         Maximum = numeric.Maximum;
-        Height = 72;
 
-        TextFieldAssist.SetHints(this, entry.Label() ?? string.Empty);
+        Hint = entry.Label();
 
         var toolTip = entry.ToolTip();
         if (!string.IsNullOrEmpty(toolTip))
@@ -114,14 +125,13 @@ public sealed class Z2NumericUpDown : NumericUpDown
         if (Binding is not { Config: { } config, Entry: { Numeric: { } numeric } })
             return;
 
-        Value = numeric.Read(config);
         ApplyCrossBound();
+        Value = numeric.Read(config);
     }
 
     /// <summary>
     /// Narrows the far bound to the partner field's live value, so a Min/Max pair
-    /// cannot be set crossed. A null partner value (a cleared "roll randomly" box)
-    /// falls back to the partner's hard bound.
+    /// stays ordered during editing.
     /// </summary>
     private void ApplyCrossBound()
     {
@@ -135,14 +145,14 @@ public sealed class Z2NumericUpDown : NumericUpDown
         var partnerValue = partner.Read(config);
 
         if (entry.IsMinEnd)
-            Maximum = partnerValue ?? partner.Maximum;
+            Maximum = partnerValue;
         else
-            Minimum = partnerValue ?? partner.Minimum;
+            Minimum = partnerValue;
     }
 
     private void PushToConfig()
     {
-        if (Binding is { Config: { } config, Entry: { Numeric: { } numeric } })
-            numeric.Write(config, (int?)Value);
+        if (Value is { } value && Binding is { Config: { } config, Entry: { Numeric: { } numeric } })
+            numeric.Write(config, (int)value);
     }
 }

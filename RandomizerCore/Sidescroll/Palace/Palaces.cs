@@ -6,16 +6,16 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NLog;
+using Z2Randomizer.RandomizerCore.Diagnostics;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
-public enum PalaceGrouping
-{
-    Palace125 = 0,
-    Palace346 = 1,
-    PalaceGp = 2
-}
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
+/// <summary>
+/// Builds the room pool and selects a generator for each palace, then validates
+/// the complete palace set.
+/// </summary>
 public class Palaces
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
@@ -54,7 +54,19 @@ public class Palaces
 
     public static Dictionary<RoomExitType, int> itemRoomCounts = [];
 
-    public async Task<List<Palace>> CreatePalaces(Random r, RandomizerProperties props, PalaceRooms palaceRooms, bool raftIsRequired, CancellationToken ct)
+    internal const int CustomPoolAttemptLimit = 1000;
+
+    internal static string PalaceName(int palaceNumber) => palaceNumber == 7 ? "Great Palace" : $"Palace {palaceNumber}";
+
+    internal static UserFacingException CustomPoolFailure(string message, RandomizerProperties props)
+    {
+        string suggestion = props.NoDuplicateRooms || props.NoDuplicateRoomsBySideview
+            ? "Try without No Duplicate Rooms."
+            : "Add more compatible rooms to the custom room pool or try shorter palaces.";
+        return new UserFacingException("Custom Room Pool Issue", $"{message}\n\n{suggestion}");
+    }
+
+    public async Task<List<Palace>> CreatePalaces(Random r, RandomizerProperties props, PalaceRooms palaceRooms, RoomPoolSpec? roomPoolConfig, bool raftIsRequired, CancellationToken ct)
     {
         if (props.UseCustomRooms && !File.Exists("CustomRooms.json"))
         {
@@ -85,22 +97,66 @@ public class Palaces
                 _ => throw new Exception("Unrecognized palace style while generating palaces")
             };
 
+            bool usesCustomPool = !palaceStyle.UsesVanillaRoomPool() && props.RoomPoolOption == RoomPoolOption.CUSTOM;
             RoomPool roomPool;
-            if (props.PalaceStyles[currentPalace - 1].UsesVanillaRoomPool())
+            if (palaceStyle.UsesVanillaRoomPool())
             {
-                roomPool = new VanillaRoomPool(palaceRooms, currentPalace, props);
+                roomPool = new VanillaRoomPool(palaceRooms.BundledRooms, currentPalace, props);
             }
             else
             {
-                roomPool = new(palaceRooms, currentPalace, props);
+                switch (props.RoomPoolOption)
+                {
+                    case RoomPoolOption.CUSTOM:
+                        if (roomPoolConfig == null)
+                        {
+                            throw new UserFacingException("Custom Room Pool Issue", "Property enabled but CustomRoomPool.yaml file is not provided.");
+                        }
+                        roomPool = new(palaceRooms, currentPalace, props, roomPoolConfig);
+                        break;
+                    case RoomPoolOption.USE_CHECKBOXES:
+                        roomPool = new(palaceRooms, currentPalace, props);
+                        break;
+                    default:
+                        roomPool = new(palaceRooms, currentPalace, props, RoomPoolConfigs.Get(props.RoomPoolOption));
+                        break;
+                }
             }
             Palace palace;
             int attempts = 0;
+            int attemptLimit = palaceGenerator is ReconstructedPalaceGenerator
+                ? ReconstructedPalaceGenerator.GetCustomPoolAttemptLimit(palaceSize)
+                : CustomPoolAttemptLimit;
+            RoomExitType? unfilledRoomShape = null;
             do
             {
+                ct.ThrowIfCancellationRequested();
+                Diag.Retry("palace.generate", attempts + 1, $"event=begin palace={currentPalace} style={palaceStyle} size={palaceSize}");
                 palace = await palaceGenerator.GeneratePalace(props, roomPool, r, sizes[currentPalace - 1], currentPalace, attempts++);
+                if (palace.IsValid)
+                {
+                    Room bossRoom = palace.BossRoom!;
+                    // Generic elevator layouts copy the destination palace's vanilla boss enemies
+                    if (bossRoom.TargetPalaceNumber != currentPalace)
+                    {
+                        var vanillaEnemies = roomPool.VanillaBossRoom.Enemies ?? throw new UserFacingException("Missing boss enemy data", $"{PalaceName(currentPalace)} needs original enemy data for its generic boss room.");
+                        bossRoom.Enemies = vanillaEnemies.ToArray();
+                    }
+                    palace.IsValid = palaceGenerator.AddKeysForKeyLogic(props, palace, true, r);
+                }
+                Diag.Retry("palace.generate", attempts, $"event=end palace={currentPalace} valid={palace.IsValid} rooms={palace.AllRooms.Count}");
+                unfilledRoomShape = palace.UnfilledRoomShape ?? unfilledRoomShape;
+                if (usesCustomPool && !palace.IsValid && attempts >= attemptLimit)
+                {
+                    var message = $"Could not generate {PalaceName(currentPalace)} with the custom room pool after {attempts} attempts.";
+                    if (unfilledRoomShape is { } shape)
+                    {
+                        message += $" One attempted layout needed a {shape.ToString().Replace('_', ' ')} room that the pool could not fill.";
+                    }
+                    throw CustomPoolFailure(message, props);
+                }
             } while (!palace.IsValid);
-            palace.BossRoom!.Enemies = (byte[])roomPool.VanillaBossRoom.Enemies.Clone();
+            palace.AllRooms.ForEach(room => room.FinalPalaceNumber = currentPalace);
             PalaceGenerator.DebugCheckDuplicates(props, palace);
             if (props.UsePalaceItemRoomCountIndicator && currentPalace != 7)
             {
@@ -121,7 +177,6 @@ public class Palaces
             {
                 group3MapIndex = palace.AssignMapNumbers(group3MapIndex, currentPalace == 7, palaceStyle.UsesVanillaRoomPool(), palaceSize, props.RemoveTbird);
             }
-            palace.AllRooms.ForEach(i => i.PalaceNumber = currentPalace);
             palace.ValidateRoomConnections();
             palaces.Add(palace);
         }
@@ -323,12 +378,20 @@ public class Palaces
         return intMax;
     }
 
+    internal static string? CheckEnemyBudget(List<Palace> palaces, bool shufflePalaceEnemies)
+    {
+        int regularBytes = palaces.Where(p => p.Number != 7).Sum(p => p.EnemyBudget(shufflePalaceEnemies));
+        int gpBytes = palaces.Where(p => p.Number == 7).Sum(p => p.EnemyBudget(shufflePalaceEnemies));
+        if (regularBytes <= Enemy.Enemies.MAXIMUM_ENEMY_BYTES && gpBytes <= Enemy.Enemies.MAXIMUM_ENEMY_BYTES_GP) { return null; }
+        return $"Regular palaces need {regularBytes} of {Enemy.Enemies.MAXIMUM_ENEMY_BYTES} enemy bytes. " +
+            $"Great Palace needs {gpBytes} of {Enemy.Enemies.MAXIMUM_ENEMY_BYTES_GP}.";
+    }
+
     private static bool ValidatePalaces(RandomizerProperties props, bool raftIsRequired, List<Palace> palaces)
     {
-        //Enforce aggregate max length of enemy data
-        if (palaces.Where(i => i.Number != 7).Sum(i => i.AllRooms.Sum(j => j.Enemies.Length)) > 0x400
-            || palaces.Where(i => i.Number == 7).Sum(i => i.AllRooms.Sum(j => j.Enemies.Length)) > 0x2A9)
+        if (CheckEnemyBudget(palaces, props.ShufflePalaceEnemies) is { } enemyBudgetFailure)
         {
+            Diag.Trace("palace.validation", $"failed check=enemy-data {enemyBudgetFailure}");
             return false;
         }
 
@@ -341,12 +404,27 @@ public class Palaces
                     || palace.ItemRooms.Any(i => i == null))
                 || palace.BossRoom == null)
             {
+                Diag.Trace("palace.validation", $"failed check=rooms palace={palace.Number} itemRooms={palace.ItemRooms.Count} expected={(palace.Number < 7 ? props.PalaceItemRoomCounts[palace.Number - 1] : 0)} boss={palace.BossRoom != null}");
                 return false;
             }
         }
-        return CanGetGlove(props, palaces)
-            && CanGetRaft(props, raftIsRequired, palaces[1], palaces[2])
-            && AtLeastOnePalaceCanHaveGlove(props, palaces);
+        if (!CanGetGlove(props, palaces))
+        {
+            Diag.Trace("palace.validation", "failed check=can-get-glove");
+            return false;
+        }
+        if (!CanGetRaft(props, raftIsRequired, palaces[1], palaces[2]))
+        {
+            Diag.Trace("palace.validation", $"failed check=can-get-raft raftRequired={raftIsRequired}");
+            return false;
+        }
+        if (!AtLeastOnePalaceCanHaveGlove(props, palaces))
+        {
+            Diag.Trace("palace.validation", "failed check=glove-candidate");
+            return false;
+        }
+        Diag.Trace("palace.validation", "event=success");
+        return true;
     }
     private static bool AtLeastOnePalaceCanHaveGlove(RandomizerProperties props, List<Palace> palaces)
     {
@@ -383,8 +461,9 @@ public class Palaces
         //as all progression items will eventually shuffle into spots that work
         if (props.ShuffleOverworldItems)
         {
-            requireables = [RequirementType.KEY, .. RequirementTypeExtensions.UpToXContainers(8)];
+            requireables = [.. RequirementTypeExtensions.UpToXContainers(8)];
         }
+        requireables.Add(RequirementType.KEY); // some vanilla rooms have key door requirements now
         //Otherwise if it's vanilla items we can't get the magic key, because we could need glove for boots for flute to get to new kasuto
         requireables.Add(props.SwapUpAndDownStab ? RequirementType.UPSTAB : RequirementType.DOWNSTAB);
         requireables.Add(RequirementType.JUMP);
@@ -432,7 +511,9 @@ public class Palaces
             //Otherwise we can only get the things you can get on the west normally
             else
             {
+                //KEY is a palace's own small key, not an overworld item: see CanGetGlove
                 requireables = [
+                    RequirementType.KEY,
                     props.SwapUpAndDownStab ? RequirementType.UPSTAB : RequirementType.DOWNSTAB,
                     RequirementType.JUMP,
                     RequirementType.FAIRY,

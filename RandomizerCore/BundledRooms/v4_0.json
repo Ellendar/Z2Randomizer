@@ -1,0 +1,3612 @@
+[
+  {
+    "name": "newbossrooms M13",
+    "author": "newbossrooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "26600F08D20FF55080D481D4D10ED708208F23C829C8D40E8405DC08A34992454103D80E9009",
+    "enemies": "056C6066D4",
+    "connections": "0100",
+    "isBossRoom": true,
+    "boss": "PALACE_DEFAULT"
+  },
+  {
+    "name": "newbossrooms M34",
+    "author": "newbossrooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "26600E08D00FF75000DA01DAD10ED708208F23C829C8D40E8405DC08A34992454103D80E9009",
+    "enemies": "057C6166D4",
+    "connections": "0010",
+    "isBossRoom": true,
+    "boss": "PALACE_DEFAULT"
+  },
+  {
+    "name": "Up elevator barba room",
+    "author": "newp6BossRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 6,
+    "sideview": "58601E0080219071B07FF75080F1D580007320734071A320F1123307A022B072F311A222B0722108F212A321B07F520834C7512660762307800534C7B27F2507A0499245410440105010601043105010601012089309B071",
+    "enemies": "057B6166D4",
+    "connections": "0100",
+    "isBossRoom": true,
+    "boss": "BARBA"
+  },
+  {
+    "name": "Down elevator barba room",
+    "author": "newp6BossRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 6,
+    "sideview": "58601E0080269076B07FD780F0500275207540756073A620F1123307A022B072F311A222B0722108F212A321B07F520834C7512660762307800534C7B27F2507A0499245410440105010601043105010601012089309B071",
+    "enemies": "057B6166D4",
+    "connections": "0010",
+    "isBossRoom": true,
+    "boss": "BARBA"
+  },
+  {
+    "name": "darkLinkRooms 1",
+    "author": "darkLinkRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1A603EC8DC0CD20AD20010AFA04F4D1451F412A2A041D207D10F",
+    "enemies": "031D63",
+    "connections": "1000",
+    "isBossRoom": true,
+    "boss": "DARK_LINK"
+  },
+  {
+    "name": "darkLinkRooms 2",
+    "author": "darkLinkRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A603EC8D00FD7FEF0500006B0900106B090D10ED30CD20AD20010AFA04F4D1451F412A2A041D207D10F",
+    "enemies": "031D63",
+    "connections": "0010",
+    "isBossRoom": true,
+    "boss": "DARK_LINK"
+  },
+  {
+    "name": "darkLinkRooms 3",
+    "author": "darkLinkRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "36603EC8D00FD7FEF0500006009020904090609001060090209040906090D10ED30CD20AD20010AFA04F4D1451F412A2A041D207D10F",
+    "enemies": "031D63",
+    "connections": "0100",
+    "isBossRoom": true,
+    "boss": "DARK_LINK"
+  },
+  {
+    "name": "tbirdRooms 1",
+    "author": "tbirdRooms",
+    "duplicateGroup": "tbirdRooms 1",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C600E08D88063F462F462F462F4A347924368F462F462F462F4D40E",
+    "enemies": "0321A2",
+    "connections": "1001",
+    "boss": "THUNDERBIRD"
+  },
+  {
+    "name": "tbirdRooms 2",
+    "author": "tbirdRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600E08D00FF7500006B0900106B090D14ED21060F462F462F462F4A347924368F462F462F462F4D40E",
+    "enemies": "0321A2",
+    "connections": "0011",
+    "boss": "THUNDERBIRD"
+  },
+  {
+    "name": "tbirdRooms 3",
+    "author": "tbirdRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "36600E08D00FF7500006009020904090609001060090209040906090D14ED21060F462F462F462F4A347924368F462F462F462F4D40E",
+    "enemies": "0321A2",
+    "connections": "0101",
+    "boss": "THUNDERBIRD"
+  },
+  {
+    "name": "Short gap over crumble bridge elevator down left",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "3D600F08D2011075300180717422F15080F1D10071798079A029612A562EA62161C3F11FA15F76518151522EF31465C4A071537FA22B6279980F0DD206",
+    "enemies": "095D4E67D912050458",
+    "connections": "0101",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "roomJamGTM 2",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600E08DB0BD409D5082BC8A12FD20212C76125F25070F114C7D30822C8D409D40BD40E",
+    "enemies": "0921467E0414DF0880",
+    "connections": "1101",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "roomJamGTM 3",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "tags": ["Easy"],
+    "targetPalaceNumber": null,
+    "sideview": "1A600608D904D20890713302D10DE300D10830019271D204D206",
+    "enemies": "0911C518CC6E5E1E05",
+    "connections": "1001",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "roomJamGTM 4",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "tags": ["Easy", "NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "19600E08DE00702B610F0D7B34D50EA625F25000F1D900DD0F",
+    "enemies": "05245E46C0",
+    "connections": "1110"
+  },
+  {
+    "name": "roomJamGTM 5",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "14600E08D808600198909A909A909A906902D10E",
+    "enemies": "0B155F1F5F199F481647D7",
+    "connections": "1001"
+  },
+  {
+    "name": "roomJamGTM 6",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1C600108D802D303D300F01F805D8E5EF21F8D55F312D303D3019072",
+    "enemies": "054E0F40CF",
+    "connections": "1001",
+    "itemPresenceBits": "0100"
+  },
+  {
+    "name": "roomJamGTM 7",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "23600E08D200649F429F370F08679B4297AC27D10EF25000F1B071D400639C4298DE0E",
+    "enemies": "0575DA645A",
+    "connections": "1011",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": [
+          ["GLOVE", "DOWNSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "roomJamGTM 8",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600E08D400959A729F529F9998759F529FA20F089298549D7699919AE300DC0E",
+    "enemies": "0B259B2D044B0444C421C4",
+    "connections": "1001",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": [
+          ["GLOVE", "DOWNSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "roomJamGTM 9",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "tags": ["Easy"],
+    "targetPalaceNumber": null,
+    "sideview": "24600608D4705093709B909B643388339097A833AC3394978433749B909B64335493D406",
+    "enemies": "077705085F0C1F",
+    "connections": "1001"
+  },
+  {
+    "name": "roomJamGTM 10",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "16600D08D400937EE100D90E8705D700937EE300DC0D",
+    "enemies": "0732DE0E1F60C4",
+    "connections": "1001",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "roomJamGTM 11",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "21600F08D204610F08D200F01F722F84C2FA1F802F92C19BC1712FF21F89C2D704",
+    "enemies": "0921580D4E40C44B04",
+    "connections": "0001"
+  },
+  {
+    "name": "roomJamGTM 12",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "2B600F08D20010733071600F0870729075555DF11E905FFF1E405C835FFC1D305B7657587170739075DA0E",
+    "enemies": "071E0446C468C4",
+    "connections": "0001",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "roomJamGTM 13",
+    "author": "roomJamGTM",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "17600A08DA0BDA0CDB0DD80E8405D4088D0F0C9071D20F",
+    "enemies": "097A04764C7E4410E3",
+    "connections": "1000",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "dmInPalaces M1",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "28600E08D409D4021073047FD602D200D80C6802D10EF25000F1B070B170D30C6001D509D80CD40E",
+    "enemies": "05708C7F8C",
+    "connections": "1011",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "DM dropdown passthrough with down elevator",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600608102DDA14D202D208D60EE200A525F25080F1D40ED10CD208D8021029D204D206",
+    "enemies": "07125F1F9F7E4C",
+    "connections": "1101"
+  },
+  {
+    "name": "dmInPalaces M3",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F600E08D20BD500937382211A71127F3275E2009B71810F0CD609D80BD40E",
+    "enemies": "0B7F5971C45B845C046A04",
+    "connections": "1001"
+  },
+  {
+    "name": "dmInPalaces M4",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2C600E08D40BD400D402D204D206D604D202D200D20AD20CD40AD200D202D204D206D604D202D200D40AD40E",
+    "enemies": "057C5B1C92",
+    "connections": "1001"
+  },
+  {
+    "name": "dmInPalaces M5",
+    "author": "dmInPalaces",
+    "duplicateGroup": "dmInPalaces M5",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1E608508D480F01F706FE100F41F706FE200F41F706FE300F4177067D885",
+    "enemies": "05530F5CCF",
+    "connections": "1001"
+  },
+  {
+    "name": "dmInPalaces M6",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600508D900F012D304D500F012D304D800F012D303D705D800F012D305D300F012D306",
+    "enemies": "092991439138513E11",
+    "connections": "1001",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "dmInPalaces M7",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "3E600208D400F0199069D209D20BD20DD209D200F01F906FD40BD20DD40AD4009273D60EF35000F1B070B170D40930759271F21B906CD400D409D20B9273",
+    "enemies": "0911467A04295F45C0",
+    "connections": "1011",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "dmInPalaces M9",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "22600608DA00707190736A216421510F11632166216421410F0C632198737271D206",
+    "enemies": "0941C471992D442544",
+    "connections": "1001",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "dmInPalaces M10",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "20600608D8151227D6141278D603227F117FD60A90774227A627D20B407FD80D",
+    "enemies": "0774CB4C582C0B",
+    "connections": "1001",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "GP double quad 1 space hole room",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "28600B08D003102320233073E100D002812183218321D303DC32812183218321D3331C2320233073",
+    "enemies": "0D59915C915F91505156515351",
+    "connections": "1001"
+  },
+  {
+    "name": "dmInPalaces M12",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1E600D08D60CA22FD60B927FD60A822F907FD6097277D608D2051029DC06",
+    "enemies": "0553592A98",
+    "connections": "1001"
+  },
+  {
+    "name": "dmInPalaces M15",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "32600308D400F01F806FD60AD40CD40AF21F806FD20CD40AD200D809F01F806FD20CD809D200D409F0178067D20CD409D203",
+    "enemies": "07574450C4419E",
+    "connections": "1001",
+    "itemPresenceBits": "1010"
+  },
+  {
+    "name": "dmInPalaces M16",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "17600E08E200D4004DC642C642C6D301D202820F08D20F",
+    "enemies": "072E8E70587298",
+    "connections": "1000"
+  },
+  {
+    "name": "dmInPalaces M17",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "17600E08D409D8028C0F08D204D402D409DA70DA09D60E",
+    "enemies": "096F044B4460847C9E",
+    "connections": "1001"
+  },
+  {
+    "name": "dmInPalaces M18",
+    "author": "dmInPalaces",
+    "duplicateGroup": "dmInPalaces M5",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1E608508D480F01F706FE100F41F706FE200F41F706FE300F4177067D885",
+    "enemies": "0B0B4A4E04484440C4048A",
+    "connections": "1001"
+  },
+  {
+    "name": "dmInPalaces M21",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "18600E48D40894C194C194C194C194C1D40ED808E300DC0E",
+    "enemies": "0572527A99",
+    "connections": "1001",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "dmInPalaces M27",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "4C600508D800F011D204D200F011D204D200F011D203D200F011D203D200F011D202D200F011D202D400F011D202D200F011D203D200F011D203D200F011D204D200F011D204D200F011D205",
+    "enemies": "0765465F437A86",
+    "connections": "1001",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "dmInPalaces M28",
+    "author": "dmInPalaces",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "1B600E08DE08A42422C7AF2422C7AE2422C7870F0890717109D10F",
+    "enemies": "07764C7E4C78DE",
+    "connections": "1000"
+  },
+  {
+    "name": "winterSolstice M7",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M7",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "32600E08D408600142004A006202D10ED308600143004700D3086002D10EA12502F1F050D508600143004900D3086002D10E",
+    "enemies": "092A1F770C24DF3C47",
+    "connections": "1111",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "winterSolstice 1 M1",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 1 M1",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600F08F75070F1D202400F105020D504D506DB00F012539A709F909B9C98DE0E",
+    "enemies": "072984065F4E84",
+    "connections": "0101",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "winterSolstice 1 M2",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 1 M2",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "13600D08DA8096B19FB19EB19F71810F08D10F",
+    "enemies": "0B075F504E778473D87B04",
+    "connections": "1000"
+  },
+  {
+    "name": "winterSolstice 1 M3",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "1F600F08D2043001600F08DA00F01F739C2600F71FA246799CF51A2000DB04",
+    "enemies": "0906233344618441C4",
+    "connections": "0001"
+  },
+  {
+    "name": "winterSolstice 1 M5",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 1 M5",
+    "group": "V4_0",
+    "tags": ["Easy"],
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D3806001A521927842C4F71D906D7E099070F11B906B9C7745C4A3216602D10E",
+    "enemies": "072C170C4E23D6",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolstice M10",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M10",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2960030804FF802F96C3240706FF802F94C3730F0C09FE1007802E94C3A40707F83007802892C3D703",
+    "enemies": "093352170F309219CF",
+    "connections": "1001",
+    "itemPresenceBits": "1001",
+    "suppressWarnings": ["DropTilesInNonDropRoom"]
+  },
+  {
+    "name": "winterSolstice M11",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M11",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D20B5001122FD102777F182F507E777F192DDE0B5202D10EF25000F1B071D20F",
+    "enemies": "071E5A39843D04",
+    "connections": "1010"
+  },
+  {
+    "name": "winterSolstice M15",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 1 M1",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600F08F75070F1D202400F105020D504D506DB00F012539A709F909B9C98DE0E",
+    "enemies": "07155212914D84",
+    "connections": "0101",
+    "itemPresenceBits": "1010"
+  },
+  {
+    "name": "winterSolstice M18",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 1 M5",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D3806001A521927842C4F71D906D7E099070F11B906B9C7745C4A3216602D10E",
+    "enemies": "0D0B4A79047C44518476C4048A",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolstice M19",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M7",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "32600E08D408600142004A006202D10ED308600143004700D3086002D10EA12502F1F050D508600143004900D3086002D10E",
+    "enemies": "071D5F1A2363CB",
+    "connections": "1111",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "winterSolstice M22",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M7",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "32600E08D408600142004A006202D10ED308600143004700D3086002D10EA12502F1F050D508600143004900D3086002D10E",
+    "enemies": "07791D03E375DD",
+    "connections": "1111"
+  },
+  {
+    "name": "winterSolstice M23",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M23",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "1D600F08D2043001600F08DA02D100729C2600A946799C2500DA02D104",
+    "enemies": "072D9E76523818",
+    "connections": "0001"
+  },
+  {
+    "name": "winterSolstice 1 M25",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "14600E08DF006001A32F9A7FDB037A2E1B736122",
+    "enemies": "07085F0E8B039F",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolstice M28",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 1 M2",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "13600D08DA8096B19FB19EB19F71810F08D10F",
+    "enemies": "095044764C718C09E3",
+    "connections": "1000"
+  },
+  {
+    "name": "winterSolstice M29",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M11",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D20B5001122FD102777F182F507E777F192DDE0B5202D10EF25000F1B071D20F",
+    "enemies": "0D571110991A4414513C113C9E",
+    "connections": "1010"
+  },
+  {
+    "name": "winterSolstice M30",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "35601D08A02FD9086032510F0CD20DA42DF75000E901E9D38880827381907652847074F513538D702DF11F81C289C2568670769076",
+    "enemies": "054A923C99",
+    "connections": "1011",
+    "suppressWarnings": ["BackgroundPalette"]
+  },
+  {
+    "name": "winterSolstice M33",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 1 M5",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D3806001A521927842C4F71D906D7E099070F11B906B9C7745C4A3216602D10E",
+    "enemies": "074E0C0BA3548E",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolstice M36",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M11",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D20B5001122FD102777F182F507E777F192DDE0B5202D10EF25000F1B071D20F",
+    "enemies": "0D1E5947182F1832055D921184",
+    "connections": "1010"
+  },
+  {
+    "name": "winterSolstice M38",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "26600E08D200A525A077955FF31F6156595E815C950F0AA072920F11F11F935F6556A827DC0E",
+    "enemies": "051E5B6C04",
+    "connections": "1001",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "winterSolstice M39",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1E600F0807F1B071F050D20ED3087336490074354800733549007336DA0E",
+    "enemies": "073C99319A3F18",
+    "connections": "0011"
+  },
+  {
+    "name": "winterSolstice M40",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 1 M1",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600F08F75070F1D202400F105020D504D506DB00F012539A709F909B9C98DE0E",
+    "enemies": "071499075A2A84",
+    "connections": "0101",
+    "itemPresenceBits": "1110"
+  },
+  {
+    "name": "winterSolstice 1 M45",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 1 M2",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "13600D08DA8096B19FB19EB19F71810F08D10F",
+    "enemies": "0F50527F837ADA7183749208480C23",
+    "connections": "1000",
+    "itemPresenceBits": "1110"
+  },
+  {
+    "name": "winterSolstice M49",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "20600308D810F01F822BD20BD810F41F812CD20BDA10F31F812CD30BD800D403",
+    "enemies": "0509CF060F",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolstice M51",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1E600F08F75000F1B071D20ED30826C8460026C8460026C8460026C8D70E",
+    "enemies": "072ACE71DB2E0E",
+    "connections": "0011",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "winterSolstice M52",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M23",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "1D600F08D2043001600F08DA02D100729C2600A946799C2500DA02D104",
+    "enemies": "07178A31461A8A",
+    "connections": "0001"
+  },
+  {
+    "name": "winterSolstice M53",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M10",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2960030804FF802F96C3240706FF802F94C3730F0C09FE1007802E94C3A40707F83007802892C3D703",
+    "enemies": "0B0B06305A4E5A19864E9A",
+    "connections": "1001",
+    "itemPresenceBits": "1101",
+    "suppressWarnings": ["DropTilesInNonDropRoom"]
+  },
+  {
+    "name": "winterSolstice M58",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M10",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2960030804FF802F96C3240706FF802F94C3730F0C09FE1007802E94C3A40707F83007802892C3D703",
+    "enemies": "0B0CA3016327442D444E92",
+    "connections": "1001",
+    "itemPresenceBits": "1001",
+    "suppressWarnings": ["DropTilesInNonDropRoom"]
+  },
+  {
+    "name": "winterSolstice M60",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice M10",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2960030804FF802F96C3240706FF802F94C3730F0C09FE1007802E94C3A40707F83007802892C3D703",
+    "enemies": "094544160F4E8419CF",
+    "connections": "1001",
+    "itemPresenceBits": "1001",
+    "suppressWarnings": ["DropTilesInNonDropRoom"]
+  },
+  {
+    "name": "winterSolstice 2 M1",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "296000109077F81F805B94C1735B85C2F41F605D77C35558F41C61C46157320F0B71C352556520D106",
+    "enemies": "0709992E51075E",
+    "connections": "1001",
+    "itemPresenceBits": "0101"
+  },
+  {
+    "name": "winterSolstice 2 M2",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2E600F10D1034001D300F01FA05F622C940F0AAA72D305F05070F1D400F01F622C46B1970F08F11F612C46B1D905",
+    "enemies": "0B21051B1906DF039102D0",
+    "connections": "0101",
+    "itemPresenceBits": "1001",
+    "suppressWarnings": ["MultipleItemsOnPage"]
+  },
+  {
+    "name": "winterSolstice 2 M3",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 2 M3",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "20600C08A027F81FA23CD508D10CF81FA13ED708D10CF71FA23BD608D10CA777",
+    "enemies": "0500E30F23",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolstice M4",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2E600F10D103D300F01FA05E527B840F0D7AB19072D307F05070F1D500509E70919093A10F08699D7A999891D203",
+    "enemies": "09069A7E840A198590",
+    "connections": "0101",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": [
+          ["GLOVE", "DOWNSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "winterSolstice 2 M5",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "33600E108AB2D101D400F0136451A02C71506177F25080F1520F08F711A271F211A221F211A221F211A227D803D205D2064075",
+    "enemies": "0B6B9138C467917B040B63",
+    "connections": "1101",
+    "itemPresenceBits": "1011",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": [
+          ["JUMP", "GLOVE"]
+        ],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "winterSolstice M6",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "2B600F10D302820F11DB00F01F62B1802C96C1F81F51B1702C86C2D9098073907F327B5473F15070F18573",
+    "enemies": "050B8F1190",
+    "connections": "0101"
+  },
+  {
+    "name": "Despawnable key required door up elevator",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "16600010DD0E80B2DC00DB0EF35000F1B071D5006001",
+    "enemies": "0D734B78445D4475C44C8570CB",
+    "connections": "1011",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "Up elevator block columns right turn",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "37600F109173D20AF450702980F182279077F811D204020F1210B5D300F011D204D800F012D30412B5D300F012D30414B5D500F012D304",
+    "enemies": "093F8447863E44028E",
+    "connections": "0101",
+    "requirements": ["GLOVE"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "High 3 block jump over lava with glove block below",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "29600010809BA02F6993427C69C44425A223310F0C51C4F2134425A02351C4457C61C4D5016593819B",
+    "enemies": "0563D12F5B",
+    "connections": "1001",
+    "requirements": ["GLOVE", "FAIRY", "DASH"]
+  },
+  {
+    "name": "winterSolstice 2 M25",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "2B600F10D302810F12DC00F01F62B1802C96C1F81F51B1702C86C2D9098073907F327B5473F15070F18573",
+    "enemies": "0B150E3291614E51C3798E",
+    "connections": "0101"
+  },
+  {
+    "name": "winterSolstice M27",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 2 M3",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "20600C08A027F81FA23CD508D10CF81FA13ED708D10CF71FA23BD608D10CA777",
+    "enemies": "05174F194F",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolstice M34",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "24600F10D20C64C4D10B56C5D10AD30EF65000F1D80AD70B50C5DA0C60C4DE0F70B19040",
+    "enemies": "09791D7E51715177DD",
+    "connections": "0110",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "winterSolstice M41",
+    "author": "winterSolstice",
+    "duplicateGroup": "Vanilla P6 M41",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "19600E10E100D0086001A80F086702D10ED60860016F02D10E",
+    "enemies": "0F4F457A44405645D746961D9F1863",
+    "connections": "1001",
+    "itemPresenceBits": "1011",
+    "suppressWarnings": ["MultipleItemsOnPage"]
+  },
+  {
+    "name": "winterSolstice M42",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "33600610D604D202D200A8216179F110A175F25080F1520F08A521F211A271F211A221F211A221F211A221C22FD602D204D206",
+    "enemies": "09370448C4294C13DF",
+    "connections": "1101"
+  },
+  {
+    "name": "winterSolstice M43",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "27600D109C73D208F21E71B362B372B362B372B362B372B39273420F125020D10DDB08A140D203",
+    "enemies": "0944DE014D074D0D4D",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolstice M50",
+    "author": "winterSolstice",
+    "duplicateGroup": "winterSolstice 2 M3",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "20600C08A027F81FA23CD508D10CF81FA13ED708D10CF71FA23BD608D10CA777",
+    "enemies": "0700DF008D0F1F",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolstice M54",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "17600010DC02DC04690F0CD576132FFE5020F16070D20F",
+    "enemies": "0926903B446C101D9A",
+    "connections": "1100"
+  },
+  {
+    "name": "winterSolstice M56",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1C600F10F75000F1B071D20ED600DE0E909BDC0BD308D902D304D306",
+    "enemies": "05194F164F",
+    "connections": "0011",
+    "requirements": ["GLOVE", "FAIRY"],
+    "marioRequirements": [
+      "FAIRY",
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "Left side elevator with gloveblock on both sides",
+    "author": "winterSolstice",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1E600E1084B2F35080F184B2187D3873D20050013201917F727D527CDC06",
+    "enemies": "0B7E1024D01F451E9A5084",
+    "connections": "1101",
+    "itemPresenceBits": "1101",
+    "requirements": ["GLOVE"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"]
+    ]
+  },
+  {
+    "name": "maxRoomJam 1",
+    "author": "maxRoomJam",
+    "group": "V4_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "2F600E10D20983239073F41F9152D4089026D7099152F31081239073D70EF65000F1B071D7087027610F0C7737D80E",
+    "enemies": "0921633946460615CE",
+    "connections": "1011"
+  },
+  {
+    "name": "aaronRoomJam M3",
+    "author": "aaronRoomJam",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1D600F08D008709F909FE1009091960F08A0219A9F729D7E939095DE0E",
+    "enemies": "09370C109F43C465C4",
+    "connections": "1001"
+  },
+  {
+    "name": "aaronRoomJam M9",
+    "author": "aaronRoomJam",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "26600E08D20094757273F41E725AFD1E1020705C640F0A1820600F0CF31970577A739075DA0E",
+    "enemies": "09480447C4078D0B4D",
+    "connections": "1001",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "dusterRoomJam M1",
+    "author": "dusterRoomJam",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "27600F08D70EF05080F1A221D500107330719571F21F905FE200F5169056D7027271D2064D0F08",
+    "enemies": "035098",
+    "connections": "0101",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "dusterRoomJam outdoors key",
+    "author": "dusterRoomJam",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "33609F00D00EB077D2E04007470713073807362BA02B2208402750C3902757C3650721075C081507A023820F0890217109D10F",
+    "enemies": "097AC452997C1E5DC5",
+    "connections": "1000",
+    "suppressWarnings": ["MultipleItemsOnPage"]
+  },
+  {
+    "name": "dusterRoomJam M3",
+    "author": "dusterRoomJam",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "27600F08D2082082A021910F0822C8218B2CC82182A121D20AD402D404D406DC04D202D20ADC0E",
+    "enemies": "071A1F77592984",
+    "connections": "0001"
+  },
+  {
+    "name": "knightCrawlerRoomJam M50",
+    "author": "knightCrawlerRoomJam",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "3A600E90D6009373F21F6293A0544478A131A53112C2A053416BF113A2318209A021F213A031A253F21F11C24078A131A531A25461939473D70E",
+    "enemies": "1170C4069709566F4511A31E63609E7F04",
+    "connections": "1001"
+  },
+  {
+    "name": "Previously void elevator GP sloped inverse T room",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M6",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600008102F24F8D40124F7D402102F24F6D40324F5D404102FF7500006B0900106B090D102D701102F24F7D40024F8",
+    "enemies": "035D1D",
+    "connections": "1011"
+  },
+  {
+    "name": "link7777RoomJam M6",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M6",
+    "group": "V4_0",
+    "tags": ["Easy"],
+    "targetPalaceNumber": 7,
+    "sideview": "30600008102F24F8D40124F7D402102F24F6D40324F5D404102FF7500006B0900106B090D102D701102F24F7D40024F8",
+    "enemies": "01",
+    "connections": "1011"
+  },
+  {
+    "name": "link7777RoomJam M9",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "4E600F08D20EF5500006B0900106B090D408430044D43131903051D07030A03421328032333150D0913041D445004400440046D43131903051307032A034213282D031315030913041D44400D40E",
+    "enemies": "0D6451795156516F9172D153D1",
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "link7777RoomJam M10",
+    "author": "link7777RoomJam",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "46600E08D60870015502D10C909FD20850013502D10A7091D20830015502D10C9091D20850017502D10EA125F25080068106D40870015502D10C60C39093D40850017502D10E",
+    "enemies": "09205428543E4520D4",
+    "connections": "1101",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE", "FAIRY"],
+        "routes": [
+          {"from": ["EAST"]},
+          {"to": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "link7777RoomJam M11",
+    "author": "link7777RoomJam",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "54600D08D200509F709FE10052B370B3D40DD20BD209D200A2339133813371336133A00651339006413780067106610651065106513360066133700671338006813390069133A006A133D609D20BD20D7291D20F",
+    "enemies": "05215D319D",
+    "connections": "1100",
+    "hasDrop": true,
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "link7777RoomJam M12",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "4E600F08D20EF5500006B0900106B090D408430044D43131903051D07030A03421328032333150D0913041D445004400440046D43131903051307032A034213282D031315030913041D44400D40E",
+    "enemies": "050B560496",
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "Blue bird and big bubble upstab skip prevention room",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M32",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600E08E100D008E200D00ED20CD20A9099D2087097529562D461C290C223D5802421D5D10EA521F25080068106D10F",
+    "enemies": "0578594784",
+    "connections": "1100",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "link7777RoomJam M16",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "18600F08E200DC0B560A7021D20F90B171B1F25000060106",
+    "enemies": "0332C5",
+    "connections": "0110"
+  },
+  {
+    "name": "link7777RoomJam M17",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "18600F08E200DC0B560A7021D20F90B171B1F25000060106",
+    "enemies": "0332C5",
+    "connections": "0110"
+  },
+  {
+    "name": "link7777RoomJam M18",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "18600F08E200DC0B560A7021D20F90B171B1F25000060106",
+    "enemies": "033C97",
+    "connections": "0110"
+  },
+  {
+    "name": "link7777RoomJam M22",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M6",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600008102F24F8D40124F7D402102F24F6D40324F5D404102FF7500006B0900106B090D102D701102F24F7D40024F8",
+    "enemies": "054D1D5ADD",
+    "connections": "1011"
+  },
+  {
+    "name": "link7777RoomJam M24",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "18600F08E200DC0B560A7021D20F90B171B1F25000060106",
+    "enemies": "035F80",
+    "connections": "0110"
+  },
+  {
+    "name": "link7777RoomJam M25",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "4E600F08D20EF5500006B0900106B090D408430044D43131903051D07030A03421328032333150D0913041D445004400440046D43131903051307032A034213282D031315030913041D44400D40E",
+    "enemies": "0764447944759A",
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "link7777RoomJam M26",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600B0880269096D408F31F807FE100D70B802B909BDC08F01C8173852DD70B9096F75050065106D10F",
+    "enemies": "0B5A035E0352435A845D84",
+    "connections": "1100"
+  },
+  {
+    "name": "link7777RoomJam M27",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "4E600F08D20EF5500006B0900106B090D408430044D43131903051D07030A03421328032333150D0913041D445004400440046D43131903051307032A034213282D031315030913041D44400D40E",
+    "enemies": "0764447944759A",
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "link7777RoomJam M28",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600B0880269096D408F31F807FE100D70B802B909BDC08F01C8173852DD70B9096F75050065106D10F",
+    "enemies": "055E117995",
+    "connections": "1100"
+  },
+  {
+    "name": "link7777RoomJam M30",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600B0880269096D408F31F807FE100D70B802B909BDC08F01C8173852DD70B9096F75050065106D10F",
+    "enemies": "097C15745550845B84",
+    "connections": "1100"
+  },
+  {
+    "name": "link7777RoomJam M32",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M32",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600E08E100D008E200D00ED20CD20A9099D2087097529562D461C290C223D5802421D5D10EA521F25080068106D10F",
+    "enemies": "05785A1897",
+    "connections": "1100",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "link7777RoomJam M33",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "18600F08E200DC0B560A7021D20F90B171B1F25000060106",
+    "enemies": "0332C5",
+    "connections": "0110"
+  },
+  {
+    "name": "link7777RoomJam M34",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "18600F08E200DC0B560A7021D20F90B171B1F25000060106",
+    "enemies": "0332C5",
+    "connections": "0110"
+  },
+  {
+    "name": "link7777RoomJam M35",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "4E600F08D20EF5500006B0900106B090D408430044D43131903051D07030A03421328032333150D0913041D445004400440046D43131903051307032A034213282D031315030913041D44400D40E",
+    "enemies": "0D72117D11655452C564D419D1",
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "link7777RoomJam M36",
+    "author": "link7777RoomJam",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "26608008E100DD82D184D18611F13090D284D182D180D782D184D18611F13090D284D182D180",
+    "enemies": "050B560496",
+    "connections": "1001",
+    "isDropZone": true
+  },
+  {
+    "name": "link7777RoomJam M39",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600B0880269096D408F31F807FE100D70B802B909BDC08F01C8173852DD70B9096F75050065106D10F",
+    "enemies": "090B56508404965B84",
+    "connections": "1100"
+  },
+  {
+    "name": "link7777RoomJam M42",
+    "author": "link7777RoomJam",
+    "group": "V4_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": 7,
+    "sideview": "5E600A0870939093D208F2115122619080909090F114642271909090F114742281909090F11484229190F1149422A120F112A32BD20EF35000060106D408F11F90318131413C70315131603A913971C175C15231713181319131F110D10F",
+    "enemies": "0D25043C04424457446F4455C0",
+    "connections": "1110"
+  },
+  {
+    "name": "link7777RoomJam M43",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "4E600F08D20EF5500006B0900106B090D408430044D43131903051D07030A03421328032333150D0913041D445004400440046D43131903051307032A034213282D031315030913041D44400D40E",
+    "enemies": "076543709A64C3",
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "link7777RoomJam M46",
+    "author": "link7777RoomJam",
+    "duplicateGroup": "link7777RoomJam M6",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600008102F24F8D40124F7D402102F24F6D40324F5D404102FF7500006B0900106B090D102D701102F24F7D40024F8",
+    "enemies": "054A1D6144",
+    "connections": "1011"
+  },
+  {
+    "name": "gtmNewgpRooms M1",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M1",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600F08D2827092F5506023700671067191D480F01F703C8F3EF11FE200DD85D2C3D280F0119291DB0E",
+    "enemies": "07274414840917",
+    "connections": "0101"
+  },
+  {
+    "name": "gtmNewgpRooms M2",
+    "author": "gtmNewgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "306006083500D40250CC3200D200340055C731002602D10DA5297225F25080068106D400200150CC3400D602D3063200",
+    "enemies": "03175A",
+    "connections": "1101",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "gtmNewgpRooms M3",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M3",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600508009F29D3D401F012D385009F23D3D280F012D38527D3019F20D3D800F012D38522D3D380F012009FD38523D3",
+    "enemies": "05630F6CCF",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "gtmNewgpRooms M4",
+    "author": "gtmNewgpRooms",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D50860D082D0519470969098AC318431A5318531A5318531A531D50EF15080068106D10F",
+    "enemies": "05339A1A15",
+    "connections": "1100"
+  },
+  {
+    "name": "gtmNewgpRooms M5",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M1",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600F08D2827092F5506023700671067191D480F01F703C8F3EF11FE200DD85D2C3D280F0119291DB0E",
+    "enemies": "050B560496",
+    "connections": "0101"
+  },
+  {
+    "name": "gtmNewgpRooms M9",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600D08D5088033A035903470326031AA2C23D7F01631306030903021D75130803021D731306030903021D7AC2CF31620D731306030903021D74130803021D76130903021D7A83191C481C371326131D20D",
+    "enemies": "0D635135125551239768913AD2",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "gtmNewgpRooms M10",
+    "author": "gtmNewgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "40600E08D208DA0E80D281D2D10850015502D10ED20850015502D10E80D281D2D10850015502D10EA1250206F0500106D40850015502D10E80D281D2D108DA0F",
+    "enemies": "09205428543E4529DA",
+    "connections": "1110",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"from": ["WEST"]},
+          {"to": ["WEST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "gtmNewgpRooms M11",
+    "author": "gtmNewgpRooms",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": 7,
+    "sideview": "3C600008D08000971097202670979097F81D72890393109331D431D40796809FA02B0794D50890958421D280F01D7289D30931D431D4D280D5041099",
+    "enemies": "05840F8BCF",
+    "connections": "1001",
+    "requirements": ["GLOVE", "FAIRY"]
+  },
+  {
+    "name": "gtmNewgpRooms M12",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600D08D5088033A035903470326031AA2C23D7F01631306030903021D75130803021D731306030903021D7AC2CF31620D731306030903021D74130803021D76130903021D7A83191C481C371326131D20D",
+    "enemies": "050B560496",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "gtmNewgpRooms M16",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M16",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C600E08DF085F0A7020D10EF8500006B0910106B090D9087020DC0E",
+    "enemies": "03765D",
+    "connections": "1011"
+  },
+  {
+    "name": "gtmNewgpRooms 1 M19",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms 1 M19",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C600F08D20E0506B090F0500106B090D800A33B9CCB8C3B90CBDC04",
+    "enemies": "090B56618364830496",
+    "connections": "0011"
+  },
+  {
+    "name": "gtmNewgpRooms M21",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M1",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600F08D2827092F5506023700671067191D480F01F703C8F3EF11FE200DD85D2C3D280F0119291DB0E",
+    "enemies": "0B42042244019E10C445C4",
+    "connections": "0101"
+  },
+  {
+    "name": "gtmNewgpRooms M24",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M16",
+    "group": "V4_0",
+    "tags": ["Easy"],
+    "targetPalaceNumber": 7,
+    "sideview": "1C600E08DF085F0A7020D10EF8500006B0910106B090D9087020DC0E",
+    "enemies": "034740",
+    "connections": "1011"
+  },
+  {
+    "name": "gtmNewgpRooms M25",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600D08D5088033A035903470326031AA2C23D7F01631306030903021D75130803021D731306030903021D7AC2CF31620D731306030903021D74130803021D76130903021D7A83191C481C371326131D20D",
+    "enemies": "0715554A955E5A",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "gtmNewgpRooms M26",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600308D00369D1D100909BA19F7AD1A62B1402119F81D1639731F2F25080068106A12931F284D11201A396D70270D1",
+    "enemies": "0B6B046F036C5D68C451DD",
+    "connections": "1101"
+  },
+  {
+    "name": "gtmNewgpRooms M27",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600D08D5088033A035903470326031AA2C23D7F01631306030903021D75130803021D731306030903021D7AC2CF31620D731306030903021D74130803021D76130903021D7A83191C481C371326131D20D",
+    "enemies": "0725121E5E6E9A",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "gtmNewgpRooms M28",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600308D00369D1D100909BA19F7AD1A62B1402119F81D1639731F2F25080068106A12931F284D11201A396D70270D1",
+    "enemies": "0528980D1E",
+    "connections": "1101"
+  },
+  {
+    "name": "gtmNewgpRooms M29",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms 1 M19",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C600F08D20E0506B090F0500106B090D800A33B9CCB8C3B90CBDC04",
+    "enemies": "073C06349D10D4",
+    "connections": "0011"
+  },
+  {
+    "name": "gtmNewgpRooms M30",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600308D00369D1D100909BA19F7AD1A62B1402119F81D1639731F2F25080068106A12931F284D11201A396D70270D1",
+    "enemies": "0912D767447F833E18",
+    "connections": "1101"
+  },
+  {
+    "name": "gtmNewgpRooms M31",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms 1 M19",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C600F08D20E0506B090F0500106B090D800A33B9CCB8C3B90CBDC04",
+    "enemies": "0514977C8C",
+    "connections": "0011"
+  },
+  {
+    "name": "gtmNewgpRooms M37",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M3",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600508009F29D3D401F012D385009F23D3D280F012D38527D3019F20D3D800F012D38522D3D380F012009FD38523D3",
+    "enemies": "031D4B",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "gtmNewgpRooms M38",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M3",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600508009F29D3D401F012D385009F23D3D280F012D38527D3019F20D3D800F012D38522D3D380F012009FD38523D3",
+    "enemies": "032085",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "gtmNewgpRooms M39",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600308D00369D1D100909BA19F7AD1A62B1402119F81D1639731F2F25080068106A12931F284D11201A396D70270D1",
+    "enemies": "093758081746D80AD7",
+    "connections": "1101"
+  },
+  {
+    "name": "gtmNewgpRooms 1 M40",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms 1 M19",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C600F08D20E0506B090F0500106B090D800A33B9CCB8C3B90CBDC04",
+    "enemies": "0B731109477C110F870487",
+    "connections": "0011"
+  },
+  {
+    "name": "gtmNewgpRooms 2 M40",
+    "author": "gtmNewgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "0E600F08D20EF55080068106D60F",
+    "enemies": "0573007C11",
+    "connections": "0100"
+  },
+  {
+    "name": "gtmNewgpRooms 1 M43",
+    "author": "gtmNewgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "12600F08D20DA325F25070067106950AD10F",
+    "enemies": "037D05",
+    "connections": "0100"
+  },
+  {
+    "name": "gtmNewgpRooms 2 M43",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600D08D5088033A035903470326031AA2C23D7F01631306030903021D75130803021D731306030903021D7AC2CF31620D731306030903021D74130803021D76130903021D7A83191C481C371326131D20D",
+    "enemies": "075551709A6891",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "gtmNewgpRooms M47",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M47",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "2A600E08D60820D821D85194709690980CB7A0318431A5318531A5318531A531D50EF15080068106D10F",
+    "enemies": "05409A3F04",
+    "connections": "1100",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "gtmNewgpRooms M51",
+    "author": "gtmNewgpRooms",
+    "duplicateGroup": "gtmNewgpRooms M47",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "2A600E08D60820D821D85194709690980CB7A0318431A5318531A5318531A531D50EF15080068106D10F",
+    "enemies": "072A5729971C04",
+    "connections": "1100",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "gtmNewgpRooms 2 M19",
+    "author": "gtmNewgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "20608608DA8070919093E1009F9772975295F450800681066127A021DB83D185",
+    "enemies": "0765583E830E56",
+    "connections": "1101"
+  },
+  {
+    "name": "gtmOldgpRooms M1",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "26600E08D20022002900D40ED400D2022000D2045299DC022100D100D20ED40022002900D30E",
+    "enemies": "077D1D2F4460D9",
+    "connections": "1001"
+  },
+  {
+    "name": "gtmOldgpRooms M2",
+    "author": "gtmOldgpRooms",
+    "duplicateGroup": "gtmOldgpRooms M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600208D600F01FD20275D1F91C75D1D6019299D20CF2500006B0900106B090D300F21C922874D1D702",
+    "enemies": "0509560256",
+    "connections": "1011"
+  },
+  {
+    "name": "gtmOldgpRooms M3",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "20600008109F39F7D70212F7D204539F12F31DF35191D50211F7D300109F36F7",
+    "enemies": "0760C44E843059",
+    "connections": "1001"
+  },
+  {
+    "name": "gtmOldgpRooms M7",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "42600608D500F011D205D300F011D204D300F012D303D500F011D203D400F011D203DA00F012D100D203D400F011D204D200F011D204D200F010D105D200F010D106",
+    "enemies": "0B248042C45E8454445184",
+    "connections": "1001"
+  },
+  {
+    "name": "gtmOldgpRooms M8",
+    "author": "gtmOldgpRooms",
+    "duplicateGroup": "gtmOldgpRooms M8",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C600E08DBF084375A3B8E37AD22510A7020D10EF15080068106D10F",
+    "enemies": "054B9D519A",
+    "connections": "1100"
+  },
+  {
+    "name": "gtmOldgpRooms M10",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "24600E08D6001001703684D2732BDC16D204D202D2004102D10ED500703684D2732BDC04",
+    "enemies": "0930D1208500960856",
+    "connections": "1001",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "gtmOldgpRooms M13",
+    "author": "gtmOldgpRooms",
+    "duplicateGroup": "gtmOldgpRooms M13",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "24600E08D90070209492F31F808FE200F01F808FE3009092560A7027D10FF05080068106",
+    "enemies": "0548594784",
+    "connections": "1100"
+  },
+  {
+    "name": "gtmOldgpRooms M15",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "22600208E10072D1D100F01F827B7ED1909EE300D50EF2500006B0900106B090D10F",
+    "enemies": "075A434E114791",
+    "connections": "1010"
+  },
+  {
+    "name": "gtmOldgpRooms M20",
+    "author": "gtmOldgpRooms",
+    "duplicateGroup": "gtmOldgpRooms M8",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C600E08DBF084375A3B8E37AD22510A7020D10EF15080068106D10F",
+    "enemies": "0335D9",
+    "connections": "1100"
+  },
+  {
+    "name": "gtmOldgpRooms M22",
+    "author": "gtmOldgpRooms",
+    "duplicateGroup": "gtmOldgpRooms M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600208D600F01FD20275D1F91C75D1D6019299D20CF2500006B0900106B090D300F21C922874D1D702",
+    "enemies": "0B54863646584665C64E86",
+    "connections": "1011"
+  },
+  {
+    "name": "gtmOldgpRooms M23",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "18600708DB01F01D6223762396219E21F21D72236623D607",
+    "enemies": "072E1122D15098",
+    "connections": "1001"
+  },
+  {
+    "name": "gtmOldgpRooms M31",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "22608608349FD280500156F55693729392C3949A9BC372935293329F57F55602D186",
+    "enemies": "075A174F5D5800",
+    "connections": "1001"
+  },
+  {
+    "name": "gtmOldgpRooms M32",
+    "author": "gtmOldgpRooms",
+    "duplicateGroup": "gtmOldgpRooms M13",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "24600E08D90070209492F31F808FE200F01F808FE3009092560A7027D10FF05080068106",
+    "enemies": "05449A0697",
+    "connections": "1100"
+  },
+  {
+    "name": "gtmOldgpRooms M41",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D980E1009C95B606B106B1068175B006B106B106B106B106B106B106B106B1069193D90E",
+    "enemies": "0764596F846F44",
+    "connections": "1101",
+    "hasDrop": true
+  },
+  {
+    "name": "gtmOldgpRooms M42",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3B60000870939093F41172929092F31172929092F31182229092F3119292F31182229095F611929BFC1F80C162C142CB683370C19033830F12D107",
+    "enemies": "0B47044B0451445A444A9D",
+    "connections": "1001"
+  },
+  {
+    "name": "gtmOldgpRooms M44",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "20600E08D308AC25D10BD500D10BA029DA00D10BA029DA00D10BA025D508DC0E",
+    "enemies": "07155110911B91",
+    "connections": "1001"
+  },
+  {
+    "name": "gtmOldgpRooms M46",
+    "author": "gtmOldgpRooms",
+    "duplicateGroup": "gtmOldgpRooms M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600208D600F01FD20275D1F91C75D1D6019299D20CF2500006B0900106B090D300F21C922874D1D702",
+    "enemies": "05445D43C4",
+    "connections": "1011"
+  },
+  {
+    "name": "gtmOldgpRooms M47",
+    "author": "gtmOldgpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "20600408D8032200D63272315431D23181318C31D30250317431D4032500D304",
+    "enemies": "056F5A5A95",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolsticeGP M1",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M1",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "28600308823E90CE2800893D90CD270089C961C790C742C36093F150800651408006873E90CE2600",
+    "enemies": "071C971484145A",
+    "connections": "1101",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE", "UPSTAB"],
+        "routes": [
+          {"from": ["SOUTH"]}
+        ]
+      },
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE", "DOWNSTAB"],
+        "routes": [
+          {"to": ["SOUTH"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "winterSolsticeGP M2",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3060060856D1D100F01D808D24009A9D2600A829D20EF2500006B0900106B090D3009292F3198120230070206320D307",
+    "enemies": "034E57",
+    "connections": "1011"
+  },
+  {
+    "name": "winterSolsticeGP M4",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M4",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600708D901F01F523613F32500613613F4F21F2200533412F324006236F21F11F42400523613F3D607",
+    "enemies": "050A560296",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolsticeGP M5",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M1",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "28600308823E90CE2800893D90CD270089C961C790C742C36093F150800651408006873E90CE2600",
+    "enemies": "054A44445D",
+    "connections": "1101",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE", "UPSTAB"],
+        "routes": [
+          {"from": ["SOUTH"]}
+        ]
+      },
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE", "DOWNSTAB"],
+        "routes": [
+          {"to": ["SOUTH"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "winterSolsticeGP M10",
+    "author": "winterSolsticeGP",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "40600F08D20EF5500006B0900106B0908205D10ED200109FD202D200F011D204D200F0187088189FD103D200F01192924100F211D204D200F01D708D1497DA05",
+    "enemies": "094F9D3B5D549138C4",
+    "connections": "0011",
+    "requirements": ["KEY"]
+  },
+  {
+    "name": "winterSolsticeGP M11",
+    "author": "winterSolsticeGP",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "42600B089093D40010923001132B32003700D301109F8292312FD200F01F40D3803F65D145D11199332341D3D103D301D200102C320037001392320280249094D10B",
+    "enemies": "0515DE415A",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "GP Forced Key Required",
+    "author": "winterSolsticeGP",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": 7,
+    "sideview": "2A600E0886D2D20D7001D40B5001D409D70BD40DD30E8205D30DD30BD409D70B5302D10D7302D10E81D2",
+    "enemies": "03595A",
+    "connections": "1001",
+    "requirements": [
+      ["KEY", "GLOVE"]
+    ]
+  },
+  {
+    "name": "winterSolsticeGP M16",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M16",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C6005081ED4D10053219221732194219821742193215221D50510D4",
+    "enemies": "030099",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "winterSolsticeGP M17",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M16",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C6005081ED4D10053219221732194219821742193215221D50510D4",
+    "enemies": "036F5D",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "winterSolsticeGP M18",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M16",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C6005081ED4D10053219221732194219821742193215221D50510D4",
+    "enemies": "031D99",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "winterSolsticeGP M22",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3060060856D1D100F01D808D24009A9D2600A829D20EF2500006B0900106B090D3009292F3198120230070206320D307",
+    "enemies": "0514D74F1D",
+    "connections": "1011"
+  },
+  {
+    "name": "winterSolsticeGP M24",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M16",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C6005081ED4D10053219221732194219821742193215221D50510D4",
+    "enemies": "031F40",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "winterSolsticeGP M26",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M26",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "sideview": "32600F08D20E83F2D10B600153F5D10820AF23F8D108530024F825AF500025F8550025F821AA530024F8D40B50F5D40E80F2",
+    "enemies": "0B4B14375546053183769D",
+    "connections": "0001"
+  },
+  {
+    "name": "winterSolsticeGP M28",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M26",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "sideview": "32600F08D20E83F2D10B600153F5D10820AF23F8D108530024F825AF500025F8550025F821AA530024F8D40B50F5D40E80F2",
+    "enemies": "0570447784",
+    "connections": "0001"
+  },
+  {
+    "name": "winterSolsticeGP M30",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M26",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "sideview": "32600F08D20E83F2D10B600153F5D10820AF23F8D108530024F825AF500025F8550025F821AA530024F8D40B50F5D40E80F2",
+    "enemies": "097F847F0463007684",
+    "connections": "0001"
+  },
+  {
+    "name": "winterSolsticeGP M34",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M16",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1C6005081ED4D10053219221732194219821742193215221D50510D4",
+    "enemies": "037859",
+    "connections": "1001",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "winterSolsticeGP M39",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M26",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "sideview": "32600F08D20E83F2D10B600153F5D10820AF23F8D108530024F825AF500025F8550025F821AA530024F8D40B50F5D40E80F2",
+    "enemies": "090B56630004967244",
+    "connections": "0001"
+  },
+  {
+    "name": "winterSolsticeGP M44",
+    "author": "winterSolsticeGP",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2E600D08D500940A920A930A940A920A950A920A920A920A940A930A920A129B929772955293D60EF15080068106",
+    "enemies": "037F45",
+    "connections": "1101",
+    "requirements": ["FAIRY"]
+  },
+  {
+    "name": "winterSolsticeGP M45",
+    "author": "winterSolsticeGP",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "16600E08DF0017F996961CF9D90EF65080068106D10F",
+    "enemies": "051A9E4E58",
+    "connections": "1100"
+  },
+  {
+    "name": "winterSolsticeGP M46",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3060060856D1D100F01D808D24009A9D2600A829D20EF2500006B0900106B090D3009292F3198120230070206320D307",
+    "enemies": "0505C00559",
+    "connections": "1011"
+  },
+  {
+    "name": "winterSolsticeGP M47",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M4",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600708D901F01F523613F32500613613F4F21F2200533412F324006236F21F11F42400523613F3D607",
+    "enemies": "056A8B2644",
+    "connections": "1001"
+  },
+  {
+    "name": "winterSolsticeGP M51",
+    "author": "winterSolsticeGP",
+    "duplicateGroup": "winterSolsticeGP M4",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600708D901F01F523613F32500613613F4F21F2200533412F324006236F21F11F42400523613F3D607",
+    "enemies": "070B946D545D15",
+    "connections": "1001"
+  },
+  {
+    "name": "triforceOfCourage M5",
+    "author": "triforceOfCourage",
+    "duplicateGroup": "triforceOfCourage M5",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D20892737473F01F5473543FF81F583FD808F01FD808507374739473D60E8005",
+    "enemies": "071159139910D9",
+    "connections": "1001"
+  },
+  {
+    "name": "triforceOfCourage M12",
+    "author": "triforceOfCourage",
+    "duplicateGroup": "triforceOfCourage M5",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D20892737473F01F5473543FF81F583FD808F01FD808507374739473D60E8005",
+    "enemies": "0518581799",
+    "connections": "1001",
+    "itemPresenceBits": "1110"
+  },
+  {
+    "name": "4-Tile Wide Lava with Steel Bricks",
+    "author": "triforceOfCourage",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "0E6008C8AA4BFC13A44BFC13A44B",
+    "enemies": "0933476F2360A36FA3",
+    "connections": "1001",
+    "requirements": ["JUMP", "FAIRY"]
+  },
+  {
+    "name": "triforceOfCourage M18",
+    "author": "triforceOfCourage",
+    "duplicateGroup": "triforceOfCourage M5",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D20892737473F01F5473543FF81F583FD808F01FD808507374739473D60E8005",
+    "enemies": "0D2C11196317A323D147D14811",
+    "connections": "1001"
+  },
+  {
+    "name": "triforceOfCourage M39",
+    "author": "triforceOfCourage",
+    "duplicateGroup": "triforceOfCourage M39",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "1E600EC8D20895537553F41F625B7E539553D90E8105A67182F1F050D20F",
+    "enemies": "07394737077E99",
+    "connections": "1100"
+  },
+  {
+    "name": "triforceOfCourage M51",
+    "author": "triforceOfCourage",
+    "duplicateGroup": "triforceOfCourage M39",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1E600EC8D20895537553F41F625B7E539553D90E8105A67182F1F050D20F",
+    "enemies": "071B0717477B9A",
+    "connections": "1100",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "triforceOfCourage M3",
+    "author": "triforceOfCourage",
+    "duplicateGroup": "triforceOfCourage M3",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "20600ED0D680647842734473627368774273447362736877427344736273D80E",
+    "enemies": "056F0B6F4B",
+    "connections": "1001"
+  },
+  {
+    "name": "triforceOfCourage M17",
+    "author": "triforceOfCourage",
+    "duplicateGroup": "triforceOfCourage M17",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600ED0D80896739C73D90EA22582F1F0508505D108702576357625640F08D20E",
+    "enemies": "0B5F1E7F5F5B5F77D92647",
+    "connections": "1101",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": [
+          ["JUMP", "GLOVE", "UPSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "triforceOfCourage M27",
+    "author": "triforceOfCourage",
+    "duplicateGroup": "triforceOfCourage M3",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "20600ED0D680647842734473627368774273447362736877427344736273D80E",
+    "enemies": "0518597A99",
+    "connections": "1001"
+  },
+  {
+    "name": "triforceOfCourage M50",
+    "author": "triforceOfCourage",
+    "duplicateGroup": "triforceOfCourage M3",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "20600ED0D680647842734473627368774273447362736877427344736273D80E",
+    "enemies": "07715D70997F9E",
+    "connections": "1001"
+  },
+  {
+    "name": "Possible softlock jumpdown bridge passthrough",
+    "author": "triforceOfCourage",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "146005D0DA08906EF01F9F6EF11F9E6DF21BDC05",
+    "enemies": "0B615A2823619A19C061DA",
+    "connections": "1001",
+    "requirements": ["JUMP", "FAIRY"]
+  },
+  {
+    "name": "triforceOfCourage M52",
+    "author": "triforceOfCourage",
+    "duplicateGroup": "triforceOfCourage M17",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600ED0D80896739C73D90EA22582F1F0508505D108702576357625640F08D20E",
+    "enemies": "0975637F5F414774E3",
+    "connections": "1101",
+    "itemPresenceBits": "1110"
+  },
+  {
+    "name": "triforceOfCourageGP M8",
+    "author": "triforceOfCourageGP",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": 7,
+    "sideview": "1A6081086B29F51F6B29FA1465255B02D10E8106F0508106D10F",
+    "enemies": "0362DD",
+    "connections": "1100",
+    "requirements": ["FAIRY", "DASH"]
+  },
+  {
+    "name": "MaybeBrokenElevatorRoom #1",
+    "author": "triforceOfCourageGP",
+    "duplicateGroup": "triforceOfCourageGP M31",
+    "group": "V4_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": 7,
+    "sideview": "22600F08D20E0506B090F0500106B090D80010AF9994F51312AF929BFC1312AF9294",
+    "enemies": "095246449853D83A94",
+    "connections": "0011"
+  },
+  {
+    "name": "MaybeBrokenElevatorRoom #2",
+    "author": "triforceOfCourageGP",
+    "duplicateGroup": "triforceOfCourageGP M31",
+    "group": "V4_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": 7,
+    "sideview": "22600F08D20E0506B090F0500106B090D80010AF9994F51312AF929BFC1312AF9294",
+    "enemies": "071854489A10D4",
+    "connections": "0011"
+  },
+  {
+    "name": "triforceOfCourageGP M31",
+    "author": "triforceOfCourageGP",
+    "duplicateGroup": "triforceOfCourageGP M31",
+    "group": "V4_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": 7,
+    "sideview": "22600F08D20E0506B090F0500106B090D80010AF9994F51312AF929BFC1312AF9294",
+    "enemies": "051497589A",
+    "connections": "0011"
+  },
+  {
+    "name": "triforceOfCourageGP M40",
+    "author": "triforceOfCourageGP",
+    "duplicateGroup": "triforceOfCourageGP M31",
+    "group": "V4_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": 7,
+    "sideview": "22600F08D20E0506B090F0500106B090D80010AF9994F51312AF929BFC1312AF9294",
+    "enemies": "0B23C630966B515A983496",
+    "connections": "0011"
+  },
+  {
+    "name": "leftOpenItemRooms M39",
+    "author": "leftOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1B600E10DF00E1005F097020D10E8D05D300A24581C1930F05D40F",
+    "enemies": "036C60",
+    "connections": "1000",
+    "hasItem": true,
+    "boss": "HORSEHEAD"
+  },
+  {
+    "name": "leftOpenItemRooms M40",
+    "author": "leftOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1B600E10DF00E1005F097020D10E8D05D300A24581C1930F02D40F",
+    "enemies": "057C197F5A",
+    "connections": "1000",
+    "hasItem": true
+  },
+  {
+    "name": "leftOpenItemRooms M41",
+    "author": "leftOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1B600E10DF00E1005F097020D10E8D05D300A24581C1930F03D40F",
+    "enemies": "071463165F769A",
+    "connections": "1000",
+    "hasItem": true,
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "down staircase left open item room",
+    "author": "leftOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1D600508D614D903D902D901D900D40E8105D600A245920F0E82C1D30F",
+    "enemies": "0508A3354B",
+    "connections": "1000",
+    "hasItem": true
+  },
+  {
+    "name": "leftOpenItemRooms M7",
+    "author": "leftOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "29600010D006D30070709071432E58C5472F600057C56700422F55C5A544920F0FD407F25010F1D70F",
+    "enemies": "05739A5B5B",
+    "connections": "1100",
+    "hasItem": true,
+    "itemPresenceBits": "0101"
+  },
+  {
+    "name": "Outside rebo with left/right ceilings item room",
+    "author": "leftOpenItemRooms",
+    "duplicateGroup": "Outside rebo with left/right ceilings item room",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F601E00DC88320802CA2507160A04CA210AD40E8405D509A547940F02D80F",
+    "enemies": "037A60",
+    "connections": "1000",
+    "hasItem": true,
+    "boss": "REBONACK"
+  },
+  {
+    "name": "Outside rebo with left/right ceilings item room Horsehead",
+    "author": "leftOpenItemRooms",
+    "duplicateGroup": "Outside rebo with left/right ceilings item room",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F601E00DC88320802CA2507160A04CA210AD40E8405D509A547940F02D80F",
+    "enemies": "036C60",
+    "connections": "1000",
+    "hasItem": true,
+    "boss": "HORSEHEAD"
+  },
+  {
+    "name": "leftOpenItemRooms M13",
+    "author": "leftOpenItemRooms",
+    "duplicateGroup": "leftOpenItemRooms M13",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2F600E08D3002200D30ED3002200D30ED30022002500D30ED470102F20734071D202D204D2064445330F002209D10F",
+    "enemies": "036C60",
+    "connections": "1000",
+    "hasItem": true,
+    "boss": "HORSEHEAD"
+  },
+  {
+    "name": "leftOpenItemRooms M13 Rebo",
+    "author": "leftOpenItemRooms",
+    "duplicateGroup": "leftOpenItemRooms M13",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2F600E08D3002200D30ED3002200D30ED30022002500D30ED470102F20734071D202D204D2064445330F002209D10F",
+    "enemies": "037A60",
+    "connections": "1000",
+    "hasItem": true,
+    "boss": "REBONACK"
+  },
+  {
+    "name": "rightOpenItemRooms M37",
+    "author": "rightOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F600F10D608A245910F0083C1D40E8205D258E300A827330950219123D10C",
+    "enemies": "07789E76591BC5",
+    "connections": "0001",
+    "hasItem": true
+  },
+  {
+    "name": "rightOpenItemRooms M42",
+    "author": "rightOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F600F10D608A245910F0483C1D40E8205D258E300A827330950219123D10C",
+    "enemies": "07755A76981BC5",
+    "connections": "0001",
+    "hasItem": true
+  },
+  {
+    "name": "rightOpenItemRooms M48",
+    "author": "rightOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F600F10D608A245910F0183C1D40E8205D258E300A827330950219123D10C",
+    "enemies": "091BC50A8D7F197499",
+    "connections": "0001",
+    "hasItem": true
+  },
+  {
+    "name": "rightOpenItemRooms M8",
+    "author": "rightOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "43600708107D3027D3005001B045A20F0072C3D202D403118FD304D702D500118A73C376C31276317450025172702281055201D5013200D302D4032009402112713071",
+    "enemies": "09325E5A1F7D983316",
+    "connections": "0001",
+    "hasItem": true
+  },
+  {
+    "name": "rightOpenItemRooms M102",
+    "author": "rightOpenItemRooms",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "2D600010D00FD20052364144320F0F60C45650533663C4565053937097909BE2005E097021D20EF75000F1B071",
+    "enemies": "07035F795E2D03",
+    "connections": "0011",
+    "hasItem": true,
+    "itemPresenceBits": "1110"
+  },
+  {
+    "name": "upOpenItemRooms M12",
+    "author": "upOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "25600F08D608A245910F0083C1D40E8205D20845004D0055097020D10EFB5000DA01DAD10F",
+    "enemies": "07765E3B857D98",
+    "connections": "0010",
+    "hasItem": true
+  },
+  {
+    "name": "upOpenItemRooms M11",
+    "author": "upOpenItemRooms",
+    "duplicateGroup": "upOpenItemRooms M11",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "23600F08D20EF55000F1B071D8086001E200D20E8B05D308A24581C1930F00D40F0273",
+    "enemies": "077B981D631F5F",
+    "connections": "0010",
+    "hasItem": true
+  },
+  {
+    "name": "upOpenItemRooms M31",
+    "author": "upOpenItemRooms",
+    "duplicateGroup": "upOpenItemRooms M11",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "23600F08D20EF55000F1B071D8086001E200D20E8B05D308A24581C1930F00D40F0273",
+    "enemies": "077B44695E4F16",
+    "connections": "0010",
+    "hasItem": true
+  },
+  {
+    "name": "upOpenItemRooms M36",
+    "author": "upOpenItemRooms",
+    "duplicateGroup": "upOpenItemRooms M11",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "23600F08D20EF55000F1B071D8086001E200D20E8B05D308A24581C1930F00D40F0273",
+    "enemies": "074F057E5A7951",
+    "connections": "0010",
+    "hasItem": true
+  },
+  {
+    "name": "downOpenItemRooms M1",
+    "author": "downOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "23600F08D70EF05080F1A221D508E1005F097021D10E8F05D308A24581C1930F01D40F",
+    "enemies": "0579597898",
+    "connections": "0100",
+    "hasItem": true
+  },
+  {
+    "name": "downOpenItemRooms M3",
+    "author": "downOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "25600F08D608A245910F0083C1D40E8205D208E200AF27942343096021D10FF05070D571D5",
+    "enemies": "07774C1E5F26C5",
+    "connections": "0100",
+    "hasItem": true
+  },
+  {
+    "name": "downOpenItemRooms M18",
+    "author": "downOpenItemRooms",
+    "duplicateGroup": "downOpenItemRooms M5",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "29600F08D608A245910F0083C1D40E8205D208440048004800D402007BD204D206D70FF05020DA21DA",
+    "enemies": "076C844E846C5E",
+    "connections": "0100",
+    "hasItem": true
+  },
+  {
+    "name": "Elevator free on the right item room",
+    "author": "downOpenItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "25600F08D20E8001DF086001E2006202D10EF45080F18805D508A24581C1930F0E0273D20F",
+    "enemies": "077E1A620510A3",
+    "connections": "0100",
+    "hasItem": true
+  },
+  {
+    "name": "Split top/bottom item room A",
+    "author": "downOpenItemRooms",
+    "linkedRoomName": "Split top/bottom item room B",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "31600610F75080F1D200502F60206B20617482C2522F61206B2061748205512C6220A344920F026322717391744802D10E",
+    "enemies": "071A5950466E5E",
+    "connections": "0100",
+    "hasItem": true
+  },
+  {
+    "name": "Split top/bottom item room B",
+    "author": "maxBonusItemRoom",
+    "linkedRoomName": "Split top/bottom item room A",
+    "enabled": false,
+    "group": "V4_0",
+    "connections": "1001",
+    "suppressWarnings": ["DropTilesInNonDropRoom"]
+  },
+  {
+    "name": "Self-looping drop through item room",
+    "author": "throughItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "27608008007F20744074607F574531C1430F01655B9458B0F97A51D204007FD402D400087FD90E",
+    "enemies": "057C192D12",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "hasItem": true
+  },
+  {
+    "name": "throughItemRooms M3",
+    "author": "throughItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2D600E088305D308208F23C85200570023C82182D30CA245910F0083C1D808208223C8218F5200570023C8D40E",
+    "enemies": "077F0C17A31863",
+    "connections": "1001",
+    "hasItem": true
+  },
+  {
+    "name": "throughItemRooms M5",
+    "author": "throughItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F600E08D600A245910F0083C1D40E8205D200440048004800947BD204D206",
+    "enemies": "097A5913D9190E788C",
+    "connections": "1001",
+    "hasItem": true
+  },
+  {
+    "name": "throughItemRooms M18",
+    "author": "throughItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2F6003086890D1022400D50180903300859081799079D1007145610F0053C1D301819035008390D1022400D5036090",
+    "enemies": "07558461C4505E",
+    "connections": "1001",
+    "hasItem": true
+  },
+  {
+    "name": "Sunken left side passover item room",
+    "author": "throughItemRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "27608708307FD280A245910F0183C145756075337F800558C5967F727B5277E300987772755273",
+    "enemies": "0960D962596D925951",
+    "connections": "1001",
+    "hasItem": true
+  },
+  {
+    "name": "benthicKing M1",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "tags": ["Easy"],
+    "targetPalaceNumber": null,
+    "sideview": "34609000007F907F23C627C6067F907F21C627C627C6017FA04FB04FC04F237940796029F45000D601D6087F20C6907F26C626C6",
+    "enemies": "01",
+    "connections": "1011"
+  },
+  {
+    "name": "benthicKing M10",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "246006081023D4085093709B909B643388339097A8334802D10EE300A472F35000F1D20F",
+    "enemies": "0754443F1E7505",
+    "connections": "1110"
+  },
+  {
+    "name": "benthicKing M14",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2A600E08D208D60BD408D40E8205D208D40BD40827C8217740776077F35000F1B07125C8D60CD608D60E",
+    "enemies": "0D1E0646461186038D0C8D19C6",
+    "connections": "1011",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "benthicKing M15",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "1D600E08D20870357A357A35620F0A78357A33D40ED308704C5609D70E",
+    "enemies": "091806124E1C461686",
+    "connections": "1001",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "benthicKing M17",
+    "author": "benthicKing",
+    "duplicateGroup": "benthicKing M17",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "22600E08F75080F1E1008705D9084001A43394978433749B909B64335493D4060073",
+    "enemies": "0D209673847584778469845D84",
+    "connections": "1101"
+  },
+  {
+    "name": "benthicKing M2",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "2A600010809DA03D37008773A02311C6839FA03F36006C7BF350300080F18773A07311C4839DA03D3600",
+    "enemies": "0D7F0B58445D445C043A8470CB",
+    "connections": "1101",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "benthicKing M4",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "33600010809DA03D37008773A02312C6D180819FA03F3600A00F0DD700D60EF25000F1B071D4008373A07311C6839DA03D3600",
+    "enemies": "095C045F44459E54C4",
+    "connections": "1011"
+  },
+  {
+    "name": "benthicKing M8",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "29600E10D00FD60874C375C3550970C375C375C3D50EA225F25000F1D608702576357625630F0DD30F",
+    "enemies": "05544F56CF",
+    "connections": "0110"
+  },
+  {
+    "name": "benthicKing M13",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "37600310D600822E91919B91512DF25060F1627180238431822AD3093191509160919091522E852F339160919091D70C8622710F08D20F",
+    "enemies": "074F1A4B9979D9",
+    "connections": "1100",
+    "itemPresenceBits": "1011",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": [
+          ["JUMP", "GLOVE", "UPSTAB"],
+          ["GLOVE", "DOWNSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "benthicKing M38",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "26600E1080F1B071D20983259075D90DD60983259075D90DA22BF55070F1D90984259075DA0E",
+    "enemies": "073906384636CE",
+    "connections": "1101"
+  },
+  {
+    "name": "benthicKing M39",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "25600E10DC00743583C24535320F0D51C5753583C2453553C5753583C2F45000F1B071D20F",
+    "enemies": "07775F70997D9E",
+    "connections": "1010",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "benthicKing M46",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "23600E10DC00843593C1653573C3453553C5F45000F1B071433F52C557C5350F0DD20E",
+    "enemies": "09715A0B6372DE03A3",
+    "connections": "1011",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "benthicKing M47",
+    "author": "benthicKing",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2A600E10D20043004500450045004500D40CD70044004600A47B327750C441755173F15070F154C4D30D",
+    "enemies": "077F197F5E7C99",
+    "connections": "1101"
+  },
+  {
+    "name": "easternShadow M2",
+    "author": "easternShadow",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "1A600E08DB08D10EDB08D10EDB08D10EDE08A22398717109D10F",
+    "enemies": "0978DE5DC503A30763",
+    "connections": "1000"
+  },
+  {
+    "name": "easternShadow 1 M6",
+    "author": "easternShadow",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2C600E08D208D50ED308D50ED308D50ED308D50ED20822C86177A125F25080F125C8D30ED208D50ED308D50E",
+    "enemies": "0B7D5D791D74DD0C8D038D",
+    "connections": "1101",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "easternShadow M7",
+    "author": "easternShadow",
+    "group": "V4_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "36600E08D00FD20ED20BD209D208D309D20BD20E82B2D30BD209D20829C8D20BD10EA125F25000F1D50BD10821C8DA09D20BD20ED20F",
+    "enemies": "097A84758472915900",
+    "connections": "0110",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "easternShadow M9",
+    "author": "easternShadow",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D200957572735271F21D50557655965DF21D7C55F2195455567170739075DB0E",
+    "enemies": "0D6704490446C468C448914751",
+    "connections": "1001",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "easternShadow M10",
+    "author": "easternShadow",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D208702358C57125830553C55FC5712556C57523D40EF75000F1B0719609D10F",
+    "enemies": "097658309731567DC5",
+    "connections": "1010",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "easternShadow M11",
+    "author": "easternShadow",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "22600F08D20EF55000F1B071E200D008A42394778423747B907B64235473D4060073",
+    "enemies": "0778583F9E5C84",
+    "connections": "0011"
+  },
+  {
+    "name": "easternShadow M3",
+    "author": "easternShadow",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "50600010D00FD20040B643916021A021D207F05080F1D701409160958099523174319431330025094021702780B1127D307A76B1907051228074857F127D502760B158B1702031246074D50A70719071",
+    "enemies": "0920C44084639843D8",
+    "connections": "0101",
+    "requirements": ["GLOVE", "FAIRY"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "easternShadow 2 M6",
+    "author": "easternShadow",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "3860900022074607610980C21608630980C23408650980C21507A42102204008907F017F23C626C6257140716021A120F150D20E8076A026",
+    "enemies": "094B57425749175D99",
+    "connections": "1010"
+  },
+  {
+    "name": "Central elevator snake glove block exits on left/right",
+    "author": "eunosRooms",
+    "group": "V4_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "2D600310D901722F80914D2E900F0B51718071742E8491F650509180F1422F122F7191722FA22F5291D90B5074",
+    "enemies": "05335903D9",
+    "connections": "1101",
+    "requirements": [
+      "GLOVE",
+      {
+        "target": "EXIT",
+        "requires": ["FAIRY"],
+        "routes": [
+          {"from": ["SOUTH"], "to": ["EAST"]},
+          {"from": ["EAST"], "to": ["SOUTH"]}
+        ]
+      }
+    ],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"]
+    ]
+  },
+  {
+    "name": "eunosRooms M27",
+    "author": "eunosRooms",
+    "group": "V4_0",
+    "tags": ["NoMirror", "NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "39600308107CDD054271D201402E722D84F1827868B161918091112C20714029732D310F0B26923092509281B1D20DA02FF75000D901D9D10F",
+    "enemies": "0533596B99",
+    "connections": "1110",
+    "hasDrop": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"to": ["EAST"]},
+          {"from": ["EAST"]}
+        ]
+      }
+    ],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"]
+    ]
+  },
+  {
+    "name": "eunosRooms M9",
+    "author": "eunosRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "20600E10D0804900460046004600D66B6202D16E8105F25000F1B071D56B6001",
+    "enemies": "0975DD4C85715B7E9B",
+    "connections": "1011",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ],
+    "suppressWarnings": ["MultipleItemsOnPage"]
+  },
+  {
+    "name": "eunosRooms M18",
+    "author": "eunosRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": null,
+    "sideview": "2660080845004400957B7274D70AD50CD40D72C3D3806021120012006121D20D72C3D30E8205",
+    "enemies": "0D0B4A6F044144684470CC048A",
+    "connections": "1001",
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["EAST"]},
+          {"from": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "eunosGpRooms M38",
+    "author": "eunosGpRooms",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "44600B089092D20110222092818FF11CD109D508F61DD100828BD780D48202F34020D181F01A308A907ADB8200F34020828AD180F01DD300049783841293A220D10A9091",
+    "enemies": "035699",
+    "connections": "1001"
+  },
+  {
+    "name": "eunosGpRooms M3",
+    "author": "eunosGpRooms",
+    "duplicateGroup": "eunosGpRooms M3",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "366001081099209440218093738FF11FD2001426798CF11AD780D485D380F0186078D985728FD180F01D012C0797159391938192D10A",
+    "enemies": "050F0F00CF",
+    "connections": "1001"
+  },
+  {
+    "name": "eunosGpRooms M7",
+    "author": "eunosGpRooms",
+    "duplicateGroup": "eunosGpRooms M3",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "366001081099209440218093738FF11FD2001426798CF11AD780D485D380F0186078D985728FD180F01D012C0797159391938192D10A",
+    "enemies": "03059E",
+    "connections": "1001"
+  },
+  {
+    "name": "eunosGpRooms M4",
+    "author": "eunosGpRooms",
+    "duplicateGroup": "eunosGpRooms M4",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "20600E08D2007331933151313431803154319031753154319031320A5020D10F",
+    "enemies": "054D191C45",
+    "connections": "1000"
+  },
+  {
+    "name": "eunosGpRooms M47",
+    "author": "eunosGpRooms",
+    "duplicateGroup": "eunosGpRooms M4",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "20600E08D2007331933151313431803154319031753154319031320A5020D10F",
+    "enemies": "071C5A4C171540",
+    "connections": "1000"
+  },
+  {
+    "name": "eunosGpRooms M51",
+    "author": "eunosGpRooms",
+    "duplicateGroup": "eunosGpRooms M4",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "20600E08D2007331933151313431803154319031753154319031320A5020D10F",
+    "enemies": "07155706170840",
+    "connections": "1000"
+  },
+  {
+    "name": "eunosGpRooms M2",
+    "author": "eunosGpRooms",
+    "duplicateGroup": "eunosGpRooms M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2C600008102F24F8D40124F7D402102F24F6D40324F5D50162297225F250000601068797112F22F5D50224F6",
+    "enemies": "03535D",
+    "connections": "1111"
+  },
+  {
+    "name": "eunosGpRooms M6",
+    "author": "eunosGpRooms",
+    "duplicateGroup": "eunosGpRooms M2",
+    "group": "V4_0",
+    "tags": ["Easy"],
+    "targetPalaceNumber": 7,
+    "sideview": "2C600008102F24F8D40124F7D402102F24F6D40324F5D50162297225F250000601068797112F22F5D50224F6",
+    "enemies": "01",
+    "connections": "1111"
+  },
+  {
+    "name": "eunosGpRooms M22",
+    "author": "eunosGpRooms",
+    "duplicateGroup": "eunosGpRooms M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2C600008102F24F8D40124F7D402102F24F6D40324F5D50162297225F250000601068797112F22F5D50224F6",
+    "enemies": "05535D5ADD",
+    "connections": "1111"
+  },
+  {
+    "name": "eunosGpRooms M46",
+    "author": "eunosGpRooms",
+    "duplicateGroup": "eunosGpRooms M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2C600008102F24F8D40124F7D402102F24F6D40324F5D50162297225F250000601068797112F22F5D50224F6",
+    "enemies": "095851339160513C91",
+    "connections": "1111"
+  },
+  {
+    "name": "eunosGpRooms M44",
+    "author": "eunosGpRooms",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": 7,
+    "sideview": "30600E088423D408203030308070112D6170D107DC08F01F50717072907FD50CD3800091F81F5074907F0B91D20CD302",
+    "enemies": "051805199A",
+    "connections": "1001"
+  },
+  {
+    "name": "flippedGp M1",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M1",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D208A637923582337231629FE200609686F261B1629F8C91A028F250800681068392D30F",
+    "enemies": "077A847D84209D",
+    "connections": "1100"
+  },
+  {
+    "name": "flippedGp M2",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600208102F24F6D40124F7D408D40EF3500006B0900106B090D408D401102F24F7D40223F6D503102F23F5D50423F4",
+    "enemies": "033D9D",
+    "connections": "1011"
+  },
+  {
+    "name": "flippedGp 1 M3",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp 1 M3",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600A0880239093D400F01F708F162B2297429386279097162BF21F2097708F42931C2BF21F2097708F4293DE0A80239093",
+    "enemies": "050F0F00CF",
+    "connections": "1001"
+  },
+  {
+    "name": "flippedGp 2 M3",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp 1 M3",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600A0880239093D400F01F708F162B2297429386279097162BF21F2097708F42931C2BF21F2097708F4293DE0A80239093",
+    "enemies": "050F0F00CF",
+    "connections": "1001"
+  },
+  {
+    "name": "flippedGp M4",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M4",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "sideview": "2A600F08D207E100D200423190317431443190317431443190317431443190317431443190317431D60E",
+    "enemies": "056F9D0300",
+    "connections": "0001"
+  },
+  {
+    "name": "flippedGp M5",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M1",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D208A637923582337231629FE200609686F261B1629F8C91A028F250800681068392D30F",
+    "enemies": "050B560496",
+    "connections": "1100"
+  },
+  {
+    "name": "flippedGp M6",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M2",
+    "group": "V4_0",
+    "tags": ["Easy"],
+    "targetPalaceNumber": 7,
+    "sideview": "30600208102F24F6D40124F7D408D40EF3500006B0900106B090D408D401102F24F7D40223F6D503102F23F5D50423F4",
+    "enemies": "01",
+    "connections": "1011"
+  },
+  {
+    "name": "flippedGp M7",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp 1 M3",
+    "group": "V4_0",
+    "tags": ["Easy"],
+    "targetPalaceNumber": 7,
+    "sideview": "32600A0880239093D400F01F708F162B2297429386279097162BF21F2097708F42931C2BF21F2097708F4293DE0A80239093",
+    "enemies": "01",
+    "connections": "1001"
+  },
+  {
+    "name": "Blue birdknight broken elevator room",
+    "author": "flippedGp",
+    "duplicateGroup": "Blue birdknight broken elevator room",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1A600F08D70EF05080068106A122D180500A7020E20078F37CF3",
+    "enemies": "031959",
+    "connections": "0101"
+  },
+  {
+    "name": "flippedGp M9",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600E08D208430025D831306030903021D821305030803021D841307030A03021D846004400440027D841307030A03021D821305030803021D831306030903021D84500D40EF3500006B0900106B090D60F",
+    "enemies": "0D6B117D117F11769178916A91",
+    "connections": "1010",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "flippedGp M10",
+    "author": "flippedGp",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "40600E08D40850015502D10E80D281D2D10850015502D10EA325F25080068106D40850015502D10ED20850015502D10ED20850015502D10ED20850015502D10E",
+    "enemies": "094E4651867E861514",
+    "connections": "1101",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE", "FAIRY"],
+        "routes": [
+          {"from": ["WEST"]},
+          {"to": ["WEST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "flippedGp M11",
+    "author": "flippedGp",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "42600F08D40ED70CD20A9133A033723F8031D208B006B106B106B106B106B106B106B106B106B106B106B106D10A80319033A033D40CD20DD60050B3549FE300DE0D",
+    "enemies": "0508D42E9D",
+    "connections": "0101",
+    "hasDrop": true,
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "flippedGp M12",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600E08D208430025D831306030903021D821305030803021D841307030A03021D846004400440027D841307030A03021D821305030803021D831306030903021D84500D40EF3500006B0900106B090D60F",
+    "enemies": "096B156F1558957895",
+    "connections": "1010",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "flippedGp M13",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M13",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "26600F08D70EF05080068106A121D70820D821D8519570979099D80AD20CD20ED208E300D00E",
+    "enemies": "0555997A11",
+    "connections": "0101",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "flippedGp M14",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M1",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D208A637923582337231629FE200609686F261B1629F8C91A028F250800681068392D30F",
+    "enemies": "03195D",
+    "connections": "1100"
+  },
+  {
+    "name": "flippedGp M15",
+    "author": "flippedGp",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2A600F08F7500006B0900106B090D10ED500D207D205D203D201F0159277F41F74775877F41F347BDC17",
+    "enemies": "055B513391",
+    "connections": "0011",
+    "requirements": ["FAIRY"]
+  },
+  {
+    "name": "flippedGp M16",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "1A600F08F7500006010671BC91BBDC0D6921D108400AE300D00F",
+    "enemies": "032085",
+    "connections": "0110"
+  },
+  {
+    "name": "flippedGp M17",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "1A600F08F7500006010671BC91BBDC0D6921D108400AE300D00F",
+    "enemies": "034880",
+    "connections": "0110"
+  },
+  {
+    "name": "flippedGp M18",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "1A600F08F7500006010671BC91BBDC0D6921D108400AE300D00F",
+    "enemies": "037D99",
+    "connections": "0110"
+  },
+  {
+    "name": "flippedGp M19",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M19",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1E60000810AFE10010AFE20010AFE300D00EF7500006B0900106B090D50F",
+    "enemies": "090B56718474840496",
+    "connections": "1010"
+  },
+  {
+    "name": "Red bird broken elevator room",
+    "author": "flippedGp",
+    "duplicateGroup": "Blue birdknight broken elevator room",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1A600F08D70EF05080068106A122D180500A7020E20078F37CF3",
+    "enemies": "050D9E3A05",
+    "connections": "0101"
+  },
+  {
+    "name": "flippedGp M21",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M1",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D208A637923582337231629FE200609686F261B1629F8C91A028F250800681068392D30F",
+    "enemies": "0B3F113852389232D17AD1",
+    "connections": "1100"
+  },
+  {
+    "name": "flippedGp M22",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600208102F24F6D40124F7D408D40EF3500006B0900106B090D408D401102F24F7D40223F6D503102F23F5D50423F4",
+    "enemies": "055A1D4D9D",
+    "connections": "1011"
+  },
+  {
+    "name": "King bot broken elevator room",
+    "author": "flippedGp",
+    "duplicateGroup": "Blue birdknight broken elevator room",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1A600F08D70EF05080068106A122D180500A7020E20078F37CF3",
+    "enemies": "050D9E3A05",
+    "connections": "0101"
+  },
+  {
+    "name": "flippedGp M25",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600E08D208430025D831306030903021D821305030803021D841307030A03021D846004400440027D841307030A03021D821305030803021D831306030903021D84500D40EF3500006B0900106B090D60F",
+    "enemies": "074D046B04585A",
+    "connections": "1010",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "flippedGp M26",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600F08F75080068106D10EA024D30B82299091D109F119D108292B802B909B3423F8118072F21F817EDF0980279097D50B",
+    "enemies": "0B5D43515155435A845D84",
+    "connections": "0101"
+  },
+  {
+    "name": "flippedGp M27",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600E08D208430025D831306030903021D821305030803021D841307030A03021D846004400440027D841307030A03021D821305030803021D831306030903021D84500D40EF3500006B0900106B090D60F",
+    "enemies": "073BC669466C5A",
+    "connections": "1010",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "flippedGp M28",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600F08F75080068106D10EA024D30B82299091D109F119D108292B802B909B3423F8118072F21F817EDF0980279097D50B",
+    "enemies": "0570D54886",
+    "connections": "0101"
+  },
+  {
+    "name": "flippedGp M29",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M19",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1E60000810AFE10010AFE20010AFE300D00EF7500006B0900106B090D50F",
+    "enemies": "073415749D2A97",
+    "connections": "1010"
+  },
+  {
+    "name": "flippedGp M30",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600F08F75080068106D10EA024D30B82299091D109F119D108292B802B909B3423F8118072F21F817EDF0980279097D50B",
+    "enemies": "0937954F9222575D44",
+    "connections": "0101"
+  },
+  {
+    "name": "flippedGp M31",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M19",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1E60000810AFE10010AFE20010AFE300D00EF7500006B0900106B090D50F",
+    "enemies": "051995115E",
+    "connections": "1010"
+  },
+  {
+    "name": "flippedGp M32",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M13",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "26600F08D70EF05080068106A121D70820D821D8519570979099D80AD20CD20ED208E300D00E",
+    "enemies": "0576993944",
+    "connections": "0101",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "flippedGp M33",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "1A600F08F7500006010671BC91BBDC0D6921D108400AE300D00F",
+    "enemies": "032085",
+    "connections": "0110"
+  },
+  {
+    "name": "flippedGp M34",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M16",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "1A600F08F7500006010671BC91BBDC0D6921D108400AE300D00F",
+    "enemies": "032085",
+    "connections": "0110"
+  },
+  {
+    "name": "flippedGp M35",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600E08D208430025D831306030903021D821305030803021D841307030A03021D846004400440027D841307030A03021D821305030803021D831306030903021D84500D40EF3500006B0900106B090D60F",
+    "enemies": "0D7DD17D1178846A8466846045",
+    "connections": "1010",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "flippedGp M37",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp 1 M3",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600A0880239093D400F01F708F162B2297429386279097162BF21F2097708F42931C2BF21F2097708F4293DE0A80239093",
+    "enemies": "03075E",
+    "connections": "1001"
+  },
+  {
+    "name": "flippedGp M38",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp 1 M3",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600A0880239093D400F01F708F162B2297429386279097162BF21F2097708F42931C2BF21F2097708F4293DE0A80239093",
+    "enemies": "034C59",
+    "connections": "1001"
+  },
+  {
+    "name": "flippedGp M39",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M26",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600F08F75080068106D10EA024D30B82299091D109F119D108292B802B909B3423F8118072F21F817EDF0980279097D50B",
+    "enemies": "090B565F0404965544",
+    "connections": "0101"
+  },
+  {
+    "name": "flippedGp M40",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M19",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1E60000810AFE10010AFE20010AFE300D00EF7500006B0900106B090D50F",
+    "enemies": "0B7A460B566B8672860496",
+    "connections": "1010"
+  },
+  {
+    "name": "flippedGp M41 segmented room right side",
+    "author": "flippedGp",
+    "linkedRoomName": "flippedGp M41 segmented room left side",
+    "duplicateGroup": "flippedGp 1 M41",
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "4B600E08D408980F12D20FD40860C7B006B106B1064100B006B106B106B1064100B00661B3B006B106B1064100B006619380239095430061C94300440063B34100639B410044004400D30E",
+    "enemies": "0717D9334432C4",
+    "connections": "0101",
+    "hasDrop": true,
+    "requirements": [
+      ["GLOVE", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "flippedGp M41 segmented room left side",
+    "author": "flippedGp",
+    "linkedRoomName": "flippedGp M41 segmented room right side",
+    "duplicateGroup": "flippedGp 1 M41",
+    "enabled": false,
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "connections": "1000",
+    "suppressWarnings": ["DropTilesInNonDropRoom"]
+  },
+  {
+    "name": "flippedGp M42",
+    "author": "flippedGp",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "58600F08D208F01F403B503B60339033723180316A31703182319031A22BD20EF35000060106D408F2119291F21182219091F21182219091F21172919091F21172919091F21172919091F21172919091F21172939093D20A",
+    "enemies": "0D48C440C44C84548461846200",
+    "connections": "0111"
+  },
+  {
+    "name": "flippedGp M43",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M9",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "52600E08D208430025D831306030903021D821305030803021D841307030A03021D846004400440027D841307030A03021D821305030803021D831306030903021D84500D40EF3500006B0900106B090D60F",
+    "enemies": "074D03765A5A83",
+    "connections": "1010",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "flippedGp M44",
+    "author": "flippedGp",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2E60060810274621D208F014D40DF11FD808D10DF71FD308D10DD908D3061029D8086070223030308070D10E8023",
+    "enemies": "0317C5",
+    "connections": "1001",
+    "requirements": ["FAIRY"]
+  },
+  {
+    "name": "Reverse L7 Top Side",
+    "author": "flippedGp",
+    "linkedRoomName": "Reverse L7 Bottom Side",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "sideview": "18600E08E100D080609CA03FBAB1639FD3086D9EDF051023",
+    "enemies": "050B560496",
+    "connections": "0001",
+    "isDropZone": true,
+    "suppressWarnings": ["DropTilesInNonDropRoom", "WalkthroughWall"]
+  },
+  {
+    "name": "Reverse L7 Bottom Side",
+    "author": "flippedGp",
+    "linkedRoomName": "Reverse L7 Top Side",
+    "enabled": false,
+    "group": "V4_0",
+    "tags": ["WalkthroughWall"],
+    "connections": "1100",
+    "hasDrop": true,
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "flippedGp M46",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M2",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600208102F24F6D40124F7D408D40EF3500006B0900106B090D408D401102F24F7D40223F6D503102F23F5D50423F4",
+    "enemies": "05669D56C4",
+    "connections": "1011"
+  },
+  {
+    "name": "flippedGp M47",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M4",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "sideview": "2A600F08D207E100D200423190317431443190317431443190317431443190317431443190317431D60E",
+    "enemies": "055E9A0300",
+    "connections": "0001"
+  },
+  {
+    "name": "flippedGp M48",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M48",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "22600E08D408D90ED688DC0ED608403753D551D5643773D371D3843793D191D1D50F",
+    "enemies": "03171E",
+    "connections": "1000",
+    "isDropZone": true
+  },
+  {
+    "name": "Reverse EON drop?",
+    "author": "flippedGp",
+    "group": "V4_0",
+    "tags": [],
+    "targetPalaceNumber": 7,
+    "sideview": "1C608608D680F011507EF21F5D7F93929106F21E5A7FF51F5B74D586",
+    "enemies": "0964CB2C4321831B84",
+    "connections": "1101",
+    "hasDrop": true
+  },
+  {
+    "name": "flippedGp M50",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp 1 M3",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600A0880239093D400F01F708F162B2297429386279097162BF21F2097708F42931C2BF21F2097708F4293DE0A80239093",
+    "enemies": "050F0F00CF",
+    "connections": "1001"
+  },
+  {
+    "name": "flippedGp M51",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M4",
+    "group": "V4_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "sideview": "2A600F08D207E100D200423190317431443190317431443190317431443190317431443190317431D60E",
+    "enemies": "072F5743970300",
+    "connections": "0001"
+  },
+  {
+    "name": "flippedGp M52",
+    "author": "flippedGp",
+    "duplicateGroup": "flippedGp M48",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "22600E08D408D90ED688DC0ED608403753D551D5643773D371D3843793D191D1D50F",
+    "enemies": "05798579C5",
+    "connections": "1000",
+    "isDropZone": true
+  },
+  {
+    "name": "eonRoomjam M36",
+    "author": "eonRoomjam",
+    "group": "V4_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3E6008083500D60931F7D30BD30C7102D10E82339033A023F15000060106D1082020302060237022310172238324930AD102310014F7D601320015F83400",
+    "enemies": "09728543543E59771D",
+    "connections": "1111",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"from": ["WEST"]},
+          {"to": ["WEST"]}
+        ]
+      }
+    ]
+  }
+]

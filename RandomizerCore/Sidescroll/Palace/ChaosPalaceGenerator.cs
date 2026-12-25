@@ -7,6 +7,17 @@ using System.Threading.Tasks;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+
+/// <summary>Builds a palace graph by assigning each room exit a random destination.</summary>
+/// <remarks>
+/// Each exit independently chooses a compatible destination, allowing
+/// one-way links and multiple exits to lead to the same room. The
+/// generator then tries to redirect exits from reachable rooms to
+/// rooms the entrance cannot reach. It validates the resulting graph
+/// with backtracking allowed. Selects special rooms and samples
+/// normal rooms before assigning exits.
+/// </remarks>
 internal class ChaosPalaceGenerator : PalaceGenerator
 {
     protected static readonly Logger logger = LogManager.GetCurrentClassLogger();
@@ -20,17 +31,16 @@ internal class ChaosPalaceGenerator : PalaceGenerator
         bool duplicateProtection = (props.NoDuplicateRooms || props.NoDuplicateRoomsBySideview) && AllowDuplicatePrevention(props, palaceNumber);
         RoomPool roomPool = new(rooms);
         Palace palace = new(palaceNumber, props.ShufflePalaceItems);
-        var palaceGroup = Util.AsPalaceGrouping(palaceNumber);
+        var palaceGroup = PalaceGroupingExtension.FromNumber(palaceNumber);
 
-        palace.Entrance = new(roomPool.Entrances[r.Next(roomPool.Entrances.Count)])
+        palace.Entrance = new(roomPool.Entrances.SampleByPriority(r)!)
         {
             IsRoot = true,
             // PalaceGroup = palaceGroup,
         };
         palace.AllRooms.Add(palace.Entrance);
 
-        palace.BossRoom = new(roomPool.BossRooms[r.Next(roomPool.BossRooms.Count)]);
-        palace.BossRoom.NewEnemies = palace.BossRoom.Enemies;
+        palace.BossRoom = new(roomPool.BossRooms.SampleByPriority(r)!);
         // palace.BossRoom.PalaceGroup = palaceGroup;
         palace.AllRooms.Add(palace.BossRoom);
 
@@ -71,7 +81,7 @@ internal class ChaosPalaceGenerator : PalaceGenerator
         {
             if (!props.RemoveTbird)
             {
-                palace.TbirdRoom = new(roomPool.TbirdRooms[r.Next(roomPool.TbirdRooms.Count)]);
+                palace.TbirdRoom = new(roomPool.TbirdRooms.SampleByPriority(r)!);
                 // palace.TbirdRoom.PalaceGroup = PalaceGrouping.PalaceGp;
                 palace.AllRooms.Add(palace.TbirdRoom);
             }
@@ -80,8 +90,7 @@ internal class ChaosPalaceGenerator : PalaceGenerator
         while (palace.AllRooms.Count < roomCount && roomPool.NormalRooms.Count > 0)
         {
             await Task.Yield();
-            int roomIndex = r.Next(roomPool.NormalRooms.Count);
-            Room newRoom = new(roomPool.NormalRooms[roomIndex]);
+            Room newRoom = new(roomPool.NormalRooms.SampleByPriority(r)!);
             palace.AllRooms.Add(newRoom);
             if (duplicateProtection) { roomPool.RemoveDuplicates(props, newRoom); }
         }
@@ -159,14 +168,13 @@ internal class ChaosPalaceGenerator : PalaceGenerator
             reachableRooms = palace.GetReachableRooms().ToList();
             unreachableRooms = palace.AllRooms.Except(reachableRooms).ToList();
         }
-        ;
 
         //Chaos palaces do not check for inescapable drops. They are inherently insane and not remotely beginner-friendly.
-        palace.IsValid = palace.AllReachable(allowBacktracking: true,
-                                             allowMiniBossEnterGoingLeft: true,
-                                             allowFinalBossEnterGoingLeft: false,
-                                             dropsMayBypassBosses: props.DropsMayBypassBosses,
-                                             tBirdRequired: props.RequireTbird);
+        palace.IsValid = palace.AllReachable(
+            props,
+            allowBacktracking: true,
+            allowMiniBossEnterGoingLeft: true,
+            allowFinalBossEnterGoingLeft: false);
         return palace;
     }
 }

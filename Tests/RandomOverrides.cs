@@ -14,6 +14,7 @@ internal class MockRandomMaxRoll : IRandom
 {
     public int Next(int minValue, int maxValue)
     {
-        return maxValue;
+        // maxValue is excluded from the range unless it's equal to minValue
+        return minValue == maxValue ? minValue : maxValue - 1;
     }
 }

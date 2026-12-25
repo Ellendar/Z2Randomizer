@@ -3,70 +3,48 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
-using Z2Randomizer.RandomizerCore.Sidescroll;
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
 namespace Z2Randomizer.RandomizerCore.Enemy;
 
-public class EnemiesEditable<T> where T : Enum
+/// <summary>Edits enemy positions and IDs without requiring an enemy group.</summary>
+public class EnemiesEditable(byte[] bytes) : EnemiesEditableBase<EnemyEntry>(bytes) { }
+
+/// <summary>
+/// Reads and writes the length header and two-byte enemy entries shared by all enemy groups.
+/// </summary>
+public abstract class EnemiesEditableBase<TEntry> where TEntry : EnemyEntry, new()
 {
-    private byte[] Header;
+    private readonly byte[] Header;
 
-    public List<Enemy<T>> Enemies { get; set; }
+    public List<TEntry> Enemies { get; set; }
 
-    /// <summary>
-    /// Create an EnemiesEditable from an array of bytes for the enemies of a room.
-    /// </summary>
+    /// <summary>Creates editable entries from a room's enemy data.</summary>
     /// <param name="bytes"><see cref="Room.Enemies"/> goes here.</param>
-    public EnemiesEditable(byte[] bytes)
+    protected EnemiesEditableBase(byte[] bytes)
     {
         if (bytes.Length < 1) { throw new ArgumentException("Enemies data has no header."); }
         if (bytes.Length != bytes[0]) { throw new ArgumentException("Enemies data length byte is incorrect."); }
         Header = bytes[0..1];
-        Enemies = new List<Enemy<T>>();
-        int i = 1; // start after header
-        while (i < bytes.Length)
+        Enemies = new List<TEntry>();
+        for (int i = 1; i < bytes.Length; i += 2) // start after header
         {
             if (i + 1 == bytes.Length) { throw new ArgumentException("Enemies data contains incomplete enemy bytes data."); }
-            byte[] objectBytes = bytes[i..(i + 2)];
-            Enemy<T> o = new(objectBytes);
-            Enemies.Add(o);
-            i += 2;
+            var enemy = new TEntry();
+            Array.Copy(bytes, i, enemy.Bytes, 0, 2);
+            Enemies.Add(enemy);
         }
     }
 
-    /// <summary>
-    /// Rebuild the enemies bytes with our updated list of enemies.
-    /// </summary>
-    /// <returns>The final bytes that represent our enemies list.</returns>
-    public byte[] Finalize()
+    /// <summary>Encodes the enemies in their current order and updates the length byte.</summary>
+    public byte[] ToBytes()
     {
-        Enemies.Sort((a, b) =>
-        {
-            // put generators last so they don't steal enemy slots
-            bool aGenerator = a.IsShufflableGenerator();
-            bool bGenerator = b.IsShufflableGenerator();
-            if (aGenerator != bGenerator) { return aGenerator ? 1 : -1; }
-
-            int xCompare = a.X.CompareTo(b.X);
-            if (xCompare != 0) { return xCompare; }
-
-            return a.Y.CompareTo(b.Y);
-        });
         byte[] bytes = [
             .. Header,
             .. Enemies.SelectMany(o => o.Bytes)
         ];
         bytes[0] = (byte)bytes.Length;
         return bytes;
-    }
-
-    public void Mirror(int pages)
-    {
-        int width = pages * 16;
-        foreach (var enemy in Enemies)
-        {
-            enemy.X = width - enemy.X - 1;
-        }
     }
 
     public string DebugString()
@@ -82,22 +60,66 @@ public class EnemiesEditable<T> where T : Enum
     }
 }
 
-public class Enemy<T> where T : Enum
+/// <summary>
+/// Edits enemies using the IDs in <typeparamref name="T"/> for mirroring and generator ordering.
+/// </summary>
+public class EnemiesEditable<T>(byte[] bytes) : EnemiesEditableBase<Enemy<T>>(bytes) where T : Enum
+{
+    /// <summary>Sorts enemies by position, puts generators last and encodes the result.</summary>
+    public byte[] Finalize()
+    {
+        Enemies.Sort((a, b) =>
+        {
+            // put generators last so they don't steal enemy slots
+            bool aGenerator = a.IsShufflableGenerator();
+            bool bGenerator = b.IsShufflableGenerator();
+            if (aGenerator != bGenerator) { return aGenerator ? 1 : -1; }
+
+            int xCompare = a.X.CompareTo(b.X);
+            if (xCompare != 0) { return xCompare; }
+
+            return a.Y.CompareTo(b.Y);
+        });
+        return ToBytes();
+    }
+
+    public void Mirror(int pages)
+    {
+        int width = pages * 16;
+
+        foreach (var enemy in Enemies)
+        {
+            if (enemy is Enemy<EnemiesPalace125> or Enemy<EnemiesPalace346>)
+            {
+                enemy.IdByte = EnemiesRegularPalaceShared.MirrorId(enemy.IdByte);
+            }
+        }
+
+        foreach (var enemy in Enemies)
+        {
+            enemy.X = width - enemy.X - 1;
+        }
+    }
+}
+
+/// <summary>Represents one encoded enemy entry and exposes its ID and position.</summary>
+public class EnemyEntry
 {
     /// <summary>
     /// The bytes making up the enemy definition
     /// </summary>
-    public byte[] Bytes { get; }
+    public byte[] Bytes { get; } = new byte[2];
+
+    public EnemyEntry() { }
 
     /// <summary>
     /// Create from an array of bytes making up the enemy definition.
     /// </summary>
-    /// <param name="data">The map command bytes. Must be 2 bytes long.</param>
-    public Enemy(byte[] data)
+    /// <param name="data">The two bytes of the enemy entry.</param>
+    public EnemyEntry(byte[] data)
     {
         Debug.Assert(data != null, "data cannot be null.");
         Debug.Assert(data.Length == 2, "data array must be 2 long.");
-        Bytes = new byte[data.Length];
         Array.Copy(data, Bytes, data.Length);
     }
 
@@ -140,15 +162,6 @@ public class Enemy<T> where T : Enum
     }
 
     /// <summary>
-    /// Access the enemy ID as its enum representation
-    /// </summary>
-    public T Id
-    {
-        get => (T)Enum.ToObject(typeof(T), Bytes[1] & 0b00111111);
-        set { Bytes[1] = (byte)(Bytes[1] & 0b11000000 | Convert.ToByte(value) & 0b00111111); }
-    }
-
-    /// <summary>
     /// Access the enemy ID as a byte
     /// </summary>
     public byte IdByte
@@ -157,12 +170,31 @@ public class Enemy<T> where T : Enum
         set { Bytes[1] = (byte)(Bytes[1] & 0b11000000 | value & 0b00111111); }
     }
 
+    protected virtual string IdString => $"0x{IdByte:X2}";
+
     public string DebugString()
     {
         var bytes = Convert.ToHexString(Bytes);
-        var idString = $"{Id}";
-        return $"{bytes,-4}  {X,2},{Y,2}  {idString}";
+        return $"{bytes,-4}  {X,2},{Y,2}  {IdString}";
     }
+}
+
+/// <summary>Interprets the enemy ID as <typeparamref name="T"/> and checks which shuffle pools it belongs to.</summary>
+public class Enemy<T> : EnemyEntry where T : Enum
+{
+    public Enemy() { }
+    public Enemy(byte[] data) : base(data) { }
+
+    /// <summary>
+    /// Access the enemy ID as its enum representation
+    /// </summary>
+    public T Id
+    {
+        get => (T)Enum.ToObject(typeof(T), IdByte);
+        set => IdByte = Convert.ToByte(value);
+    }
+
+    protected override string IdString => Id.ToString();
 
     /// <summary>
     /// Is this a shufflable small enemy? EnemiesPalace125 and EnemiesPalace346 IDs may be mixed.
@@ -272,5 +304,16 @@ public class Enemy<T> where T : Enum
             default:
                 throw new NotImplementedException();
         }
+    }
+
+    public bool IsStrikeForJarLike()
+    {
+        return Id switch
+        {
+            EnemiesPalace125.STRIKE_FOR_RED_JAR => true,
+            EnemiesPalace346.STRIKE_FOR_RED_JAR_OR_IRON_KNUCKLE => true,
+            EnemiesGreatPalace.STRIKE_FOR_RED_JAR_OR_FOKKA => true,
+            _ => false,
+        };
     }
 }

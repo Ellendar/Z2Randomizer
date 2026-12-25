@@ -1,23 +1,27 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:themes="clr-namespace:Material.Styles.Themes;assembly=Material.Styles"
              xmlns:local="using:CrossPlatformUI"
              xmlns:converters="using:CrossPlatformUI.Converters"
              xmlns:dialogHostAvalonia="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
-             xmlns:avalonia="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
-             xmlns:controls="clr-namespace:Material.Styles.Controls;assembly=Material.Styles"
              xmlns:behaviors="clr-namespace:CrossPlatformUI.Behaviors"
+             xmlns:z="using:CrossPlatformUI.Controls"
              x:Class="CrossPlatformUI.App">
              <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
     <Application.Styles>
-        <themes:MaterialTheme />
-        <avalonia:MaterialIconStyles />
         <dialogHostAvalonia:DialogHostStyles />
+        <StyleInclude Source="avares://CrossPlatformUI/Controls/Z2Dialogs.axaml" />
 
-        <Style Selector="TabItem">
-            <Setter Property="MinWidth" Value="78" />
+        <!-- Apply the shared presenter theme to view subclasses. -->
+        <Style Selector=":is(UserControl)">
+            <Setter Property="Theme" Value="{DynamicResource {x:Type UserControl}}" />
         </Style>
+        <Style Selector=":is(TextBox)">
+            <Setter Property="ContextFlyout" Value="{DynamicResource Z2TextContextFlyout}" />
+            <Style Selector="^:touch-mode">
+                <Setter Property="ContextFlyout" Value="{DynamicResource Z2TouchTextContextFlyout}" />
+            </Style>
+        </Style>
+
 
         <Style Selector="StackPanel">
             <Setter Property="Margin" Value="15, 8" />
@@ -38,8 +42,29 @@
         <Style Selector="Separator">
             <Setter Property="Margin" Value="0 10" />
         </Style>
-        
-        <Style Selector="CheckBox">
+
+        <Style Selector="TextBlock.SectionHeader, TextBlock.SectionCaption">
+            <Setter Property="FontSize" Value="{DynamicResource Z2SectionFontSize}"/>
+            <Setter Property="FontStyle" Value="{DynamicResource Z2SectionFontStyle}"/>
+            <Setter Property="FontWeight" Value="{DynamicResource Z2SectionFontWeight}"/>
+        </Style>
+        <Style Selector="TextBlock.SectionHeader">
+            <Setter Property="Margin" Value="0,12,0,4"/>
+            <Setter Property="Opacity" Value="0.85"/>
+        </Style>
+        <Style Selector="TextBlock.SectionCaption">
+            <Setter Property="FontStyle" Value="{DynamicResource Z2SectionCaptionFontStyle}"/>
+            <Setter Property="FontWeight" Value="{DynamicResource Z2SectionCaptionFontWeight}"/>
+            <Setter Property="FontSize" Value="{DynamicResource Z2SectionCaptionFontSize}"/>
+            <Setter Property="Margin" Value="17,12,0,-2"/>
+        </Style>
+
+        <Style Selector="HyperlinkButton.WikiLink">
+            <Setter Property="Foreground" Value="{DynamicResource Z2WikiLinkBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style Selector="CheckBox, z|Z2CheckBox">
             <!-- Force the entire checkbox to be "clickable" and not just the pixels that the text covers -->
             <Setter Property="Background" Value="Transparent"/>
             <!-- By default the checkbox stretched to fill the container, which made way too much clickable, so
@@ -48,58 +73,11 @@
             <Setter Property="Padding" Value="0,4,0,4"/>
             <Setter Property="Margin" Value="14,4,4,4"/>
         </Style>
-        <Style Selector="CheckBox /template/ Border#PART_RootBorder">
-            <Setter Property="CornerRadius" Value="3" />
+        <Style Selector="NumericUpDown.DifficultyOnly, z|Z2NumericUpDown.DifficultyOnly">
+            <Setter Property="Background" Value="{DynamicResource Z2DifficultyHighlightBrush}" />
         </Style>
 
-        <Style Selector="CheckBox.DifficultyOnly">
-            <Setter Property="Background" Value="#803376FF" />
-        </Style>
-
-        <Style Selector="ComboBox.DifficultyOnly /template/ Border#PART_Border">
-            <Setter Property="Background" Value="#803376FF" />
-        </Style>
-        <!-- Move ComboBox label up a bit so it looks ok when the ComboBox has a background color -->
-        <Style Selector="ComboBox.DifficultyOnly:not(ComboBox.DifficultyOnly[SelectedIndex=-1]) /template/ Border#watermarkRoot">
-            <Setter Property="Margin" Value="18,-15,0,0" />
-        </Style>
-        <Style Selector="ComboBox.DifficultyOnly:not(ComboBox.DifficultyOnly[SelectedIndex=-1]) /template/ TextBlock#floatingWatermark">
-            <Setter Property="Margin" Value="0,0,0,0" />
-        </Style>
-
-        <Style Selector="NumericUpDown.DifficultyOnly">
-            <Setter Property="Background" Value="#803376FF" />
-        </Style>
-
-        <!-- Indeterminate state -->
-        <Style Selector="CheckBox">
-            <Style Selector="^:indeterminate /template/ Path#Graphic">
-                
-                <!-- Question Mark SVG data. The top line is the actual ? shape, the second line is the bounding box -->
-                <!-- If the avalonia material style changes for the bounding box, find it and update it here. Its probably -->
-                <!-- gonna be somewhere around here: https://github.com/AvaloniaCommunity/Material.Avalonia/blob/8d272f3c61be4f77674731c2bf0186ec1d7923ce/Material.Styles/Resources/Themes/CheckBox.axaml#L72-L78 -->
-                <Setter Property="Data"
-                        Value="
-                        m 10.4794,13.821542 q 0,-0.98651 0.355144,-1.657337 0.355144,-0.690557 1.361384,-1.400844 0.710287,-0.493255 1.065431,-0.8483983 0.355143,-0.3551436 0.473524,-0.6708268 0.138112,-0.3354134 0.138112,-0.7300174 0,-0.6116362 -0.473525,-0.9470496 -0.453795,-0.3354134 -1.262733,-0.3354134 -0.828668,0 -1.657337,0.2564926 -0.8089379,0.2564926 -1.6573364,0.690557 L 7.776363,6.0281133 Q 8.7431428,5.4953979 9.8677641,5.1599845 10.992386,4.8245711 12.334039,4.8245711 q 2.071671,0 3.196292,0.9470496 1.144352,0.9470496 1.144352,2.5451958 0,1.2035422 -0.572176,2.0322105 -0.572176,0.828668 -1.736257,1.657337 -0.611636,0.434064 -0.94705,0.769478 -0.335413,0.315683 -0.473525,0.611636 -0.118381,0.295953 -0.118381,0.710287 v 0.434064 H 10.4794 Z m -0.414334,3.90658 q 0,-0.907589 0.493255,-1.282463 0.493255,-0.374874 1.223273,-0.374874 0.670826,0 1.164081,0.374874 0.512986,0.374874 0.512986,1.282463 0,0.868129 -0.512986,1.262733 -0.493255,0.374873 -1.164081,0.374873 -0.730018,0 -1.223273,-0.374873 -0.493255,-0.394604 -0.493255,-1.262733 z
-                        M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z
-                        " />
-                <Setter Property="Fill" Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(assists:SelectionControlAssist.InnerForeground)}" />
-            </Style>
-            <!-- Show disabled checkboxes as unchecked by default -->
-            <Style Selector="^:disabled /template/ Path#Graphic">
-                <Setter Property="Data"
-                        Value="M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,5V19H5V5H19Z" />
-                <Setter Property="Fill" Value="{DynamicResource MaterialCheckBoxDisabledBrush}" />
-            </Style>
-            <!-- Class DisabledMeansChecked means we display it as disabled + checked -->
-            <Style Selector="^.DisabledMeansChecked:disabled /template/ Path#Graphic">
-                <Setter Property="Data"
-                        Value="M10,17L5,12L6.41,10.58L10,14.17L17.59,6.58L19,8M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z" />
-                <Setter Property="Fill" Value="{DynamicResource MaterialCheckBoxDisabledBrush}" />
-            </Style>
-        </Style>
-
-        <Style Selector="ComboBox">
+        <Style Selector="ComboBox, z|Z2ComboBox">
             <Setter Property="Height" Value="76"/>
             <Setter Property="Margin" Value="0 0 0 4"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -107,8 +85,30 @@
             <Setter Property="MaxDropDownHeight" Value="500"/>
         </Style>
 
+        <!-- Mixed field rows share outline bounds; labels keep their own placement. -->
+        <Style Selector="Grid.AlignedFields > z|Z2ComboBox, Grid.AlignedFields > z|Z2NumericUpDown">
+            <Setter Property="Height" Value="80" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="Grid.AlignedFields > z|Z2ComboBox /template/ StackPanel#FieldLayout">
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="Grid.AlignedFields > z|Z2ComboBox /template/ Grid#FieldContainer">
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="Grid.AlignedFields > z|Z2ComboBox /template/ Grid#FieldRoot">
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Setter Property="Height" Value="52" />
+        </Style>
+        <Style Selector="Grid.AlignedFields > z|Z2NumericUpDown /template/ Border#FieldBorder">
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Setter Property="Height" Value="52" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+
         <!-- Add a default behavior to all of the comboboxes to let the scroll with the mouse wheel -->
-        <Style Selector="ComboBox">
+        <Style Selector="ComboBox, z|Z2ComboBox, z|Z2SelectionBox">
             <Setter Property="(Interaction.Behaviors)">
                 <BehaviorCollectionTemplate>
                     <BehaviorCollection>
@@ -117,19 +117,7 @@
                 </BehaviorCollectionTemplate>
             </Setter>
         </Style>
-        <Style Selector="ComboBox:disabled /template/ Border#PART_Border">
-            <Setter Property="BorderBrush" Value="#60808080" />
-        </Style>
-        <Style Selector="ComboBox:disabled:not(ComboBox[SelectedIndex=-1]) /template/ TextBlock#floatingWatermark">
-            <Setter Property="Foreground" Value="#90808080" />
-        </Style>
-        <Style Selector="ComboBox:disabled /template/ ContentPresenter#contentPresenter">
-            <Setter Property="Opacity" Value="0" />
-        </Style>
-        <Style Selector="ComboBox:disabled /template/ Path#arrow">
-            <Setter Property="Opacity" Value="0" />
-        </Style>
-        <Style Selector="NumericUpDown">
+        <Style Selector="NumericUpDown, z|Z2NumericUpDown">
             <Setter Property="(Interaction.Behaviors)">
                 <BehaviorCollectionTemplate>
                     <BehaviorCollection>
@@ -139,14 +127,29 @@
             </Setter>
         </Style>
 
-        <Style Selector="TextBox#FlagInputTextBox /template/ controls|MaterialUnderline#PART_Underline">
-            <Setter Property="IdleBrush" Value="{Binding $parent[TextBox].BorderBrush}"/>
-            <Setter Property="ActiveBrush" Value="{Binding $parent[TextBox].BorderBrush}"/>
-        </Style>
     </Application.Styles>
   <Application.Resources>
-    <converters:SumOfValuesLessThanConverter x:Key="SumOfValuesLessThanConverter"/>
-
-    <SolidColorBrush x:Key="BorderColorBrush" Color="#969696" />
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2Application.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2Button.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2CheckBox.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2ComboBox.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2Content.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2FileChooser.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2Hyperlink.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2Menu.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2NumericUpDown.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2Presets.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2Tabs.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2TextBox.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2TextEditing.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2Scrolling.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Controls/Z2WindowDecorations.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/AppPalette.axaml" />
+        <ResourceInclude Source="avares://CrossPlatformUI/Typography.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <converters:SumOfValuesLessThanConverter x:Key="SumOfValuesLessThanConverter"/>
+    </ResourceDictionary>
   </Application.Resources>
 </Application>

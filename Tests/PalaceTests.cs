@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Z2Randomizer.RandomizerCore;
 using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
 namespace Z2Randomizer.Tests;
 
@@ -8,14 +9,14 @@ namespace Z2Randomizer.Tests;
 public class PalaceTests
 {
     private static readonly (PalaceLengthOption Option, bool VanillaPool, int[] Min, int[] Max)[] EXPECTED_LENGTHS = [
-        (PalaceLengthOption.SHORT, true,   [11, 16, 10, 19, 23, 20, 31], [12, 16, 13, 19, 23, 20, 37]),
-        (PalaceLengthOption.MEDIUM, true,  [11, 16, 10, 19, 23, 20, 33], [14, 18, 14, 19, 23, 21, 45]),
+        (PalaceLengthOption.SHORT, true,   [11, 16, 10, 19, 23, 20, 31], [11, 16, 12, 19, 23, 20, 36]),
+        (PalaceLengthOption.MEDIUM, true,  [11, 16, 10, 19, 23, 20, 33], [13, 17, 13, 19, 23, 20, 44]),
         (PalaceLengthOption.FULL, true,    [14, 21, 15, 21, 28, 27, 55], [14, 21, 15, 21, 28, 27, 55]),
         (PalaceLengthOption.RANDOM, true,  [11, 16, 10, 19, 23, 20, 31], [14, 21, 15, 21, 28, 27, 55]),
-        (PalaceLengthOption.SHORT, false,  [9, 10, 9, 10, 12, 12, 28],   [12, 15, 13, 15, 17, 17, 37]),
-        (PalaceLengthOption.MEDIUM, false, [10, 13, 10, 13, 16, 15, 33], [14, 18, 14, 18, 22, 21, 45]),
-        (PalaceLengthOption.FULL, false,   [12, 18, 13, 18, 24, 23, 47], [17, 25, 18, 25, 21, 20, 61]),
-        (PalaceLengthOption.RANDOM, false, [8, 10, 8, 10, 14, 14, 28],   [17, 25, 18, 25, 21, 20, 61]),
+        (PalaceLengthOption.SHORT, false,  [9, 10, 9, 10, 12, 12, 28],   [11, 14, 12, 14, 16, 16, 36]),
+        (PalaceLengthOption.MEDIUM, false, [10, 13, 10, 13, 16, 15, 33], [13, 17, 13, 17, 21, 20, 44]),
+        (PalaceLengthOption.FULL, false,   [12, 18, 13, 18, 24, 23, 47], [16, 24, 17, 24, 23, 22, 61]),
+        (PalaceLengthOption.RANDOM, false, [8, 10, 8, 10, 14, 14, 28],   [16, 24, 17, 24, 23, 22, 61]),
     ];
 
     [TestMethod]
@@ -59,11 +60,87 @@ public class PalaceTests
 
     private static RandomizerProperties ReachabilityProps(bool dropsMayBypassBosses = false, bool tBirdRequired = false) => new()
     {
+        KeyLogic = KeyLogicOption.FAIRY_OR_MAGICKEY,
         DropsMayBypassBosses = dropsMayBypassBosses,
         RequireTbird = tBirdRequired,
     };
 
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(3)]
+    [DataRow(4)]
+    public void WriteConnections_KeepsRightExitSeparateFromElevators(int pageCount)
+    {
+        var palace = new Palace(1, false);
+        var center = AddRoom(palace, 0, 0, "Center", hasLeftExit: true, hasDownExit: true, hasUpExit: true, hasRightExit: true);
+        center.SideView[1] = (byte)((pageCount - 1) << 5);
+        var left = AddRoom(palace, -1, 0, "Left", hasRightExit: true);
+        var down = AddRoom(palace, 0, -1, "Down", hasUpExit: true);
+        var up = AddRoom(palace, 0, 1, "Up", hasDownExit: true);
+        var right = AddRoom(palace, 1, 0, "Right", hasLeftExit: true);
+        for (byte map = 0; map < palace.AllRooms.Count; map++)
+        {
+            palace.AllRooms[map].FinalPalaceNumber = 1;
+            palace.AllRooms[map].Map = map;
+        }
+        center.Left = left;
+        center.Down = down;
+        center.Up = up;
+        center.Right = right;
+        right.Left = center;
+
+        var rom = new ROM(new byte[VanillaRom.Size]);
+        PalaceRoomRomWriter.WriteConnections(palace.AllRooms, rom);
+
+        byte[] ReadSlots(Room room) =>
+            rom.GetBytes(RomMap.GetPalaceConnectionAddress(PalaceGrouping.Palace125, room.Map), 4);
+
+        ReadSlots(center).Should().Equal(7, 8, 12, 16);
+        ReadSlots(right).Should().Equal((byte)(pageCount - 1), 0xFC, 0xFC, 0xFC);
+    }
+
+    [TestMethod]
+    [DataRow(false, false)]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    [DataRow(true, true)]
+    public void WriteConnections_FillsMiddleDropSlotsWithoutOverwritingUpElevator(bool linkedDrop, bool hasUpExit)
+    {
+        var palace = new Palace(1, false);
+        var room = AddRoom(palace, 0, 0, "Room", hasDrop: !linkedDrop, hasDownExit: !linkedDrop, hasUpExit: hasUpExit);
+        var dropZone = AddRoom(palace, 0, -1, "Landing", hasRightExit: true, isDropZone: true);
+        dropZone.Map = 1;
+        if (hasUpExit)
+        {
+            room.Up = AddRoom(palace, 0, 1, "Upstairs", hasDownExit: true);
+            room.Up.Map = 2;
+        }
+        if (linkedDrop)
+        {
+            var linked = AddRoom(palace, 0, 0, "Linked drop", hasDrop: true, hasDownExit: true);
+            linked.Enabled = false;
+            linked.Down = dropZone;
+            room.LinkedRoomName = linked.Name;
+            room.LinkedRoom = linked;
+            palace.MergeLinkedRooms();
+        }
+        else
+        {
+            room.Down = dropZone;
+        }
+        foreach (var placed in palace.AllRooms) { placed.FinalPalaceNumber = 1; }
+
+        var rom = new ROM(new byte[VanillaRom.Size]);
+        PalaceRoomRomWriter.WriteConnections(palace.AllRooms, rom);
+
+        byte[] slots = rom.GetBytes(RomMap.GetPalaceConnectionAddress(PalaceGrouping.Palace125, room.Map), 4);
+        slots.Should().Equal(0xFC, 4, hasUpExit ? (byte)8 : (byte)4, 0xFC);
+    }
+
     #region Drop bypasses boss
+
+    // The test layouts put their elevator connectors on the first page.
+    private static byte[] SideviewWithElevator() => [0x06, 0x60, 0x88, 0x08, 0xF7, 0x54];
 
     private static Room AddRoom(
     Palace palace, int x, int y, string name,
@@ -80,15 +157,16 @@ public class PalaceTests
             Enabled = true,
             IsEntrance = isEntrance,
             HasItem = hasItem,
-            HasBoss = hasBoss,
+            Boss = isThunderBirdRoom ? Boss.THUNDERBIRD : hasBoss ? Boss.HORSEHEAD : Boss.NONE,
             IsBossRoom = isBossRoom,
-            IsThunderBirdRoom = isThunderBirdRoom,
             HasDrop = hasDrop,
             IsDropZone = isDropZone,
             coords = new(x, y),
-            SideView = [0x04, 0x60, 0x00, 0x08],
+            SideView = hasUpExit || (hasDownExit && !hasDrop)
+                ? SideviewWithElevator()
+                : [0x04, 0x60, 0x00, 0x08],
             Enemies = [0x01],
-            ItemGetBits = [0x0F],
+            ItemPresenceBits = [0x0F],
             Connections = BuildConnections(hasLeftExit, hasRightExit, hasUpExit, hasDownExit),
         };
         room.OnDeserialized();
@@ -237,6 +315,8 @@ public class PalaceTests
         var H = palace.AllRooms.First(room => room.Name == "H");
         D.SetConnections(BuildConnections(hasLeftExit: true, hasRightExit: true, hasDownExit: true));
         H.SetConnections(BuildConnections(hasLeftExit: true, hasRightExit: true, hasUpExit: true));
+        D.SideView = SideviewWithElevator();
+        H.SideView = SideviewWithElevator();
         ShapeFirstCoordinatePalaceGenerator.ConnectRooms(palace).Wait();
         return palace;
     }
@@ -256,6 +336,8 @@ public class PalaceTests
         var J = palace.AllRooms.First(room => room.Name == "J");
         I.SetConnections(BuildConnections(hasLeftExit: true, hasDownExit: true));
         J.SetConnections(BuildConnections(hasLeftExit: true, hasUpExit: true));
+        I.SideView = SideviewWithElevator();
+        J.SideView = SideviewWithElevator();
         ShapeFirstCoordinatePalaceGenerator.ConnectRooms(palace).Wait();
         return palace;
     }
@@ -332,39 +414,28 @@ public class PalaceTests
         return palace;
     }
 
-    // Palace 7 only. When tbirdGates, the Thunderbird room sits between the entrance and the
-    // final boss; otherwise it hangs off a side branch and the boss is reachable without it.
-    // The miniboss hangs above the final boss in both cases, past the Thunderbird either way.
+    //   Thunderbird gates Dark Link     Thunderbird not required
     //
-    // tbirdGates:
-    //
-    //        b
-    //        |
-    //   E--T--B
-    //
-    // side branch:
-    //
-    //     b
-    //     |
-    //   E--B
-    //   |
-    //   T
+    //   E                               E
+    //   |                               |
+    //   A--T--B                         A--B
+    //                                   |
+    //                                   C--T
     private static Palace BuildThunderbirdGatePalace(bool tbirdGates)
     {
         Palace palace = new(7, false);
+        AddRoom(palace, 0, 0, "Entrance", isEntrance: true, hasDownExit: true);
+        AddRoom(palace, 0, -1, "A", hasUpExit: true, hasRightExit: true, hasDownExit: !tbirdGates);
         if (tbirdGates)
         {
-            AddRoom(palace, 0, 1, "Entrance", isEntrance: true, hasRightExit: true);
-            AddRoom(palace, 1, 1, "T", isThunderBirdRoom: true, hasLeftExit: true, hasRightExit: true);
-            AddRoom(palace, 2, 1, "B", hasBoss: true, isBossRoom: true, hasLeftExit: true, hasUpExit: true);
-            AddRoom(palace, 2, 2, "b", hasBoss: true, hasDownExit: true);
+            AddRoom(palace, 1, -1, "T", isThunderBirdRoom: true, hasLeftExit: true, hasRightExit: true);
+            AddRoom(palace, 2, -1, "B", hasBoss: true, isBossRoom: true, hasLeftExit: true);
         }
         else
         {
-            AddRoom(palace, 0, 1, "Entrance", isEntrance: true, hasRightExit: true, hasDownExit: true);
-            AddRoom(palace, 1, 1, "B", hasBoss: true, isBossRoom: true, hasLeftExit: true, hasUpExit: true);
-            AddRoom(palace, 1, 2, "b", hasBoss: true, hasDownExit: true);
-            AddRoom(palace, 0, 0, "T", isThunderBirdRoom: true, hasUpExit: true);
+            AddRoom(palace, 1, -1, "B", hasBoss: true, isBossRoom: true, hasLeftExit: true);
+            AddRoom(palace, 0, -2, "C", hasUpExit: true, hasRightExit: true);
+            AddRoom(palace, 1, -2, "T", isThunderBirdRoom: true, hasLeftExit: true);
         }
         ShapeFirstCoordinatePalaceGenerator.ConnectRooms(palace).Wait();
         return palace;

@@ -8,12 +8,24 @@ using Z2Randomizer.RandomizerCore.Enemy;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+
+/// <summary>Builds a mirrored palace from a random walk along the center and right side.</summary>
+/// <remarks>
+/// The walk favors horizontal steps and increases the chance of drops. The
+/// generator reflects the right-hand coordinates and exits across the center
+/// column. During room placement, it pairs mirrored rooms on the left with
+/// their original versions on the right where possible.
+/// </remarks>
 public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
 {
+    private const float DROP_CHANCE = 0.3f;
+    private readonly float? MINI_BOSS_CHANCE = 0.2f;
+    private const float MIN_EFFECTIVE_PALACE = 1.0f;
     private static readonly TableWeightedRandom<int> WeightedRandomDirections = new([
-        (0, 8),  // left
-        (1, 3),  // down
-        (2, 3),  // up
+        (0, 14),  // left
+        (1, 6),  // down
+        (2, 6),  // up
         (3, 8),  // right
     ]);
 
@@ -55,6 +67,7 @@ public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
         return palaceShape;
     }
 
+    /// build the shape of the right side only - don't allow expanding left of center
     protected override bool CanExpandTo(Coord currentCoord, Coord nextCoord, Room entrance)
     {
         return !(nextCoord == Coord.Uninitialized
@@ -96,8 +109,16 @@ public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
         }
 
         int palaceSize = palaceShape.Count;
-        int centerRooms = palaceShape.Count(pair => pair.Key.X == 0);
-        if (centerRooms * 3.5 > palaceSize)
+        var centerRooms = palaceShape.Where(pair => pair.Key.X == 0);
+        int centerRoomCount = centerRooms.Count();
+        if (centerRoomCount * 2 > palaceSize)
+        {
+            return false;
+        }
+
+        var center4Ways = centerRooms.Where(pair => pair.Value == RoomExitType.FOUR_WAY);
+        int center4WayCount = center4Ways.Count();
+        if (center4WayCount > 0)
         {
             return false;
         }
@@ -106,14 +127,20 @@ public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
         var verticalCount = shapeCounts.GetValueOrDefault(RoomExitType.VERTICAL_PASSTHROUGH, 0);
         //var fourwayCount = shapeCounts.GetValueOrDefault(RoomExitType.FOUR_WAY, 0);
         // disallow too many vertical rooms
-        if (verticalCount * 6 > palaceSize)
+        if (verticalCount * 7 > palaceSize)
         {
             return false;
         }
 
         // pretty strong effective palace check to force boss and items to be spread out
-        return VanillaWeightedPalaceGenerator.EffectivePalaceCheck(palace, palaceShape, palaceSize, 2.0);
+        return VanillaWeightedPalaceGenerator.EffectivePalaceCheck(palace, palaceShape, palaceSize, MIN_EFFECTIVE_PALACE);
     }
+
+    protected override float GetDropChance() => DROP_CHANCE;
+
+    // Since minibosses are mirrored and duplicated, we only allow one miniboss placement per palace.
+    protected override float? GetMiniBossChance(Palace palace)
+        => palace.AllRooms.Any(room => room.Boss != Boss.NONE && !room.IsBossRoom) ? 0f : MINI_BOSS_CHANCE;
 
     protected override List<Room> GetNormalRoomsForExitType(RoomPool roomPool, Coord roomCoords, RoomExitType roomExitType)
     {
@@ -139,17 +166,19 @@ public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
 
         if (x < 0) // left-side (will be populated before right-side in the sequence)
         {
-            var mirrorableCandidates = shuffledRoomCandidates.Where(room => room.CanBeMirrored()).ToList();
+            var mirrorableCandidates = shuffledRoomCandidates.Where(room =>
+                room.CanBeMirrored() && (room.LinkedRoomName is not { } companionName ||
+                                         rooms.LinkedRooms[companionName].CanBeMirrored()))
+                .ToList();
             Room? unmirrored = base.SelectRoomForCoord(palace, rooms, roomPool, palaceShape, roomCoords, dropZone, mirrorableCandidates);
             if (unmirrored == null) { return null; }
-            // merge room pre-mirror (relying on LinkedRoomFitInShape doing its job)
-            if (unmirrored.LinkedRoomName != null)
+            Room mirrored = unmirrored.Mirror<PalaceObject, EnemiesPalace125>();
+            // Mirror each segment individually
+            if (unmirrored.LinkedRoomName is { } linkedName)
             {
-                Room linkedRoom = rooms.LinkedRooms[unmirrored.LinkedRoomName];
-                unmirrored = unmirrored.Merge(new Room(linkedRoom));
+                mirrored.LinkedRoom = rooms.LinkedRooms[linkedName].Mirror<PalaceObject, EnemiesPalace125>();
             }
-
-            return unmirrored?.Mirror<PalaceObject, EnemiesPalace125>();
+            return mirrored;
         }
 
         // right-side
@@ -159,11 +188,12 @@ public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
         if (mirrorRoom != null && mirrorRoom.CanBeMirrored())
         {
             Room? unmirrored = rooms.NormalRooms.SingleOrDefault(room => room.Name == mirrorRoom.Name);
-            //Stubs don't have a mirror in the pool, but their mirror is itself.
-            //
+            // Elevator stubs face the same direction on both sides. Let shape filling
+            // pick the opposite-facing fallback for a horizontal stub.
             if (unmirrored == null && mirrorRoom.IsStub)
             {
-                unmirrored = mirrorRoom;
+                var exitType = mirrorRoom.CategorizeExits();
+                return exitType is RoomExitType.DEADEND_EXIT_UP or RoomExitType.DEADEND_EXIT_DOWN ? mirrorRoom : null;
             }
             Debug.Assert(unmirrored != null);
             // I don't think merging linked rooms here is needed
@@ -173,5 +203,13 @@ public class MirrorPalaceGenerator : RandomWalkCoordinatePalaceGenerator
         {
             return base.SelectRoomForCoord(palace, rooms, roomPool, palaceShape, roomCoords, dropZone, nonLinkedCandidates);
         }
+    }
+
+    public override bool AllReachable(RandomizerProperties props, Palace palace)
+    {
+        return palace.AllReachable(
+            props,
+            allowMiniBossEnterGoingLeft: true,
+            allowFinalBossEnterGoingLeft: false);
     }
 }

@@ -2,7 +2,8 @@
 
 .segment "PRG0"
 
-; Update the magic table to point to an rts (why is this needed???)
+; Update the magic table to point to an rts
+; (Unlike the Fire spell, the Dash spell executes no code when cast)
 .org $8e50
   .word ($9814)
 
@@ -25,3 +26,30 @@ ReplaceFireWithDashSpell:
   rts
 @SecondaryVelocityTable:
 .byte $30, $d0
+
+
+; Patch Fairy movement in a similar fashion
+.if FasterDashFairy
+.org $931e
+  jsr GetFairyHorizontalVelocity
+
+.reloc
+GetFairyHorizontalVelocity:
+  lda $076f          ; Current magic state
+  and #$10
+  beq @Done          ; fire bit is not set
+  tya
+@CheckRight:
+  ror
+  bcc @CheckLeft     ; right is not pressed
+  lda #$28           ; fairy right velocity
+  rts
+@CheckLeft:
+  ror
+  bcc @Done          ; left is not pressed
+  lda #$d8           ; fairy left velcocity
+  rts
+@Done:
+  lda $92aa,y        ; load original value
+  rts
+.endif ; FasterDashFairy

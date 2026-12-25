@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 
 namespace Z2Randomizer.RandomizerCore.Enemy;
 
@@ -112,7 +113,7 @@ public class Enemies
         EnemiesPalace125.TINSUIT_GENERATOR,
         EnemiesPalace125.BAGO_BAGO_GENERATOR,
         EnemiesPalace125.WOLF_HEAD_GENERATOR,
-        EnemiesPalace125.BLUE_DRAGON_HEAD_GENERATOR,
+        EnemiesPalace125.BLUE_DRAGON_HEAD_GENERATOR_P125,
     ];
     public static GroupedEnemies<EnemiesPalace125> GroupedPalace125Enemies = new(Palace125SmallEnemies, Palace125LargeEnemies, Palace125FlyingEnemies, Palace125Generators);
 
@@ -326,11 +327,12 @@ public enum EnemiesTown
 }
 
 /// <summary>
-/// IDs that are shared in palace 1-6
-/// 
-/// It's a class of constants and not an enum, so that
-/// EnemiesRegularPalace.Fairy == EnemiesPalace125.Fairy is true.
+/// Defines enemy IDs shared by regular palaces.
 /// </summary>
+/// <remarks>
+/// The numeric constants can be compared with the encoded IDs from either
+/// regular-palace enemy group.
+/// </remarks>
 public static class EnemiesRegularPalaceShared
 {
     public const int FAIRY = 0x00;
@@ -362,6 +364,24 @@ public static class EnemiesRegularPalaceShared
     public const int WOLF_HEAD = 0x1C;
     public const int RED_STALFOS = 0x1F; // close enough
     public const int BLUE_STALFOS = 0x23; // close enough
+
+    internal static byte MirrorId(byte id) => id switch
+    {
+        ENERGY_BALL_SHOOTER_DOWN_LEFT => ENERGY_BALL_SHOOTER_DOWN_RIGHT,
+        ENERGY_BALL_SHOOTER_DOWN_RIGHT => ENERGY_BALL_SHOOTER_DOWN_LEFT,
+        _ => id,
+    };
+
+    internal static string? MirrorName(string? name)
+    {
+        if (!Enum.TryParse<EnemiesPalace125>(name, out var id) || name != Enum.GetName(id))
+        {
+            return name;
+        }
+
+        var mirrored = (EnemiesPalace125)MirrorId((byte)id);
+        return mirrored == id ? name : Enum.GetName(mirrored);
+    }
 }
 
 /// <summary>
@@ -395,7 +415,7 @@ public enum EnemiesPalace125
     ORANGE_MOA = 0x07,
     FALLING_BLOCK_GENERATOR = 0x08,
     SINGLE_FALLING_BLOCK = 0x09,
-    BLUE_DRAGON_HEAD_GENERATOR = 0x0A,
+    BLUE_DRAGON_HEAD_GENERATOR_P125 = 0x0A,
     TINSUIT_GENERATOR = 0x0B,
     TINSUIT = 0x0C,
     DRIPPER = 0x0D,

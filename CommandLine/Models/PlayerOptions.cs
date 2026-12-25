@@ -27,6 +27,8 @@ namespace Z2Randomizer.CommandLine.Models
 
         public bool ChangeItemSprites { get; set; }
 
+        public bool ChangeEnemySprites { get; set; }
+
         [JsonConverter(typeof(StringEnumConverter))]
         public NesColor TunicColor { get; set; }
 

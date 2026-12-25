@@ -2,18 +2,18 @@
              xmlns:rxui="http://reactiveui.net"
              xmlns:app="clr-namespace:CrossPlatformUI"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:CrossPlatformUI.ViewModels"
              xmlns:dialogHost="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
              xmlns:views="clr-namespace:CrossPlatformUI.Views"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             Design.Width="{x:Static ui:MainWindowSize.DefaultWidth}"
+             Design.Height="{x:Static ui:MainWindowSize.DefaultHeight}"
              x:Class="CrossPlatformUI.Views.MainView"
              x:DataType="vm:MainViewModel">
     <dialogHost:DialogHost Identifier="BaseDialog" CloseOnClickAway="False">
         <dialogHost:DialogHost.IsOpen>
             <MultiBinding Converter="{x:Static BoolConverters.Or}">
                 <Binding Path="GenerateRomDialogOpen"/>
+                <Binding Path="RoomDiagnostics.IsOpen"/>
                 <Binding Path="SaveNewPresetDialogOpen"/>
                 <Binding Path="RemovePresetDialogOpen"/>
                 <Binding Path="UpdatePresetDialogOpen"/>
@@ -21,6 +21,9 @@
         </dialogHost:DialogHost.IsOpen>
         <dialogHost:DialogHost.DialogContent>
             <Grid>
+                <views:RoomDiagnosticsView IsVisible="{Binding $parent[dialogHost:DialogHost].((vm:MainViewModel)DataContext).RoomDiagnostics.IsOpen}"
+                                           MaxHeight="{Binding $parent[dialogHost:DialogHost].Bounds.Height, Converter={x:Static views:RoomDiagnosticsView.DialogHeightLimit}}"
+                                           DataContext="{Binding RoomDiagnostics}" />
                 <views:GenerateRomView
                     IsVisible="{Binding $parent[dialogHost:DialogHost].((vm:MainViewModel)DataContext).GenerateRomDialogOpen, Mode=TwoWay}"
                     MinHeight="200" MinWidth="400" DataContext="{Binding GenerateRomViewModel}"/>

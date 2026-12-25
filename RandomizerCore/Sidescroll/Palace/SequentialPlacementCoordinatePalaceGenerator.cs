@@ -7,6 +7,19 @@ using System.Threading.Tasks;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+
+/// <summary>Chooses and connects rooms as it builds the palace graph.</summary>
+/// <remarks>
+/// Starts at the entrance and tracks the open coordinates created by placed
+/// rooms. It picks a candidate from the room pool and tries it at the open
+/// coordinate with the most compatible neighboring exits. Each placement
+/// connects rooms and can open new coordinates for later placements.
+///
+/// Once the main layout is placed, the generator fills remaining open exits
+/// with dead-end rooms. It then uses <see cref="CoordinatePalaceGenerator"/>
+/// to place special rooms and check reachability.
+/// </remarks>
 public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGenerator
 {
     public static int[] dropFailureCounts = [0, 0, 0, 0, 0, 0, 0];
@@ -41,7 +54,7 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
         HashSet<RoomExitType> refilledTypes = [];
         roomPool = new(rooms);
         // var palaceGroup = Util.AsPalaceGrouping(palaceNumber);
-        Room entrance = new(roomPool.Entrances[r.Next(roomPool.Entrances.Count)])
+        Room entrance = new(roomPool.Entrances.SampleByPriority(r)!)
         {
             IsRoot = true,
             // PalaceGroup = palaceGroup
@@ -52,8 +65,12 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
         palace.Entrance = entrance;
         palace.AllRooms.Add(entrance);
 
+        HashSet<Room>? failedRooms = roomPool.NormalRooms.HasMixedPriorities() ? [] : null;
         stallCount = 0;
         openJunctionsCount = 0;
+        // After placing the entrance, grow the layout until the placed rooms plus open
+        // coordinates account for the target size. Fill any openings shared by multiple
+        // neighbors before handing the remaining openings to the dead-end capping loop.
         while (roomsByCoordinate.Count + openCoords.Count < this.roomCount || openJunctionsCount > 0)
         {
             //Stalled out, try again from the start
@@ -68,13 +85,15 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
                 }
                 return palace;
             }
-            Room? originalRoom = roomPool.NormalRooms.Sample(r);
+            // At least one coordinate is still open.
+            Room? originalRoom = roomPool.NormalRooms.SampleByPriority(r, failedRooms);
             if (originalRoom == null)
             {
                 palace.IsValid = false;
                 return palace;
             }
 
+            failedRooms?.Add(originalRoom);
             Room baseRoom = new(originalRoom);
             Room mergedRoom = baseRoom;
             //Update: Now we're just handling linked rooms like random walk does. Merge the rooms and treat them as a single room
@@ -113,6 +132,7 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
             if (UpdateRoom(mergedRoom))
             {
                 palace.AllRooms.Add(mergedRoom);
+                failedRooms?.Clear();
                 //Debug.WriteLineIf(debug == 78, palace.GetLayoutDebug(PalaceStyle.SEQUENTIAL, false));
                 if (duplicateProtection)
                 {
@@ -122,11 +142,10 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
         }
         //Debug.WriteLine(palace.GetLayoutDebug(PalaceStyle.SEQUENTIAL, false));
 
-        //close stubs
         roomsByExitType = roomPool.CategorizeNormalRoomExits();
 
-        //var openCoordsIter = openCoords.ToArray();
         List<Coord> orderedOpenCoords = openCoords.ToList().OrderBy(c => c.X).ThenBy(c => c.Y).ToList();
+        // The layout is large enough and has no open junctions. Dead-ends that remain will be capped.
         foreach (Coord openCoord in orderedOpenCoords)
         {
             var (x, y) = openCoord;
@@ -153,6 +172,7 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
             }
             else if (up is { HasDownExit: true })
             {
+                // If there's a drop remaining that needs a dead-end landing room, that is not allowed.
                 if (up.HasDrop)
                 {
                     exitType = RoomExitType.NO_ESCAPE;
@@ -179,7 +199,7 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
             do //while (placed == false)
             {
                 roomsByExitType.TryGetValue(exitType, out var possibleRooms);
-                Room? newRoom = possibleRooms?.Sample(r);
+                Room? newRoom = possibleRooms?.SampleByPriority(r);
                 if (newRoom == null)
                 {
                     roomPool.DefaultStubsByDirection.TryGetValue(exitType, out newRoom);
@@ -276,7 +296,6 @@ public class SequentialPlacementCoordinatePalaceGenerator : CoordinatePalaceGene
             throw new Exception("Generated palace has the incorrect number of rooms");
         }
 
-        palace.AllRooms.ForEach(i => i.PalaceNumber = palaceNumber);
         palace.IsValid = true;
         return palace;
     }

@@ -10,6 +10,7 @@
   "DisableHUDLag": true,
   "Sprite": "Link",
   "ChangeItemSprites": true,
+  "ChangeEnemySprites": true,
   "TunicColor": "Default",
   "SkinTone": "Default",
   "TunicOutlineColor": "Default",

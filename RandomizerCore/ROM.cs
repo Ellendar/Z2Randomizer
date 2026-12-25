@@ -21,12 +21,7 @@ public class ROM
     public const int PrgRomOffs = RomHdrSize;
     public const int PrgRomSize = 0x40000;
     public const int ChrRomOffset = RomHdrSize + PrgRomSize;
-    public const int ChrRomSize = 0x20000;
-    public const int RomSize = ChrRomOffset + ChrRomSize;
-
-    public const int VanillaPrgRomSize = 0x20000;
-    public const int VanillaChrRomOffs = RomHdrSize + VanillaPrgRomSize;
-    public const int VanillaRomSize = VanillaChrRomOffs + ChrRomSize;
+    public const int RomSize = ChrRomOffset + VanillaRom.ChrSize;
 
     public static readonly IReadOnlyList<int> FreeRomBanks = Enumerable.Range(0x10, 0xc).ToList();
 
@@ -138,7 +133,7 @@ public class ROM
             fs = new FileStream(filename, FileMode.Open, FileAccess.Read);
 
             BinaryReader br = new BinaryReader(fs, new ASCIIEncoding());
-            rawdata = ConvertData(br.ReadBytes(VanillaRomSize), expandRom);
+            rawdata = ConvertData(br.ReadBytes(VanillaRom.Size), expandRom);
 
         }
         catch (Exception err)
@@ -162,13 +157,13 @@ public class ROM
         if (!expandRom)
             return data;
 
-        Debug.Assert(data.Length == VanillaRomSize);
+        Debug.Assert(data.Length == VanillaRom.Size);
 
         // Expand the ROM from 128 KB PRG-ROM / 128 KB CHR-ROM to 256/128
         var newdata = new byte[RomSize];
 
-        Array.Copy(data, newdata, VanillaChrRomOffs);
-        Array.Copy(data, VanillaChrRomOffs, newdata, ChrRomOffset, ChrRomSize);
+        Array.Copy(data, newdata, VanillaRom.ChrOffset);
+        Array.Copy(data, VanillaRom.ChrOffset, newdata, ChrRomOffset, VanillaRom.ChrSize);
 
         return newdata;
     }
@@ -679,13 +674,13 @@ SAVE PRINCESS ZELDA...
         ChrRomOffset + 0x18840
     };
 
-    public void UpdateSprite(CharacterSprite charSprite, bool sanitize, bool changeItems)
+    public void UpdateSprite(CharacterSprite charSprite, bool sanitize, bool changeItems, bool changeEnemies = true)
     {
         if (charSprite.Patch != null)
         {
             if (sanitize)
             {
-                SpritePatcher.PatchSpriteSanitized(rawdata, charSprite.Patch, true, changeItems);
+                SpritePatcher.PatchSpriteSanitized(rawdata, charSprite.Patch, true, changeItems, changeEnemies);
             }
             else
             {
@@ -1317,6 +1312,11 @@ CheckController1ForUpAMagic:
         a.Code(Util.ReadResource("Z2Randomizer.RandomizerCore.Asm.Recoil.s"), "recoil.s");
     }
 
+    public void BlockFairyThroughLockedDoors(Assembler asm)
+    {
+        asm.Module().Code(Util.ReadResource("Z2Randomizer.RandomizerCore.Asm.LockedDoorsBlockFairy.s"), "locked_doors_block_fairy.s");
+    }
+
     public void AllowForChangingDoorYPosition(Assembler a)
     {
         a.Module().Code("""
@@ -1878,20 +1878,170 @@ SetDripperHp:
         a.Byt(splitHp);
     }
 
-    public void FixItemPickup(Assembler asm)
+    public void SetStartingLocation(Assembler asm, Location location)
     {
-        // In Z2R, Link never holds items above his head. So,
-        // we don't set the hold item over head timer ($0x49c), and
-        // we don't set the hold item over head ID ($0x49d).
-        // (If we wanted we could remove all code using these)
+        if (location.ID == LocationID.WEST_NORTH_PALACE)
+        {
+            return; // vanilla starting location
+        }
+
+        // Set to true to start on the first stair instead of walking into the palace.
+        const bool StartPalacesStandingStill = false;
+        bool startStandingStill = location.Palace == null || StartPalacesStandingStill;
+        int startPage = location.Town != null ? 3 : 0;
+        int startX = location.ID switch
+        {
+            LocationID.WEST_KINGS_TOMB => 0x78,
+            LocationID.WEST_TOWN_RAURU or LocationID.WEST_TOWN_RUTO => 0xa8,
+            LocationID.WEST_TOWN_SARIA_NORTH => 0xb8,
+            LocationID.WEST_TOWN_MIDO => 0xc0,
+            // Sideview initialization ($e030) finds the first stair at Y = $a0.
+            LocationID.WEST_PALACE1 or LocationID.WEST_PALACE2 or LocationID.WEST_PALACE3 => 0x58,
+            _ => throw new InvalidOperationException($"No starting position defined for {location.ID}"),
+        };
+
+        var a = asm.Module();
+        a.Assign("StartEntranceIndex", location.ID.GetIndex());
+        a.Set("_START_STANDING_STILL", startStandingStill ? 1 : 0);
+        a.Assign("StartLinkPage", startPage);
+        a.Assign("StartLinkX", startX);
+        a.Assign("StartScrollPage", startPage);
+        a.Assign("PrevScrollPage", (startPage - 1) % 4);
+        a.Assign("NextScrollPage", (startPage + 1) % 4);
+        a.Assign("StartScrollX", 0);
+
+        a.Code(/* lang=s */""""
+.include "z2r.inc"
+.segment "PRG7"
+
+; Let North Palace startup load West's location tables and show the lives screen.
+; Removing North Palace from the map clears only its Y byte, leaving the
+; entry flags that select mode $11 intact.
+; Only mode $11 reaches this INC GameMode when the timer expires. The lives
+; screen after a death has its own continuation at $c41e.
+EnterOverworldLocation = $cb59
+.org $c3f2
+    jsr SetStartLocationHook
+
+.reloc
+SetStartLocationHook:
+    sta DoorDepth                       ; A = 0 from the expired timer
+    inc DialogBoxDrawing                ; blank the screen during loading, as at $85f0
+    ldy #StartEntranceIndex
+    sty AreaEntranceIndex               ; z2ft needs the original entrance index
+
+    ; Starting here didn't previously unlock a flute warp. In particular,
+    ; King's Tomb shares Rauru's town number and would unlock Rauru.
+    lda FluteWarpFlags
+    pha
+    jsr EnterOverworldLocation          ; sets up the destination and adjusts LocationNumber for town exits
+    pla
+    sta FluteWarpFlags
+
+.if _START_STANDING_STILL
+    ; Simulate exiting a door at the desired X position (New Kasuto fireplace).
+    lda #6
+    sta EntryPage
+    lda #StartLinkPage
+    sta SavedDoorExit2Page
+    lda #StartLinkX
+    sta SavedDoorExit2X
+.endif
+    rts
+
+.if _START_STANDING_STILL
+.segment "PRG0"
+; On reset, values from $a97f,y are copied to $6957,y
+; We need to set some values here to start in the desired position.
+; (These default values are normally never used.)
+
+; these are accessed in method at $8cec
+.org $a97f + $38  ; will be set to $732 (via $698f)
+    .byt PrevScrollPage
+.org $a97f + $3f  ; will be set to $733 (via $6996)
+    .byt NextScrollPage
+.org $a97f + $46  ; will be set to $734 (via $699d)
+    .byt $0b
+.org $a97f + $4d  ; will be set to $735 (via $69a4)
+    .byt $06
+.org $a97f + $69  ; will be set to $71f && $720 (via $69c0)
+    .byt $00
+.org $a97f + $54  ; will be set to ScrollPage
+    .byt StartScrollPage
+.org $a97f + $5b  ; will be set to ScrollX
+    .byt StartScrollX
+.org $a97f + $62  ; will be set to ScrollPosShadow
+    .byt StartScrollX
+
+; these are accessed in method at $c5f9
+.org $a97f + $2a  ; will be set to $732,$733 (via $6981)
+    .byt PrevScrollPage
+.org $a97f + $31  ; will be set to $734,$735 (via $6988)
+    .byt $0a
+.endif
+
+"""");
+    }
+
+    public void FixItemPickup(Assembler asm, bool fastItemPickup)
+    {
+        // Keeping both versions of the patch here, with and without the
+        // item pickup animation.
         //
-        // Instead, we clear out $a8,x to fix the item pickup phantom damage,
+        // We have to clear out $a8,x to fix the item pickup phantom damage,
         // caused by generator code that interprets it as collision data.
         //
         // Also, since 1-ups can drop anywhere, if we're picking up a 1-up
-        // we don't reset the velocity.
+        // we don't reset the velocity (or hoist it).
         var a = asm.Module();
-        a.Code(/* lang=s */"""
+        if (!fastItemPickup)
+        {
+            a.Code(/* lang=s */"""
+.include "z2r.inc"
+.import ItemTileTable
+.segment "PRG7"
+.org $e53b
+SetPostItemPickupVars:
+    lda $af,x                          ; this byte has the item ID we picked up
+    and #$7f                           ; keep bits .xxx xxxx
+    sta $49d
+    cmp #$12                           ; check if item is 1-up
+    beq SetPostItemPickupKeepVelocity  ; skip resetting velocity if 1-up
+        jmp HoistItem
+SetPostItemPickupKeepVelocity:
+    jsr FlagHudUpdate
+    jmp ClearEnemyByte
+FREE_UNTIL $e54f
+
+.reloc
+ClearEnemyByte:
+    lda #$00
+ClearEnemyByteASet:
+    sta $a8,x                          ; clear item/enemy collision byte to prevent phantom damage
+    rts
+
+.org $ed26
+    lda ItemTileTable,y
+.org $ed2c
+    lda ItemTileTable+1,y
+.org $ed54
+    rts
+FREE_UNTIL $ed66
+
+.reloc
+HoistItem:
+    lda #$70
+    sta $49c                           ; set hold item above head timer to 0x70
+    lda #$00
+    sta $70                            ; set Link's X velocity to zero
+    sta $57d                           ; set Link's Y velocity to zero
+    jmp ClearEnemyByteASet
+
+""");
+        }
+        else
+        {
+            a.Code(/* lang=s */"""
 .include "z2r.inc"
 .import FlagHudUpdate
 
@@ -1910,8 +2060,52 @@ SetPostItemPickupKeepVelocity:
     lda #$00
     sta $a8,x                          ; clear item/enemy collision byte to prevent phantom damage
     rts
-
 FREE_UNTIL $e54f
+""");
+        }
+    }
+
+    public void OptimizeOverworldByteDecode(Assembler asm)
+    {
+        var a = asm.Module();
+        a.Code(/* lang=s */"""
+.include "z2r.inc"
+
+.segment "PRG0"
+
+UpdateOverworldTilesHorizontalMove := $88e8
+UpdateOverworldTilesVerticalMove := $8bfe
+OverworldRowPointerFetch := $8c48
+
+.org $892d
+    jsr OverworldByteDecode
+
+.org $8c30
+    jsr OverworldByteDecode
+
+; decode the next RLE segment from the row data
+; like vanilla bank7_E001 without the bank swapping.
+; updates zp_02 (terrain) and zp_03 (new column).
+; can now be in PRG0 instead of PRG7
+.segment "PRG0","PRG7"
+.reloc
+OverworldByteDecode:
+    lda (zp_0e),y
+    and #$0f                      ; keep bits .... xxxx
+    sta zp_02
+    lda (zp_0e),y
+    lsr
+    lsr
+    lsr
+    lsr
+    sec
+    adc zp_03
+    sta zp_03                     ; column reached
+    rts
+
+.segment "PRG7"
+.org $e001
+FREE_UNTIL $e01b
 
 """);
     }
@@ -2034,6 +2228,71 @@ Test_Link_Hitbox_Continued:
 """);
     }
 
+    public void FixSideviewTransitions(Assembler asm)
+    {
+        var a = asm.Module();
+        a.Code(/* lang=s */"""
+; Make it possible to have 3-page wide rooms by making it so that you enter
+; from the left only when the page is 0. The original code simply used the
+; last bit, meaning entering page 0 and page 2 were both treated as lefts,
+; meaning entering page 2 left you a glitched scroll position.
+
+.include "z2r.inc"
+
+.segment "PRG7"
+
+LoadMapNumberAndPage := $cc97  ; bank7_Get_Area_Code__Enter_Code_and_Direction
+; Overworld-to-sideview entry.
+.org $cca9
+    jmp DetermineFacing
+FREE_UNTIL $ccaf
+
+GameMode10_TakeSideExit := $cf4c
+GameMode10_EnterNewSideview := $cfb2
+; Room-to-room entry.
+.org $cfc2
+    and #$03             ; ensure we have A=EntryPage even for drops/elevators (not important, but need to fill the bytes anyway)
+    jsr DetermineFacing
+
+SideviewHorizontalExitTouched := $e16f
+; Vanilla's AND #$06 at $e16f detects a horizontal exit when either inner
+; sprite column is offscreen. Elevator and drop transitions do not reach this point.
+.org $e173
+    jmp SelectHorizontalExitSlot
+FREE_UNTIL $e177
+
+.reloc
+; A=EntryPage; store facing 0 if EntryPage == 0, else 1.
+DetermineFacing:
+    beq @FacingZero
+    lda #$01
+@FacingZero:
+    sta EntryFacing
+    rts
+
+.reloc
+SelectHorizontalExitSlot:
+    and #$04
+    beq @Right
+    jmp $e177                     ; vanilla increments the left-exit page from $ff to $00
+@Right:
+    ; Town interiors can reuse the same room on different scroll pages,
+    ; with a separate return connection for each page.
+    ; Lets not mess with patching Town and Overworld sideviews yet.
+    ; (would need quite a bit of testing with encounters etc.)
+    lda WorldNumber
+    ; beq @FixedSlot                ; overworld sideviews (world 0) - for when we want to support the same connection bytes in caves in the future
+    cmp #$03
+    bcc @TakeExit                 ; keep Link's actual page (not in a palace)
+@FixedSlot:
+    lda #$03                      ; palace right exits always use slot 3
+    sta LinkXPositionHi
+@TakeExit:
+    jmp $e179
+
+""", "FixSideviewTransitions.s");
+    }
+
     public void BuffCarrock(Assembler a)
     {
         a.Module().Code(Util.ReadResource("Z2Randomizer.RandomizerCore.Asm.BuffCarock.s"), "buff_carock.s");
@@ -2122,9 +2381,11 @@ Test_Link_Hitbox_Continued:
         }
     }
 
-    public void DashSpell(Assembler asm)
+    public void DashSpell(Assembler asm, bool fasterDashFairy)
     {
         var a = asm.Module();
+
+        a.Set("FasterDashFairy", fasterDashFairy ? 1 : 0);
         a.Code(Util.ReadResource("Z2Randomizer.RandomizerCore.Asm.DashSpell.s"), "dash_spell.s");
 
         byte[] dash = Util.ToGameText("DASH", false).Select(x => (byte)x).ToArray();
@@ -2178,6 +2439,7 @@ Test_Link_Hitbox_Continued:
         a.Assign("RANDOM_BOSS_ITEM", props.BossItem ? 1 : 0);
         a.Assign("AGGRESSIVE_TBIRD", props.AggressiveTbird ? 1 : 0);
         a.Assign("DARKEN_TBIRD_ROOM", props.DarkenThunderbird ? 1 : 0);
+        a.Assign("HORIZONTAL_BOSS_BARS_GP", props.HorizontalBossBarsGP ? 1 : 0);
         a.Code(Util.ReadResource($"Z2Randomizer.RandomizerCore.Asm.Bosses.s"), "Bosses.s");
     }
 
@@ -2434,15 +2696,13 @@ DrawHiddenJarBank5:
         return map;
     }
 
-    public List<Location> LoadLocations(LocationID baseLid, int count, SortedDictionary<LocationID, Terrain> Terrains)
+    public List<Location> LoadLocations(LocationID baseLid, int count)
     {
-        var (continent, locNum) = baseLid.GetIndices();
-        int startAddr = baseLid.GetRomOffset();
         List<Location> locations = [];
         for (int i = 0; i < count; i++)
         {
             LocationID lid = baseLid + i;
-            Terrain terrain = Terrains[lid];
+            Terrain terrain = lid.GetDefaultTerrain();
             var location = LoadLocation(lid, terrain);
             locations.Add(location);
         }
@@ -2556,10 +2816,33 @@ DrawHiddenJarBank5:
         }
     }
 
-    static readonly Dictionary<Terrain, byte[]> hiddenPalaceTiles = new()
+
+    /// <summary>Writes the Flute and Hammer reveal code/tables from the generated East map's hidden locations.</summary>
+    internal void ApplyHiddenLocationPatches(Assembler assembler, IReadOnlyList<HiddenLocation> hiddenLocations,
+        Biome biome, bool vanillaShuffleUsesActualTerrain)
     {
-        // corresponds to ROM locations [0x1df7d, 0x1df82, 0x1df7e, 0x1df83]
-        // and no i don't know why they're in that order
+        if (hiddenLocations.Any(l => l is null || !Enum.IsDefined(l.Trigger)))
+            throw new ArgumentException("Each hidden location must have a Flute or Hammer trigger.", nameof(hiddenLocations));
+        if (hiddenLocations.Select(l => l.Trigger).Distinct().Count() != hiddenLocations.Count)
+            throw new ArgumentException("Only one hidden location per trigger is supported.", nameof(hiddenLocations));
+        foreach (var location in hiddenLocations)
+        {
+            switch (location.Trigger)
+            {
+                case HiddenLocationTrigger.Flute:
+                    UpdateHiddenPalaceSpot(assembler, biome, location, vanillaShuffleUsesActualTerrain, biome.UsesVanillaMap() ? null : location.UnrevealedTerrain);
+                    break;
+                case HiddenLocationTrigger.Hammer:
+                    UpdateKasuto(assembler, biome, location, location.RevealedTerrain, vanillaShuffleUsesActualTerrain);
+                    break;
+            }
+        }
+    }
+
+    // Keep the historical tile order. Palace PPU macros use [0,2] / [1,3];
+    // Kasuto's four immediate loads use [0,1] / [2,3].
+    private static readonly Dictionary<Terrain, byte[]> hiddenLocationTiles = new()
+    {
         [Terrain.PALACE]        = [0x60, 0x61, 0x62, 0x63],
         [Terrain.SWAMP]         = [0x6F, 0x6F, 0x6F, 0x6F],
         [Terrain.LAVA]          = [0x6E, 0x6E, 0x6E, 0x6E],
@@ -2573,149 +2856,131 @@ DrawHiddenJarBank5:
         [Terrain.TOWN]          = [0x5C, 0x5D, 0x5E, 0x5F],
     };
 
-    //This was refactored out of EastHyrule. The signature/timing/structure needs work.
-    public void UpdateHiddenPalaceSpot(Biome biome, Location hiddenPalaceLocation, bool vanillaShuffleUsesActualTerrain)
+    private static void UpdateHiddenPalaceSpot(Assembler assembler, Biome biome, HiddenLocation location,
+        bool vanillaShuffleUsesActualTerrain, Terrain? surroundingTerrain)
     {
+        var a = assembler.Module();
+        a.Assign("PalaceX", (byte)location.Location.Xpos);
+        a.Assign("PalaceY", (byte)location.Location.YRaw);
+        a.Assign("PalaceAreaByte", location.AreaByte);
+        a.Assign("PalaceIndex", (byte)location.LocationIndex);
+        int ppuAddress = 0x2000 + 2 * (32 * (location.Location.YRaw % 15) + location.Location.Xpos % 16)
+            + 2048 * (location.Location.YRaw % 30 / 15);
+        a.Assign("PalacePpuAddress", ppuAddress);
+
         if (!biome.UsesVanillaMap())
         {
-            Put(0x8382, (byte)(hiddenPalaceLocation.YRaw - 2)); // the whistle spot, 2 tiles north of the palace
-            Put(0x8388, (byte)hiddenPalaceLocation.Xpos);
-        }
-        int pos = hiddenPalaceLocation.YRaw;
+            a.Code("""
+.segment "PRG2"
+.org $8371 ; Check_for_Hidden_Palace_spot: whistle spot, two tiles north
+    cmp #(PalaceY - 2)
+.org $8377
+    cmp #PalaceX
 
-        Put(0x1df78, (byte)(pos + (hiddenPalaceLocation.IsExternalWorld ? 0x80 : 0)));
-        Put(0x1df84, 0xff);
-        Put(0x1ccc0, (byte)pos);
-        int connection = hiddenPalaceLocation.MemAddress - 0x862F;
-        Put(0x1df76, (byte)connection);
+""", "hidden_palace_whistle.s");
+        }
+
+        if (surroundingTerrain is { } terrain)
+        {
+            a.Assign("PalaceSurroundingTerrain", (byte)terrain);
+            a.Code("""
+
+.segment "PRG7"
+
+.org $df60 ; terrain that the flute transforms into the revealed entrance
+    .byte PalaceSurroundingTerrain
+    ; byte for revealed tile should be set here? (investigate later)
+    ; not sure why it's not - maybe the PPU bytes in hiddenLocationTile make it unnecessary
+
+""", "hidden_palace_surrounding.s");
+        }
+
+        a.Code("""
+.segment "PRG7"
+OverworldTileTransformTable := $df5e
+
+.org $ccaf ; fallback Y when returning from the hidden palace
+    lda #PalaceY
+
+.org $df66 ; reveal location index table, palace slot
+    .byte PalaceIndex
+.org $df68 ; revealed Area Byte 0; also read by Flute.s
+    .byte PalaceAreaByte
+.org $df6a ; first PPU row address, high byte first
+    .byte .hibyte(PalacePpuAddress), .lobyte(PalacePpuAddress)
+.org $df6f ; second PPU row address
+    .byte .hibyte(PalacePpuAddress + $20), .lobyte(PalacePpuAddress + $20)
+.org $df74 ; end the macro after the two reveal rows
+    .byte $FF
+""", "hidden_palace_location.s");
         if (vanillaShuffleUsesActualTerrain || biome != Biome.VANILLA_SHUFFLE)
         {
-            Put(0x1df74, (byte)hiddenPalaceLocation.TerrainType);
-            if (hiddenPalaceTiles.TryGetValue(hiddenPalaceLocation.TerrainType, out var tiles))
+            a.Assign("PalaceTerrain", (byte)location.RevealedTerrain);
+            a.Code("""
+.segment "PRG7"
+.org $df64 ; transform-result terrain table, palace slot
+    .byte PalaceTerrain
+""", "hidden_palace_terrain.s");
+            if (hiddenLocationTiles.TryGetValue(location.RevealedTerrain, out var tiles))
             {
-                Put(0x1df7d, tiles[0]);
-                Put(0x1df82, tiles[1]);
-                Put(0x1df7e, tiles[2]);
-                Put(0x1df83, tiles[3]);
+                for (int i = 0; i < tiles.Length; i++) a.Assign($"PalaceTile{i}", tiles[i]);
+                a.Code("""
+.segment "PRG7"
+.org $df6d ; top reveal row
+    .byte PalaceTile0, PalaceTile2
+.org $df72 ; bottom reveal row
+    .byte PalaceTile1, PalaceTile3
+""", "hidden_palace_tiles.s");
             }
         }
-
-        int ppu_addr1 = 0x2000 + 2 * (32 * (hiddenPalaceLocation.YRaw % 15) + (hiddenPalaceLocation.Xpos % 16)) + 2048 * (hiddenPalaceLocation.YRaw % 30 / 15);
-        int ppu_addr2 = ppu_addr1 + 32;
-        int ppu1low = ppu_addr1 & 0x00ff;
-        int ppu1high = (ppu_addr1 >> 8) & 0xff;
-        int ppu2low = ppu_addr2 & 0x00ff;
-        int ppu2high = (ppu_addr2 >> 8) & 0xff;
-        Put(0x1df7a, (byte)ppu1high);
-        Put(0x1df7b, (byte)ppu1low);
-        Put(0x1df7f, (byte)ppu2high);
-        Put(0x1df80, (byte)ppu2low);
-
     }
 
-    public void UpdateKasuto(Location hiddenKasutoLocation, Biome biome,
-        int baseAddr, Terrain hiddenKasutoTerrain, bool vanillaShuffleUsesActualTerrain)
+    private static void UpdateKasuto(Assembler assembler, Biome biome, HiddenLocation location,
+        Terrain hiddenKasutoTerrain, bool vanillaShuffleUsesActualTerrain)
     {
-        Put(0x1df79, (byte)(hiddenKasutoLocation.YRaw + (hiddenKasutoLocation.IsExternalWorld ? 0x80 : 0)));
-        Put(0x1dfac, (byte)(hiddenKasutoLocation.Y));
-        Put(0x1dfb2, (byte)(hiddenKasutoLocation.Xpos + 1));
-        Put(0x1ccd4, (byte)(hiddenKasutoLocation.Xpos + (hiddenKasutoLocation.EntranceNumber << 6)));
-        Put(0x1ccdb, (byte)hiddenKasutoLocation.YRaw);
-        int connection = hiddenKasutoLocation.MemAddress - baseAddr;
-        Put(0x1df77, (byte)connection);
+        var a = assembler.Module();
+        a.Assign("KasutoX", (byte)location.Location.Xpos);
+        a.Assign("KasutoY", (byte)location.Location.YRaw);
+        a.Assign("KasutoAreaByte", location.AreaByte);
+        a.Assign("KasutoIndex", (byte)location.LocationIndex);
+        a.Assign("KasutoEntryX", (byte)(location.Location.Xpos + (location.Location.EntranceNumber << 6)));
+        a.Code("""
+.segment "PRG7"
+.org $ccc3 ; identify the hidden town's packed entrance X when returning outside
+    lda #KasutoEntryX
+.org $ccca ; restore its Y coordinate
+    lda #KasutoY
+.org $df67 ; reveal location index table, town slot
+    .byte KasutoIndex
+.org $df69 ; revealed Area Byte 0; also read by Flute.s
+    .byte KasutoAreaByte
+.org $df9B ; hammer reveal checks zero-based Y and the following X tile
+    cmp #(KasutoY - 30)
+.org $dfa1
+    cmp #(KasutoX + 1)
+""", "hidden_kasuto_location.s");
         if (vanillaShuffleUsesActualTerrain || biome != Biome.VANILLA_SHUFFLE)
         {
-            //Terrain t = terrains[hiddenKasutoLocation.MemAddress];
-            Put(0x1df75, (byte)hiddenKasutoTerrain);
-            if (hiddenKasutoTerrain == Terrain.PALACE)
+            a.Assign("KasutoTerrain", (byte)hiddenKasutoTerrain);
+            a.Code("""
+.segment "PRG7"
+.org $df65 ; transform-result terrain table, town slot
+    .byte KasutoTerrain
+""", "hidden_kasuto_terrain.s");
+            if (hiddenLocationTiles.TryGetValue(hiddenKasutoTerrain, out var tiles))
             {
-                Put(0x1dfb6, 0x60);
-                Put(0x1dfbb, 0x61);
-
-                Put(0x1dfc0, 0x62);
-
-                Put(0x1dfc5, 0x63);
-            }
-            else if (hiddenKasutoTerrain == Terrain.SWAMP)
-            {
-                Put(0x1dfb6, 0x6F);
-                Put(0x1dfbb, 0x6F);
-
-                Put(0x1dfc0, 0x6F);
-
-                Put(0x1dfc5, 0x6F);
-            }
-            else if (hiddenKasutoTerrain == Terrain.LAVA || hiddenKasutoTerrain == Terrain.WALKABLEWATER)
-            {
-                Put(0x1dfb6, 0x6E);
-                Put(0x1dfbb, 0x6E);
-
-                Put(0x1dfc0, 0x6E);
-
-                Put(0x1dfc5, 0x6E);
-            }
-            else if (hiddenKasutoTerrain == Terrain.FOREST)
-            {
-                Put(0x1dfb6, 0x68);
-                Put(0x1dfbb, 0x69);
-
-                Put(0x1dfc0, 0x6A);
-
-                Put(0x1dfc5, 0x6B);
-            }
-            else if (hiddenKasutoTerrain == Terrain.GRAVE)
-            {
-                Put(0x1dfb6, 0x70);
-                Put(0x1dfbb, 0x71);
-
-                Put(0x1dfc0, 0x7F);
-
-                Put(0x1dfc5, 0x7F);
-            }
-            else if (hiddenKasutoTerrain == Terrain.ROAD)
-            {
-                Put(0x1dfb6, 0xFE);
-                Put(0x1dfbb, 0xFE);
-
-                Put(0x1dfc0, 0xFE);
-
-                Put(0x1dfc5, 0xFE);
-            }
-            else if (hiddenKasutoTerrain == Terrain.BRIDGE)
-            {
-                Put(0x1dfb6, 0x5A);
-                Put(0x1dfbb, 0x5B);
-
-                Put(0x1dfc0, 0x5A);
-
-                Put(0x1dfc5, 0x5B);
-            }
-            else if (hiddenKasutoTerrain == Terrain.CAVE)
-            {
-                Put(0x1dfb6, 0x72);
-                Put(0x1dfbb, 0x73);
-
-                Put(0x1dfc0, 0x72);
-
-                Put(0x1dfc5, 0x73);
-            }
-            else if (hiddenKasutoTerrain == Terrain.DESERT)
-            {
-                Put(0x1dfb6, 0x6C);
-                Put(0x1dfbb, 0x6C);
-
-                Put(0x1dfc0, 0x6C);
-
-                Put(0x1dfc5, 0x6C);
-            }
-            else if (hiddenKasutoTerrain == Terrain.TOWN)
-            {
-                Put(0x1dfb6, 0x5C);
-                Put(0x1dfbb, 0x5D);
-
-                Put(0x1dfc0, 0x5E);
-
-                Put(0x1dfc5, 0x5F);
+                for (int i = 0; i < tiles.Length; i++) a.Assign($"KasutoTile{i}", tiles[i]);
+                a.Code("""
+.segment "PRG7"
+.org $dfa5 ; tile loads into the two PPU reveal rows
+    lda #KasutoTile0
+.org $dfaa
+    lda #KasutoTile1
+.org $dfaf
+    lda #KasutoTile2
+.org $dfb4
+    lda #KasutoTile3
+""", "hidden_kasuto_tiles.s");
             }
         }
     }
@@ -2885,66 +3150,6 @@ SetInitialEncounterTimer := $8879
 """);
     }
 
-    public void UpdateItem(Collectable item, Room room)
-    {
-        int sideviewPtrAddr = room.GetSideviewPtrRomAddr();
-        int sideviewNesPtr = GetShort(sideviewPtrAddr + 1, sideviewPtrAddr);
-        // Sideview data is moved to the expanded banks at $1c/$1d
-        // Currently no palace rooms are added to bank 7 but keeping this anyway.
-        // Using $1c for both works because $1c address range is directly followed by $1d.
-        int sideviewBank = sideviewNesPtr >= 0xC000 ? 0x7 : 0x1c;
-        int sideviewRomPtr = NesPointer.ConvertNesPtrToPrgRomAddr(sideviewBank, sideviewNesPtr);
-
-        byte sideviewLength = GetByte(sideviewRomPtr);
-        int offset = 4;
-
-        do
-        {
-            int yPos = GetByte(sideviewRomPtr + offset++);
-            yPos = (byte)(yPos & 0xF0);
-            yPos = (byte)(yPos >> 4);
-            int byte2 = GetByte(sideviewRomPtr + offset++);
-
-            if (yPos >= 13 || byte2 != 0x0F) continue;
-            int byte3 = GetByte(sideviewRomPtr + offset++);
-
-            if (((Collectable)byte3).IsMinorItem()) continue;
-            Put(sideviewRomPtr + offset - 1, item.GetROMCollectableIndex());
-            return;
-        } while (offset < sideviewLength);
-        logger.Warn($"Could not write Collectable {item} to Item room {room.GetDebuggerDisplay()} in palace {room.PalaceNumber}");
-        //throw new Exception("Could not write Collectable to Item room in palace " + PalaceNumber);
-    }
-
     /// Validates the ROM. Tries to fix headerless or bad header ROMs.
-    public static void ValidateVanillaRom(ref byte[] vanillaRomData)
-    {
-        int correctVanillaLengthWithHeader = 1024 * 256 + 0x10;
-        byte[] iNesHeader = [0x4e, 0x45, 0x53, 0x1a, 0x08, 0x10, 0x12, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]; // (gets overriden with ROM expansion)
-        byte[] correctVanillaHash = [0x76, 0x4D, 0x36, 0xFA, 0x8A, 0x24, 0x50, 0x83, 0x4D, 0xA5, 0xE8, 0x19, 0x42, 0x81, 0x03, 0x5A];
-
-        if (vanillaRomData.Length != correctVanillaLengthWithHeader)
-        {
-            if (vanillaRomData.Length == correctVanillaLengthWithHeader - 0x10)
-            {
-                vanillaRomData = [.. iNesHeader, .. vanillaRomData];
-            }
-            else
-            {
-                throw new UserFacingException("Invalid ROM size", "Please provide an unmodified Zelda 2 ROM (US release) with or without header.");
-            }
-        }
-        else
-        {
-            for (int i = 0; i < 0x10; i++)
-            {
-                vanillaRomData[i] = iNesHeader[i];
-            }
-        }
-        var vanillaRomHash = MD5Hash.ComputeHash(vanillaRomData);
-        if (!correctVanillaHash.SequenceEqual(vanillaRomHash))
-        {
-            throw new UserFacingException("Vanilla ROM checksum failure", "Please provide an unmodified Zelda 2 ROM (US release).");
-        }
-    }
+    public static void ValidateVanillaRom(ref byte[] vanillaRomData) => VanillaRom.Validate(ref vanillaRomData);
 }

@@ -2,7 +2,6 @@
 using NLog;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using Z2Randomizer.RandomizerCore.Overworld;
 using Z2Randomizer.RandomizerCore.Sidescroll.Town;
@@ -319,7 +318,8 @@ public class CustomTexts
         "Password$is$Ken$sent me",
         "Why$are we$always$yelling?",
         "Rebo-shark$doot doot$doot doot$doot doot",
-        "If I knew$something,$I would$tell you"
+        "If I knew$something,$I would$tell you",
+        "The owls$are not$what they$seem",
     ];
 
     public static readonly string[] MARIO_KNOW_NOTHING_TEXTS =
@@ -594,8 +594,6 @@ public class CustomTexts
         RandomizerProperties props,
         Random hashRNG)
     {
-        DebugValidateTexts();
-
         //Change the "vanilla" spell texts to mario specific texts
         if (props.MarioMode)
         {
@@ -663,11 +661,13 @@ public class CustomTexts
                     hint = Text.GenerateHelpfulHint(upstabLoc!, Collectable.UPSTAB, props.IncludeSpellsInShuffle, HELPFUL_HINTS_TREAT_BAGU_AS_TOWN);
                 }
                 texts[upstabClosedDoorTextIndex] = hint;
+                /*
                 if (props.SwapUpAndDownStab)
                 {
                     (texts[upstabClosedDoorTextIndex], texts[downstabClosedDoorTextIndex])
                         = (texts[downstabClosedDoorTextIndex], texts[upstabClosedDoorTextIndex]);
                 }
+                */
             }
 
             if (props.HelpfulHints != HelpfulHintOption.NONE || props.MarioMode)
@@ -1237,36 +1237,6 @@ public class CustomTexts
         int stringBytes = pool.Sum(t => t.EncodedText.Length);
         int pointerTableBytes = pool.Count * 2;
         return stringBytes + pointerTableBytes + rollRoutineBytes;
-    }
-
-    /// Make sure all strings are max 11x6
-    [Conditional("DEBUG")]
-    private static void DebugValidateTexts()
-    {
-        List<string> allTexts = [
-            .. GENERIC_WIZARD_TEXTS,
-            .. RIVER_MAN_TEXTS,
-            .. BAGU_TEXTS,
-            .. DOWNSTAB_TEXTS,
-            .. UPSTAB_TEXTS,
-            .. KNOW_NOTHING_TEXTS,
-            .. KNOW_NOTHING_OUTSIDE_TEXTS,
-            .. KNOW_NOTHING_KID_TEXTS,
-            .. KNOW_NOTHING_SARIA_GREETER_TEXTS,
-            .. MOVING_NPC_TEXTS,
-            .. ALREADY_HAVE_ITEM_TEXTS,
-            .. NOT_ENOUGH_CONTAINERS_TEXTS,
-            .. COMMUNITY_NONSPELL_GET_TEXT,
-
-            .. WIZARD_SPELL_TEXTS_BY_TOWN.SelectMany(ls => ls.Value),
-            .. WIZARD_SPELL_TEXTS_BY_COLLECTABLE.SelectMany(ls => ls.Value),
-        ];
-
-        foreach (var s in allTexts)
-        {
-            var text = new Text(s);
-            Debug.Assert(text.ValidateDialogText());
-        }
     }
 }
 

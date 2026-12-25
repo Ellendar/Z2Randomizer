@@ -1,10 +1,13 @@
-<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+﻿<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
     <PropertyGroup>
         <OutputType>Exe</OutputType>
         <TargetFramework>net10.0-browser</TargetFramework>
         <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
         <WasmMainJSPath>wwwroot\main.js</WasmMainJSPath>
         <WasmRuntimeAssetsLocation>./_framework</WasmRuntimeAssetsLocation>
+        <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+        <!-- Link native dependencies even when managed AOT compilation is disabled. -->
+        <WasmBuildNative>true</WasmBuildNative>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <InvariantGlobalization>true</InvariantGlobalization>
 
@@ -29,9 +32,14 @@
     <ItemGroup>
         <Workload Include="wasm-tools" />
     </ItemGroup>
+    <PropertyGroup>
+        <BundledRoomOutput>$(MSBuildProjectDirectory)/wwwroot/PalaceRooms.json</BundledRoomOutput>
+    </PropertyGroup>
+    <Import Project="../RandomizerCore/BundledRooms.targets" />
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <RunAOTCompilation>true</RunAOTCompilation>
+        <TrimMode>full</TrimMode>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
@@ -51,21 +59,35 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <WasmExtraFilesToDeploy Include="wwwroot\**" />
+        <Content Update="wwwroot/main.js" RelativePath="main#[.{fingerprint}]!.js" />
+        <!-- Avalonia supplies these paths directly, so they bypass the fingerprint pattern. -->
+        <StaticWebAsset Update="$(_AvaloniaWebAssetsFolder)avalonia.js;$(_AvaloniaWebAssetsFolder)storage.js">
+            <RelativePath>_framework/%(Filename)#[.{fingerprint}]!.js</RelativePath>
+        </StaticWebAsset>
+        <!-- js65 reads embedded core resources. Exclude Asm copies left by older builds. -->
+        <Content Remove="wwwroot\Asm\**" />
+        <Content Remove="wwwroot\PalaceRooms.json" />
+        <Content Include="wwwroot\PalaceRooms.json" />
+        <WasmExtraFilesToDeploy Include="wwwroot\**" Exclude="wwwroot\Asm\**;wwwroot\PalaceRooms.json" />
+        <WasmExtraFilesToDeploy Include="wwwroot\PalaceRooms.json" />
     </ItemGroup>
     <Target Name="CopyAssetsToLocalWwwRoot" BeforeTargets="BeforeBuild;AssignTargetPaths">
-    <ItemGroup>
-      <!-- Define the external source items -->
-      <ExternalSprites Include="..\RandomizerCore\Sprites\**" />
-      <ExternalJson Include="..\RandomizerCore\PalaceRooms.json" />
-      <ExternalAsm Include="..\RandomizerCore\Asm\**" />
-      <!-- Tell Visual Studio to watch them for changes -->
-      <UpToDateCheckInput Include="@(ExternalSprites);@(ExternalJson);@(ExternalAsm)" />
-    </ItemGroup>
-    <Copy SourceFiles="@(ExternalSprites)" DestinationFiles="@(ExternalSprites -> 'wwwroot\Sprites\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(ExternalJson)" DestinationFiles="wwwroot\PalaceRooms.json" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(ExternalAsm)" DestinationFiles="@(ExternalAsm -> 'wwwroot\Asm\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
-  </Target>
+        <ItemGroup>
+            <!-- Define the external source items -->
+            <ExternalSprites Include="..\RandomizerCore\Sprites\**" />
+            <ExternalJson Include="..\RandomizerCore\CustomRoomPool.yaml" />
+            <!-- Tell Visual Studio to watch them for changes -->
+            <UpToDateCheckInput Include="@(ExternalSprites);@(ExternalJson)" />
+        </ItemGroup>
+
+        <Copy SourceFiles="@(ExternalSprites)"
+              DestinationFiles="@(ExternalSprites -> 'wwwroot\Sprites\%(RecursiveDir)%(Filename)%(Extension)')"
+              SkipUnchangedFiles="true" />
+        <Copy SourceFiles="@(ExternalJson)"
+              DestinationFiles="wwwroot\%(Filename)%(Extension)"
+              SkipUnchangedFiles="true" />
+    </Target>
+
   <ItemGroup>
     <IpsFiles Include="..\RandomizerCore\Sprites\*.ips" />
   </ItemGroup>

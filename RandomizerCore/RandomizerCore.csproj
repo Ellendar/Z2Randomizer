@@ -12,40 +12,20 @@
     <LangVersion>default</LangVersion>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
     <DefineConstants Condition="'$(Configuration)' == 'Unsafe Debug'">UNSAFE_DEBUG;$(DefineConstants)</DefineConstants>
+    <!-- Compile-time generator tracing. See Diagnostics/README.md. -->
+    <DefineConstants Condition="'$(Z2RTrace)' == 'true'">Z2R_DIAGNOSTICS;$(DefineConstants)</DefineConstants>
     <PublishTrimmed>true</PublishTrimmed>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
-  <ItemGroup>
-    <None Remove="Asm\DashSpell.s" />
-    <None Remove="Asm\ExpandedPauseMenu.s" />
-    <None Remove="Asm\Graphics\dash.chr" />
-    <None Remove="Asm\Graphics\FireFlower.chr" />
-    <None Remove="Asm\Graphics\item_sprites.chr" />
-    <None Remove="Asm\Graphics\linkedFire.chr" />
-    <None Remove="Asm\Graphics\Mario_Downstab_Dude.chr" />
-    <None Remove="Asm\Graphics\Mario_Downstab_Varcal.chr" />
-    <None Remove="Asm\Graphics\Mario_Upstab_Varcal.chr" />
-    <None Remove="Asm\Graphics\randomizer_text.chr" />
-    <None Remove="Asm\Graphics\Tanooki.chr" />
-    <None Remove="Asm\Graphics\whirlwind.chr" />
-    <None Remove="Asm\Recoil.s" />
-    <None Remove="Asm\StatTracking.s" />
-    <None Remove="Asm\z2ft.s" />
-    <None Remove="Asm\Bosses.s" />
-    <None Remove="Asm\BuffCarock.s" />
-    <None Remove="Asm\MMC5.s" />
-    <None Remove="Asm\ram.inc" />
-    <None Remove="Asm\z2r.inc" />
-    <None Remove="Asm\z2rndft.ips" />
-    <None Update="Music\Faxanadu.json5">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Music\README.txt" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="Sprites\*.ips" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
+  <Import Project="BundledRooms.targets" Condition="'$(MSBuildProjectName)' != 'RandomizerCore.Browser'" />
   <ItemGroup>
     <Content Include="nlog.config" CopyToOutputDirectory="Always" />
-    <Content Include="PalaceRooms.json">
+    <Content Include="$(BundledRoomOutput)" Condition="'$(BundledRoomOutput)' != ''" Link="PalaceRooms.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+    <Content Include="CustomRoomPool.yaml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
@@ -56,53 +36,64 @@
     <PackageReference Include="DynamicData" />
     <PackageReference Include="js65.interop" />
     <PackageReference Include="NLog" />
-    <PackageReference Include="SD.Tools.Algorithmia" />
     <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="YamlDotNet" />
+    <PackageReference Include="Vecc.YamlDotNet.Analyzers.StaticGenerator" />
     <ProjectReference Include="..\CoreSourceGenerator\CoreSourceGenerator.csproj" ReferenceOutputAssembly="false" OutputItemType="Analyzer" />
     <ProjectReference Include="..\FtRandoLib\FtRandoLib.csproj" />
     <TrimmerRootAssembly Include="FtRandoLib" />
     <TrimmerRootAssembly Include="CoreSourceGenerator" />
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Label="Asm">
     <EmbeddedResource Include="Asm\*.s" />
+    <Z2ftSource Include="Asm\z2ft\z2ft.s" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.z2ft.s" />
+    <Z2ftSource Include="Asm\z2ft\js65.inc" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.js65.inc" />
+    <Z2ftSource Include="Asm\z2ft\bhop\bhop.s" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.bhop.s" />
+    <Z2ftSource Include="Asm\z2ft\bhop\bhop\config.inc" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.bhop.config.inc" />
+    <Z2ftSource Include="Asm\z2ft\bhop\bhop\bhop_internal.inc" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.bhop.bhop_internal.inc" />
+    <Z2ftSource Include="Asm\z2ft\bhop\bhop\longbranch.inc" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.bhop.longbranch.inc" />
+    <Z2ftSource Include="Asm\z2ft\bhop\bhop\commands.asm" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.bhop.commands.asm" />
+    <Z2ftSource Include="Asm\z2ft\bhop\bhop\effects.asm" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.bhop.effects.asm" />
+    <Z2ftSource Include="Asm\z2ft\bhop\bhop\midi_lut.inc" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.bhop.midi_lut.inc" />
+    <Z2ftSource Include="Asm\z2ft\bhop\bhop\vibrato_lut.inc" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.bhop.vibrato_lut.inc" />
+    <Z2ftSource Include="Asm\z2ft\bhop\bhop\zsaw.asm" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.bhop.zsaw.asm" />
+    <Z2ftSource Include="Asm\z2ft\bhop\bhop\zsaw.inc" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.bhop.zsaw.inc" />
+    <Z2ftSource Include="Asm\z2ft\license.txt" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.license.txt" />
+    <Z2ftSource Include="Asm\z2ft\bhop\LICENSE.md" LogicalName="Z2Randomizer.RandomizerCore.Asm.z2ft.bhop.LICENSE.md" />
+    <EmbeddedResource Include="@(Z2ftSource)" />
+    <None Update="Asm\z2ft\license.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="licenses\z2ft.txt" />
+    <None Update="Asm\z2ft\bhop\LICENSE.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="licenses\bhop.txt" />
+
+    <EmbeddedResource Include="Asm\ram.inc" />
+    <EmbeddedResource Include="Asm\z2r.inc" />
+    <EmbeddedResource Include="Asm\z2rndft.ips" />
     <EmbeddedResource Include="Asm\Graphics\dash.chr" />
     <EmbeddedResource Include="Asm\Graphics\FireFlower.chr" />
     <EmbeddedResource Include="Asm\Graphics\item_sprites.chr" />
     <EmbeddedResource Include="Asm\Graphics\linkedFire.chr" />
     <EmbeddedResource Include="Asm\Graphics\Mario_Downstab_Dude.chr" />
-    <EmbeddedResource Include="Asm\Graphics\Mario_Downstab_Varcal.chr" />
     <EmbeddedResource Include="Asm\Graphics\Mario_Upstab_Varcal.chr" />
     <EmbeddedResource Include="Asm\Graphics\randomizer_text.chr" />
     <EmbeddedResource Include="Asm\Graphics\Tanooki.chr" />
     <EmbeddedResource Include="Asm\Graphics\whirlwind.chr" />
-    <EmbeddedResource Include="Asm\z2mario\fireball_explosion.chr" />
-    <EmbeddedResource Include="Asm\ram.inc" />
-    <EmbeddedResource Include="Asm\z2r.inc" />
-    <EmbeddedResource Include="Asm\z2rndft.ips" />
-    <None Remove="Asm\z2mario\integration.s" />
-    <EmbeddedResource Include="Asm\z2mario\integration.s" />
-    <None Remove="Asm\z2mario\map.s" />
-    <EmbeddedResource Include="Asm\z2mario\map.s" />
-    <None Remove="Asm\z2mario\map_mario.chr" />
-    <EmbeddedResource Include="Asm\z2mario\map_mario.chr" />
-    <None Remove="Asm\z2mario\metasprite.s" />
-    <EmbeddedResource Include="Asm\z2mario\metasprite.s" />
-    <None Remove="Asm\z2mario\sfx.s" />
-    <EmbeddedResource Include="Asm\z2mario\sfx.s" />
-    <None Remove="Asm\z2mario\mario.s" />
-    <EmbeddedResource Include="Asm\z2mario\mario.s" />
-    <None Remove="Asm\z2mario\sprites_mario_hammer.chr" />
-    <EmbeddedResource Include="Asm\z2mario\sprites_mario_hammer.chr" />
-    <None Remove="Asm\z2mario\sprites_mario_tanooki.chr" />
-    <EmbeddedResource Include="Asm\z2mario\sprites_mario_tanooki.chr" />
-    <None Remove="Asm\z2mario\tanooki_tail.chr" />
-    <EmbeddedResource Include="Asm\z2mario\tanooki_tail.chr" />
-    <None Remove="Asm\Graphics\fireball_explosion.chr" />
-    <None Remove="Asm\z2mario\boss.s" />
-    <EmbeddedResource Include="Asm\z2mario\boss.s" />
-    <None Remove="Asm\z2mario\mario_title.chr" />
-    <EmbeddedResource Include="Asm\z2mario\mario_title.chr" />
-    <None Remove="Asm\z2mario\CustomTitleScreen.s" />
-    <EmbeddedResource Include="Asm\z2mario\CustomTitleScreen.s" />
+    <EmbeddedResource Include="Asm\z2mario\*.s" />
+    <EmbeddedResource Include="Asm\z2mario\*.chr" />
+  </ItemGroup>
+  <Target Name="ValidateZ2ftSources" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('%(Z2ftSource.FullPath)')" Text="Missing z2ft source: %(Z2ftSource.Identity). Run git submodule update --init --recursive from the repository root." />
+  </Target>
+
+  <ItemGroup Label="Rooms" Condition="'$(MSBuildProjectName)' != 'RandomizerCore.Browser'">
+    <None Update="Rooms\README.txt;Rooms\*.json;Rooms\*.yaml;Rooms\*.yml" CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <ItemGroup Label="Sprites">
+    <None Update="Sprites\*.ips" CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <ItemGroup Label="Music">
+    <None Update="Music\README.txt;Music\*.json;Music\*.jsonc;Music\*.cjson;Music\*.json5;Music\*.yaml;Music\*.yml"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 </Project>
+

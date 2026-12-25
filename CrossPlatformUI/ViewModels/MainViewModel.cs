@@ -1,8 +1,8 @@
 using System;
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using RUISG = ReactiveUI.SourceGenerators;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
@@ -13,7 +13,6 @@ using CrossPlatformUI.ViewModels.Tabs;
 
 namespace CrossPlatformUI.ViewModels;
 
-[RequiresUnreferencedCode("")]
 public partial class MainViewModel : ReactiveObject, IScreen, IActivatableViewModel, IFlagHost
 {
     public string? OutputFilePath { get; set; }
@@ -42,13 +41,17 @@ public partial class MainViewModel : ReactiveObject, IScreen, IActivatableViewMo
     public SaveNewPresetViewModel SaveNewPresetViewModel { get; set; }
 
     [JsonIgnore]
-    public SpritePreviewViewModel SpritePreviewViewModel { get; }
+    public SpriteCustomizationViewModel SpriteCustomizationViewModel { get; }
 
     [RUISG.Reactive]
-    public partial CustomPixelPoint WindowPosition { get; set; }
+    public partial CustomPixelPoint WindowPosition { get; set; } = new();
 
     [RUISG.Reactive]
-    public partial CustomSize WindowSize { get; set; }
+    public partial CustomSize WindowSize { get; set; } = new()
+    {
+        Width = MainWindowSize.DefaultWidth,
+        Height = MainWindowSize.DefaultHeight
+    };
 
     public MainViewModel()
     {
@@ -82,7 +85,7 @@ public partial class MainViewModel : ReactiveObject, IScreen, IActivatableViewMo
         RemovePresetViewModel = new(this);
         UpdatePresetViewModel = new(this);
         RandomizerViewModel = new(this);
-        SpritePreviewViewModel = new(this);
+        SpriteCustomizationViewModel = new(this);
         SubscribeExtensions.Subscribe(Router.Navigate.Execute(RandomizerViewModel));
 
         GenerateRom = ReactiveCommand.CreateFromObservable(
@@ -98,21 +101,6 @@ public partial class MainViewModel : ReactiveObject, IScreen, IActivatableViewMo
         });
     }
 
-    // Window/Desktop specific data
-
-    private const int DefaultWidth = 900;
-    private const int DefaultHeight = 750;
-
-    private CustomPixelPoint windowPosition = new()
-    {
-        X = 0,
-        Y = 0
-    };
-    private CustomSize windowSize = new()
-    {
-        Width = DefaultWidth,
-        Height = DefaultHeight
-    };
     // public void OnDeserializing()
     // {
     //     App.Main = this;
@@ -133,6 +121,9 @@ public partial class MainViewModel : ReactiveObject, IScreen, IActivatableViewMo
 
     [JsonIgnore]
     public GenerateRomViewModel GenerateRomViewModel { get; }
+
+    [JsonIgnore]
+    public RoomDiagnosticsViewModel RoomDiagnostics { get; } = new();
 
     [JsonIgnore]
     [RUISG.Reactive]

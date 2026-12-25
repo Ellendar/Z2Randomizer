@@ -86,14 +86,9 @@ internal sealed class FlagEntry
 /// </summary>
 internal sealed record NumericMember
 {
-    /// <summary>Reads the backing config property, or null when the box is clear.</summary>
-    public required Func<RandomizerConfiguration, int?> Read { get; init; }
+    public required Func<RandomizerConfiguration, int> Read { get; init; }
 
-    /// <summary>
-    /// Writes the box back to the config. A nullable property stores a cleared box
-    /// as null (the "roll randomly" state); a non-nullable one ignores null.
-    /// </summary>
-    public required Action<RandomizerConfiguration, int?> Write { get; init; }
+    public required Action<RandomizerConfiguration, int> Write { get; init; }
 
     public required decimal Minimum { get; init; }
 

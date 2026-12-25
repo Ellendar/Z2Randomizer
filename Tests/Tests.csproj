@@ -11,6 +11,7 @@
     <RootNamespace>Z2Randomizer.Tests</RootNamespace>
     <AssemblyName>$(MSBuildProjectName)</AssemblyName>
     <LangVersion>default</LangVersion>
+    <DefineConstants Condition="'$(Z2RTrace)' == 'true'">Z2R_DIAGNOSTICS;$(DefineConstants)</DefineConstants>
     <Configurations>Debug;Release;Unsafe Debug</Configurations>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Unsafe Debug' ">
@@ -19,6 +20,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="MSTest.TestAdapter" />
     <PackageReference Include="MSTest.TestFramework" />
@@ -28,7 +30,10 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\tools\AggregateRooms\RoomEnemyConversion.cs" Link="RoomEnemyConversion.cs" />
+    <!-- Real-ROM characterization is opt-in; ordinary tests remain ROM-free. -->
     <ProjectReference Include="..\CommandLine\CommandLine.csproj" />
     <ProjectReference Include="..\RandomizerCore\RandomizerCore.csproj" />
+    <ProjectReference Include="..\CoreSourceGenerator\CoreSourceGenerator.csproj" />
   </ItemGroup>
 </Project>

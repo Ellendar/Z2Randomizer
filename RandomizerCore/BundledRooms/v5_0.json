@@ -1,0 +1,2659 @@
+[
+  {
+    "name": "Tetris Block Clips",
+    "author": "bkpkt_patrick",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "31200E08D4085100210F083031213180319090513261304300430043005232613021318031313190905200D20EE300DE0E",
+    "enemies": "057B1F725F",
+    "connections": "1001",
+    "requirements": [
+      "GLOVE",
+      "FAIRY",
+      {
+        "target": "KEY",
+        "requires": [
+          ["JUMP", "GLOVE"],
+          ["GLOVE", "UPSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Elevator peek item room Left",
+    "author": "chadbert",
+    "linkedRoomName": "Elevator peek item room Right",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "37600E08D00848096020217F407F602FD2082E8BA54671C2940F00D20FF25000F1B071D208430022C8420022C8420022C8420022C84200",
+    "enemies": "0774D879447C18",
+    "connections": "1000",
+    "hasItem": true
+  },
+  {
+    "name": "Elevator peek item room Right",
+    "author": "chadbert",
+    "linkedRoomName": "Elevator peek item room Left",
+    "enabled": false,
+    "group": "V5_0",
+    "connections": "0011"
+  },
+  {
+    "name": "Royal Drop Room v3",
+    "author": "valence",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "38600F10D101920F1162C3D270F019A0598230D3805455B040A1B2B1FC5434A1325455A4B2F119A059B040D5008230D30161C3920F11D30F",
+    "enemies": "051E591259",
+    "connections": "0100",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "Royal Pain Item Room",
+    "author": "valence",
+    "group": "V5_0",
+    "tags": ["Expert", "NoKeyCreation"],
+    "targetPalaceNumber": null,
+    "sideview": "5960041060251183D2009109F215506B2600700990C1F11F654061511184A1406153B242429060423139F21FA0406143520F00A24061424290B04261531184A3406151F2156040516B2500700990C1F115662211839009D205",
+    "enemies": "07009924D92B19",
+    "connections": "1001",
+    "hasItem": true,
+    "requirements": ["JUMP", "GLOVE", "FAIRY"]
+  },
+  {
+    "name": "Palace 1 Up Entrance",
+    "author": "valence",
+    "group": "V5_0",
+    "targetPalaceNumber": 1,
+    "sideview": "3260900032075408A0219277022060098041017423C6027F907F22C624C624C624C6027690788523F2567021D20E807FA02F",
+    "enemies": "01",
+    "connections": "0010",
+    "isEntrance": true
+  },
+  {
+    "name": "Palace 2 Up Entrance",
+    "author": "valence",
+    "group": "V5_0",
+    "targetPalaceNumber": 2,
+    "sideview": "3260900032075408A0219277022060098041017423C6027F907F22C624C624C624C6027690788523F2567021D20E807FA02F",
+    "enemies": "034A05",
+    "connections": "0010",
+    "isEntrance": true
+  },
+  {
+    "name": "Palace 3 Up Entrance",
+    "author": "valence",
+    "group": "V5_0",
+    "targetPalaceNumber": 3,
+    "sideview": "3260900032075408A0219277022060098041017423C6027F907F22C624C624C624C6027690788523F2567021D20E807FA02F",
+    "enemies": "034A05",
+    "connections": "0010",
+    "isEntrance": true
+  },
+  {
+    "name": "Palace 4 Up Entrance",
+    "author": "valence",
+    "group": "V5_0",
+    "targetPalaceNumber": 4,
+    "sideview": "3260900032075408A0219277022060098041017423C6027F907F22C624C624C624C6027690788523F2567021D20E807FA02F",
+    "enemies": "054A050847",
+    "connections": "0010",
+    "isEntrance": true
+  },
+  {
+    "name": "Palace 5 Up Entrance",
+    "author": "valence",
+    "group": "V5_0",
+    "targetPalaceNumber": 5,
+    "sideview": "3260900032075408A0219277022060098041017423C6027F907F22C624C624C624C6027690788523F2567021D20E807FA02F",
+    "enemies": "01",
+    "connections": "0010",
+    "isEntrance": true
+  },
+  {
+    "name": "Palace 6 Up Entrance",
+    "author": "valence",
+    "group": "V5_0",
+    "targetPalaceNumber": 6,
+    "sideview": "3260900032075408A0219277022060098041017423C6027F907F22C624C624C624C6027690788523F2567021D20E807FA02F",
+    "enemies": "034A05",
+    "connections": "0010",
+    "isEntrance": true
+  },
+  {
+    "name": "Royal Lava Item Room",
+    "author": "valence",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "4D600F10D20010845044420F0060C4F31FA23121C360505350A0304350A1305350A130F21F21C36052A1301384A1307152F21FA130825221C5A1307352A1309452A030A352148456097021D20E",
+    "enemies": "093AC50A0D084D048D",
+    "connections": "0001",
+    "hasItem": true,
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "P5 Item Peek Room Right",
+    "author": "",
+    "linkedRoomName": "P5 Item Peek Room Left",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "19600808E1006D0980C2D50FD508A045910F0083C1D57E8105",
+    "enemies": "091E067A0C785A4D45",
+    "connections": "0001",
+    "hasItem": true
+  },
+  {
+    "name": "P5 Item Peek Room Left",
+    "author": "",
+    "linkedRoomName": "P5 Item Peek Room Right",
+    "enabled": false,
+    "group": "V5_0",
+    "connections": "1000"
+  },
+  {
+    "name": "z2oot forest temple elevator room",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2C600320107D307DDF02D101D100E20002729071742380B2F150607190F182B202729171DA01D102D103D104",
+    "enemies": "090E2308E3038D0C8D",
+    "connections": "1101",
+    "itemPresenceBits": "1001",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"to": ["SOUTH"]},
+          {"from": ["SOUTH"]}
+        ]
+      }
+    ],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "Royal Skull Room",
+    "author": "valence",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "54600E08D0E802CA0188440005CA33705070212070211126310080B2621090B1320080B2712121203170507056C536705070212070211126310080B2621090B1320080B2712121203170507003CA0188440005CA",
+    "enemies": "0B1A8E2F4E144E74A37A63",
+    "connections": "1001",
+    "isDropZone": true,
+    "requirements": ["GLOVE", "FAIRY"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "False Floors",
+    "author": "valence",
+    "group": "V5_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": null,
+    "sideview": "2D600E08D0F84300842390C162734278720166C441A14278497AA10F0C4AA1427860C476026173822393C14400",
+    "enemies": "0B7C9E7F5A735E5D051E4E",
+    "connections": "1001",
+    "isDropZone": true
+  },
+  {
+    "name": "Kumite v2",
+    "author": "valence",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "46600E08D0786073802390736420800164203200722084204200922024C7A020F112208C5200A1265300F412500023C7A020942042008220742032006220142560208002D125",
+    "enemies": "09068D084D64056F5A",
+    "connections": "1001"
+  },
+  {
+    "name": "Second Chances",
+    "author": "valence / initsu",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "41608110008F4300D480F01FA05B833042007233028FA45C6133F21F430080304233048FA23B5153F41F41003253068B5153A03A4500F1144153920F126102D187",
+    "enemies": "070F8D018D034D",
+    "connections": "1001"
+  },
+  {
+    "name": "Hot Wings With Rope",
+    "author": "Dudude Dude",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3C600008D00DD90010AF20A830A46001D50110F85101D30210F7440013AF700A43004700730A13AD400014F7D10120A8520211F8D10030A46402D10D",
+    "enemies": "09605D6F9D30C56F52",
+    "connections": "1001"
+  },
+  {
+    "name": "Might Or Magic?",
+    "author": "Dudude Dude",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "3D600008697380309030A0303102317F5021110980C26600150950C5347F6100A30F0C6300150950C53479610017095021607380C2320181309030A030",
+    "enemies": "09725E7C9E59465586",
+    "connections": "1001",
+    "requirements": ["GLOVE", "FAIRY", "JUMP"]
+  },
+  {
+    "name": "aaron jam 4_4 P1_M1",
+    "author": "",
+    "duplicateGroup": "aaron jam 4_4 P1_M1",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "27600F08F75010F1D2071082138F1305D9136071D409A021D20B7102D10EE30082C29080A00F08",
+    "enemies": "0739445E8B7C44",
+    "connections": "0101",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "aaron jam 4_4 P1_M2",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "19600E08D408208E70019573880F0890717109D10FE300DE0F",
+    "enemies": "096A0454161F1E5245",
+    "connections": "1000",
+    "suppressWarnings": ["MultipleItemsOnPage"]
+  },
+  {
+    "name": "aaron jam 4_4 P1_M3",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "19600F08F31FE100F31FE200DD08F01652947096420F08DD0E",
+    "enemies": "0506CD2F91",
+    "connections": "0001",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": ["JUMP"]
+      }
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P1_M4",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "46600E08D208208F420022C8F111410022C8420022C8420022C8218C410022C8420022C8F1114100D40EF75000F1B071D708208FF211400022C8420022C8420022C84200D20E",
+    "enemies": "071E461F861306",
+    "connections": "1011"
+  },
+  {
+    "name": "aaron jam 4_4 P1_M6",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2D600E08D208208DDE0E8205D208208F70B07FB02189607780C2A125F250500F0C80F184C27130228FE300DE0E",
+    "enemies": "0B4444438435C64C847B18",
+    "connections": "1101",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P1_M7",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M7",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "3A600E08D20B51C5D109D208D409D20BD20E8405D20B7001D209D208208ADB0B7002D10EA125F25000F1D50BD108208AF711D409D20BD20ED20F",
+    "enemies": "0B7C4E54561B1F45C05397",
+    "connections": "1110",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "aaron jam 4_4 P1_M8",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "17600009A641930F008905E200A240F111A240E3003D09",
+    "enemies": "09061F7C5801CB044B",
+    "connections": "0001",
+    "hasItem": true,
+    "suppressWarnings": ["BackgroundMapInCustomRoom"]
+  },
+  {
+    "name": "Curtain Crab (aaron jam 4_4 P1_M9)",
+    "author": "aaron2u2 / initsu",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "37600E08D200A440F11E905EA340A440820F0AA2408481A02172819073628B708D8287613597758481F21E905EA340A440A440A440D50E",
+    "enemies": "0B085F079F0A0C05CC0F5E",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P1_M10",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F600E08D20883358A355633420F0A82358A35DB0E8105F85000F1B071D70F",
+    "enemies": "097706214E1C467586",
+    "connections": "1010",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P1_M11",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M11",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "26600F08D20710011282F35E00D301D31182E200D2005093709B90976433949B8433A8331582",
+    "enemies": "0708580A9F02DF",
+    "connections": "0011"
+  },
+  {
+    "name": "aaron jam 4_4 P1_M12",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M12",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "30600E08D208438044804480D302107730775027D808438024B580054480D502107730775027D808438044804480D30E",
+    "enemies": "09545E5C980F0B00CB",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M15",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M1",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "27600F08F75010F1D2071082138F1305D9136071D409A021D20B7102D10EE30082C29080A00F08",
+    "enemies": "07024676865F45",
+    "connections": "0101",
+    "itemPresenceBits": "1010"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M16",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1A200008350092943100719212896039F1177892909433003300",
+    "enemies": "070D2302630F0F",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M19",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M7",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "3A600E08D20B51C5D109D208D409D20BD20E8405D20B7001D209D208208ADB0B7002D10EA125F25000F1D50BD108208AF711D409D20BD20ED20F",
+    "enemies": "0918235456539724CE",
+    "connections": "1110",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M20",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600009990F0181409040880597737271527770779077F8505225565455245554",
+    "enemies": "0951D91CC505D17059",
+    "connections": "0001",
+    "hasItem": true,
+    "suppressWarnings": ["BackgroundMapInCustomRoom"]
+  },
+  {
+    "name": "aaron jam 4_4 P2_M21",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1A600E488089DA809BB1A30F0A280F08307190B1E300D20E808D",
+    "enemies": "070B48054F028F",
+    "connections": "1001",
+    "isDropZone": true,
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M22",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M7",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "3A600E08D20B51C5D109D208D409D20BD20E8405D20B7001D209D208208ADB0B7002D10EA125F25000F1D50BD108208AF711D409D20BD20ED20F",
+    "enemies": "0908630F4D54565397",
+    "connections": "1110",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P2_M23",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600F08D00ED200400F085021949F729F9E935694979F729D7E9390955921D20E",
+    "enemies": "0910631EA31DDE1E5E",
+    "connections": "1001",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": ["JUMP"]
+      }
+    ],
+    "suppressWarnings": ["EnemyTooCloseToEntrance"]
+  },
+  {
+    "name": "aaron jam 4_4 P2_M24",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M7",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "3A600E08D20B51C5D109D208D409D20BD20E8405D20B7001D209D208208ADB0B7002D10EA125F25000F1D50BD108208AF711D409D20BD20ED20F",
+    "enemies": "0D370E545677597B6345CE5397",
+    "connections": "1110",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M25",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "18600F08F75000F1B071D20E83C2D40094719A719A719A71",
+    "enemies": "0B004A59585D9801CA5384",
+    "connections": "0011"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M26",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2E600E08D408208B4B02D1021079307954917091D608208B40014B02D1021079307954917091D608208B4001DC0E",
+    "enemies": "0D2F16484E2A572596478E20D7",
+    "connections": "1001",
+    "requirements": ["GLOVE"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P2_M27",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "29600E08D208208DDE0E8205D208208F70B07FB021896077A125F250500F0C80F17530228FE300DE0E",
+    "enemies": "070A23028D0D8D",
+    "connections": "1101",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M28",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "19600E08D408208E70019573880F0890717109D10FE300DE0F",
+    "enemies": "050A0D7F1E",
+    "connections": "1000"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M29",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M11",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "26600F08D20710011282F35E00D301D31182E200D2005093709B90976433949B8433A8331582",
+    "enemies": "0D0B47238437844B8463C45F84",
+    "connections": "0011"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M30",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "29600E08D20094217421542194217421542144218033710F084121542174219421542174219421D60E",
+    "enemies": "0B0C0F03CF01630EA35083",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M31",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M11",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "26600F08D20710011282F35E00D301D31182E200D2005093709B90976433949B8433A8331582",
+    "enemies": "0703470F870205",
+    "connections": "0011"
+  },
+  {
+    "name": "Crumble Bridge Pyramid Reward (aaron jam 4_4 P2_M32)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "1D600108F01F8A09F61FDC00915561533151F11F200F0BD401FC1F8509",
+    "enemies": "096A1F73447C8465DF",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P2_M33",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P1_M12",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "30600E08D208438044804480D302107730775027D808438024B580054480D502107730775027D808438044804480D30E",
+    "enemies": "0553585C99",
+    "connections": "1001"
+  },
+  {
+    "name": "Jump Required Pillar Room",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "22600F08D015D413D311D4103200DF05310012B411B43200D2103E00D311D413D315",
+    "enemies": "0B0F45778470C47F047844",
+    "connections": "1001",
+    "requirements": [
+      ["JUMP", "GLOVE"]
+    ],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "Winding reward room",
+    "author": "bkpkt_patrick / Ellendar",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "24608008D087D480F0126030712F322DA00F0DA20F087B2F312F7F2F312F7F243126D787",
+    "enemies": "0B77993A63039E705A8AC3",
+    "connections": "1001",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": ["OUT_OF_LOGIC"]
+      }
+    ],
+    "suppressWarnings": ["EnemyTooCloseToEntrance", "MultipleItemsOnPage"]
+  },
+  {
+    "name": "Unlockable dripper vertical item room",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600E08D00FD40823C828C864714109D10EF25000F18B05DC08A244920F00D50F",
+    "enemies": "0724450B0D739D",
+    "connections": "0110",
+    "hasItem": true
+  },
+  {
+    "name": "island adventure trapped spicy chicken room",
+    "author": "miralupa",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": 7,
+    "sideview": "26600E08DE0CD101810A9C28612670218021410A322040205020420A702180218E0AD20CD10E",
+    "enemies": "09509D69832F436243",
+    "connections": "1001"
+  },
+  {
+    "name": "island adventure ascending room",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2E600E08D600109B30995020A2289126372012201D9431F2609280F232F280F2D601D302D303D304D305D306D307",
+    "enemies": "0724D87C585D18",
+    "connections": "1001"
+  },
+  {
+    "name": "island adventure pillar room v2",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "46600F08F7507006710691D1D10061F451F573F393F1D205D100722380F26120822490F17220722090F1752080F2742080F2832090F1A22095F163F451F5A220D1028120D104",
+    "enemies": "094A91004A038A05CA",
+    "connections": "0101",
+    "requirements": [
+      ["GLOVE", "JUMP"],
+      ["GLOVE", "FAIRY"]
+    ]
+  },
+  {
+    "name": "island adventure collapsed hall",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "34600D08A02903D4D1F074C2F117906778C2A02ED50D00D4AA2F923BD10B50218132623470307292D20D81309430A12F0AD4D1F0",
+    "enemies": "0B449E67836D1913041652",
+    "connections": "1001",
+    "itemPresenceBits": "1010",
+    "requirements": ["GLOVE"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ],
+    "suppressWarnings": ["EnemyTooCloseToEntrance"]
+  },
+  {
+    "name": "island adventure broken bridge",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "38608008A42091738123112020C47071212030C3F11E7025782782C2F51E742683C2762AF21E84C2772683249174212030C3112020C4A320",
+    "enemies": "0D33C31F0737833C833F433443",
+    "connections": "1001"
+  },
+  {
+    "name": "island adventure outdoor guma area",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "3A608008A82681C142C572C2892A91C15126212460C131C191C131C161C192C1A220512131C1607152C5617181219170852291C1842691C194C1",
+    "enemies": "0B1C5E7D9E45DE7E5E6B1E",
+    "connections": "1001"
+  },
+  {
+    "name": "island adventure confusion palace room",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2E600E10D50012C9D60111C8F11B906B1CC8D20015C9D30E80C2F25000F183C2D10012C9A3249122710915C9D30E",
+    "enemies": "077B516A1A52E3",
+    "connections": "1111",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "z2oot shadow temple ship room",
+    "author": "miralupa",
+    "group": "V5_0",
+    "tags": ["WalkthroughWall", "LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "24600F10E100D080A06FC01F342140225023627F81ADA96FC01F542121203071AB6FC01F",
+    "enemies": "090B6373DD769D0887",
+    "connections": "0001",
+    "isDropZone": true,
+    "suppressWarnings": ["WalkthroughWall"]
+  },
+  {
+    "name": "z2oot Ganon\u0027s castle fokka room",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600D08D4089491F217808728D6909121D6A822810A29D6909121D6F11780879891D50E8105F2500006B0900106B090D10F",
+    "enemies": "0B2E862F4627462B066C5A",
+    "connections": "1010",
+    "itemPresenceBits": "0000",
+    "requirements": [
+      ["GLOVE", "KEY"]
+    ]
+  },
+  {
+    "name": "z2oot water temple crumbling block with Aneru",
+    "author": "miralupa",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "1E600820F01F80787C23F41F83239624F71F81557954F61B6257DA061023",
+    "enemies": "0743914E115551",
+    "connections": "1001"
+  },
+  {
+    "name": "island adventure modified great palace drop",
+    "author": "miralupa",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": 7,
+    "sideview": "2C600708240A2C0AD500407F88F2A13435F480F211F9B1065170B006B10611F931F480F2417DA03485F2D907",
+    "enemies": "0908D007106B916191",
+    "connections": "1101",
+    "hasDrop": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["FAIRY"],
+        "routes": [
+          {"from": ["WEST"], "to": ["EAST"]},
+          {"from": ["EAST"], "to": ["WEST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "z2oot modified fire temple platforming room",
+    "author": "miralupa",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "3E600B1080269076D40010701120F21F7251845072545651F21F7050825173507131112273315350F31C4050625587507150F3149051A52011201170D10E",
+    "enemies": "070F4D32502C90",
+    "connections": "1001",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "cloud key dead end",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600F08D70EF05080F1D20930FFB07F540A4407560A32F1B071710F088040D10F",
+    "enemies": "057F1D755E",
+    "connections": "0100"
+  },
+  {
+    "name": "cramped elevator dead end key",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1B600F08D700F05000DA01DAD10ED10A7020510F0860709370D10F",
+    "enemies": "057C1F690A",
+    "connections": "0010"
+  },
+  {
+    "name": "fairy fairy room (corrected)",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1C600F10E200D100F013D40160258020F25070F18320D100F013D40F",
+    "enemies": "0F08800B901C901490039022900A90",
+    "connections": "0100"
+  },
+  {
+    "name": "Candle Room",
+    "author": "deniableglint",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600B085023D2003109AE30F11E906EAF32910F08F21E906EAF30A44581C1930F00D40F",
+    "enemies": "0775DE7D8F1963",
+    "connections": "1000",
+    "hasItem": true
+  },
+  {
+    "name": "Connecting Room (revised)",
+    "author": "deniableglint",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1C600F08D70EF050B0F1D300D500F01FA05F47004F00F71FA05F4800",
+    "enemies": "0954C7564707A303A3",
+    "connections": "0101"
+  },
+  {
+    "name": "triple path",
+    "author": "deniableglint",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "32600E08D208208F26C8A030F11F906F278F29C8A030268FD108510025C8F15000F1B07122C8D508208F500024C828C8D40E",
+    "enemies": "0D60580ACD080D094D02CD76D8",
+    "connections": "1011"
+  },
+  {
+    "name": "bridges",
+    "author": "deniableglint",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "32600E08D208208F530024C8A030F11F906F288F28C8A030D208F4125100218F25C8A030F11990692AC8208BA0305600D60E",
+    "enemies": "117F4B7DCB00630DA340476F476DC74D87",
+    "connections": "1001",
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "orabridge",
+    "author": "deniableglint",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "26600008108F96758573F11E8371118F815E4600F41E158F805E4800F2198571118F81739375",
+    "enemies": "07408740634FA3",
+    "connections": "1001",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "aaron jam 4_4 P5_M36",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "31600F08D20EF55000F1B0715300D208A333949784337497909D909954914351425EA70F11939D455171975295D6060073",
+    "enemies": "0B035F0B993C5952DE549A",
+    "connections": "0011"
+  },
+  {
+    "name": "aaron jam 4_4 P5_M37",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "15600D08D006E100DD0050409040A10F087140D106",
+    "enemies": "070E0F6E460C8F",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P5_M38",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "27600E08D2093073340190757273F41E715B7D5BF11E660F0C765BF3197A73907535023173D40E",
+    "enemies": "090B4A048A161619D7",
+    "connections": "1001",
+    "itemPresenceBits": "1011"
+  },
+  {
+    "name": "aaron jam 4_4 P5_M39",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "28600E08D20C608F94B195B195B1628F93B195B195B1638F92B195B1D90E8005A371F25080F1D20F",
+    "enemies": "097759434E72997E1E",
+    "connections": "1100"
+  },
+  {
+    "name": "aaron jam 4_4 P5_M40",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "20600F08D709F05030F1624FA021E100694F764080056A41D1089271D204D206",
+    "enemies": "072E182E5A14D9",
+    "connections": "0101",
+    "hasDroppableElevator": true,
+    "itemPresenceBits": "1110"
+  },
+  {
+    "name": "aaron jam 4_4 P5_M42",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "28600F08D006E100D404D502D70CD30830404001310190B1713643B28005340290B131404002D10C",
+    "enemies": "0B23962D971C9714962F12",
+    "connections": "1001",
+    "requirements": ["FAIRY", "GLOVE", "JUMP"]
+  },
+  {
+    "name": "aaron jam 4_4 P5_M44",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "26600E085100D20863C468C468C49871D2061028F75C00D401D41124D508907168C4D70E5100",
+    "enemies": "0927C61F06725D74DD",
+    "connections": "1011",
+    "requirements": ["JUMP", "FAIRY"]
+  },
+  {
+    "name": "Updated left dead end drop zone (aaron jam 4_4 P5_M45)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1B608008505F9E31A0307102A00F08D186D384D382E2004F02D10F",
+    "enemies": "055F17181F",
+    "connections": "1000",
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": ["GLOVE"]
+      }
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P5_M46",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "3B6004081071D2097095A021640F0CD20E7071D209D60E7075D68080B281B291739471D40E80C2A323F45000F1A22386C2D10930017027A921D50E",
+    "enemies": "0B2B067D195A4610C533DE",
+    "connections": "1111",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": [
+          ["GLOVE", "DOWNSTAB", "UPSTAB"]
+        ],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"]
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P5_M47",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "29600E08D20ED80E42008005D4806476530F0CD8082CC8D10D7040A1404200A2407140D10820C8DB0E",
+    "enemies": "090B8D03CD69525F83",
+    "connections": "1001",
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Red Floor Parkour (aaron jam 4_4 P5_M48)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "26608008A02F867865724462F11FA05F535245625456F41FA05F446255524463A32F81786172",
+    "enemies": "091E07294312CA2A84",
+    "connections": "1001",
+    "suppressWarnings": ["BackgroundPalette"]
+  },
+  {
+    "name": "The Lost Elevator (aaron jam 4_4 P5_M49)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2F600D08A029D2006531F31F92355130513F9633420F0BF41F903576319233523F9435F21B96335432A229F252D30D",
+    "enemies": "051D997804",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P5_M50",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "17608808407FE100407F9F32A030417FA00F08A1304F7F",
+    "enemies": "091E067F0C6B8E01CB",
+    "connections": "1001",
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": ["GLOVE"]
+      }
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P5_M51",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "30600E08D20888B281B2D580008F80B281B2825083B281B285B281B2038F82B281B285B281B2D70EA571F25080F1D20F",
+    "enemies": "0B1D23196315A30F4D034D",
+    "connections": "1100",
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "aaron jam 4_4 P5_M52",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "25600F08E100D08070719073447575344193447D607DA425920F0848937024447DA425DA0E",
+    "enemies": "094C40194A198A0E07",
+    "connections": "0001",
+    "isDropZone": true
+  },
+  {
+    "name": "aaron jam 4_4 P5_M53",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "35600E082307DC8032B2602535B2917132B26035520F0A33B2917132B2602535B2917132B2602535B2D30E8105F55000F12407D20F",
+    "enemies": "0901467B5D0E867E9D",
+    "connections": "1110",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P5_M54",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "33600F08DA0C6072630F0C70306172D280507F9575DB08507F70C3A323F45000F1A22376C3D10850236001642758213109D10E",
+    "enemies": "097E0E77DE26D91DC5",
+    "connections": "0111"
+  },
+  {
+    "name": "aaron jam 4_4 P5_M55",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2E600F08E100007FE200D0806060612D113320B14033702B8129912721B1F25AB071133320B1403323B16260D10F",
+    "enemies": "05148E1C8E",
+    "connections": "0010"
+  },
+  {
+    "name": "aaron jam 4_4 P5_M57",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2E600E08D20870452103D50ED488D40E8205D288D40ED48027C85177A125F25070F125C8D40ED80870452103D50E",
+    "enemies": "0B791D7D5D038D0C8D74DD",
+    "connections": "1101",
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Happy Little Trees (aaron jam 4_4 P5_M58)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "24600E08D2808834713261B48A34713261B48A34713261B46B02D10DF75000F1B071D20F",
+    "enemies": "0B224C735D4F852F4C779D",
+    "connections": "1010"
+  },
+  {
+    "name": "Updated right dead end drop zone (aaron jam 4_4 P5_M59)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1B600F08DF833001E200D785D487345ED18890937723610F0DD60E",
+    "enemies": "0584C407DF",
+    "connections": "0001",
+    "isDropZone": true
+  },
+  {
+    "name": "Drop Or Glove Item Room (aaron jam 4_4 P5_M61)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "33601D0070789078D980A145910F0483C191402107403F71B37155765F483F140854B2D80820B24408A02B962532095031D20C",
+    "enemies": "0979581CDE78983A06",
+    "connections": "0001",
+    "isDropZone": true,
+    "hasItem": true,
+    "requirements": [
+      "GLOVE",
+      {
+        "target": "ITEM",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"from": ["EAST"]}
+        ]
+      }
+    ],
+    "suppressWarnings": ["EnemyTooCloseToEntrance"]
+  },
+  {
+    "name": "aaron jam 4_4 P5_M62",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["Expert", "LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "23600F08E100D080930F10A03032357235373375353335DA0E86C2F15000F1B071D20F",
+    "enemies": "0B3D8A368E79467A9F70CE",
+    "connections": "0010"
+  },
+  {
+    "name": "aaron jam 4_4 P6_M37",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2E600F10D280A53091998130719F6130519FB611C0119295769F529F90979A95749B5297929966308230A230D60E",
+    "enemies": "0D89D086107B4008C7118F1E0F",
+    "connections": "0101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "itemPresenceBits": "1011",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"to": ["SOUTH"]}
+        ]
+      }
+    ],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P6_M38",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "29600E10D20953005500D40ED5098425B211C011D80ED808F050622772B3A20F0B862731003500D31C",
+    "enemies": "093919384611D839C4",
+    "connections": "1101",
+    "hasDrop": true
+  },
+  {
+    "name": "aaron jam 4_4 P6_M39",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "33600F10D00E808BB771D580843593C1754580409040A040B1F28405833593C1653573C335358035220F0841C390C1D70E8085",
+    "enemies": "07755D799D2A9E",
+    "connections": "1101",
+    "hasDrop": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["SOUTH"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P6_M40",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "22600E10DC0E8205D2803329B1F89274B074DA0EDA0CD202102F2071D204D2061C23",
+    "enemies": "097D1A184D004E23D1",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P6_M42",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "35608010D085180930C2D382D180724080C2534060C433B7703B313AA30F0B383B70B371217228B4F1937131B35327D882D284D286",
+    "enemies": "0B0A070F5A02CE7E9E8391",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": ["FAIRY", "GLOVE"]
+  },
+  {
+    "name": "aaron jam 4_4 P6_M43",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "2460001016B9D1807802714071017902714071017902714071012163B0F3780271407101",
+    "enemies": "0B08C70B07725D578575DD",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "Drop-through V-shaped crumble bridge (aaron jam 4_4 P6_M45)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1A600F10DB00D480325F40C6525BB1F97157925349C6D300DB0F",
+    "mirrorSideview": "1A600F10DF00DE80325F40C6525BB1F97157925349C6D300D40F",
+    "enemies": "0B015A009A48473D063486",
+    "connections": "0100",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "aaron jam 4_4 P6_M46 v2",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoMirror"],
+    "targetPalaceNumber": null,
+    "sideview": "2A600F10D00ED380D782D284D286427CDD804007B0F1D2864077DA84D282D280D70E8005F35000F1B071",
+    "enemies": "070D473A9E3C1E",
+    "connections": "1111",
+    "hasDrop": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"from": ["WEST"], "to": ["NORTH", "EAST"]},
+          {"from": ["NORTH", "EAST"], "to": ["WEST", "SOUTH"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P6_M47",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "24600010670980401DB9B3F78161846115B380B2D180DC0010B3507070B19070DC02D40F",
+    "enemies": "0B5C073E4E77D95CC04705",
+    "connections": "1100",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P6_M48",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1C600F10E100D080B2FB915563553355297E407E647E8305287E407E",
+    "enemies": "0576DA0D43",
+    "connections": "0101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["EAST"]},
+          {"from": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P6_M49",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "4060021040357470422FD200F012D301D400F012D301D400F01140254631B0F1422FD400F011D201D400F012D301D300F012402BD301D400F012D30242357170",
+    "enemies": "0D7A464F4E404E6D865D1B4B9B",
+    "connections": "1101",
+    "hasDrop": true,
+    "itemPresenceBits": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 P6_M51 v2",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2A600310DA00F01D706182557661825D1120D180D281A1F1D380F01F76668758D1001020F2197663D403",
+    "enemies": "092F0E054D0A8D21CE",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "aaron jam 4_4 P6_M52 v2",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "3A600E10D8801387908771815281328135819087128370815281328114853081508570819081B2F27181B030328190815252D282D484D486D407",
+    "enemies": "0B2B0706830C8E22808290",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "aaron jam 4_4 P6_M53 - alternate cheese rebo passthrough room",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "18600E10D90860019274A5216F02D10ED60860016F02D10E",
+    "enemies": "037A60",
+    "connections": "1001",
+    "boss": "REBONACK"
+  },
+  {
+    "name": "aaron jam 4_4 P6_M54",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "1D600610E100D086D68050706070A00F12B0F7B0505156D786E300D006",
+    "enemies": "0D15DE1D1A00C70F071A9F129D",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "aaron jam 4_4 P6_M55",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "21600F10D280008F93937191610F0D0B8FB0FB32609160636043609160068BDC0F",
+    "enemies": "0722462F467C19",
+    "connections": "0100",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "aaron jam 4_4 P6_M56 - fake sides elevator room v2 (5)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": null,
+    "sideview": "22600F10E200D000F0142200D30410713071F25000F132715071D200F0142200D30F",
+    "enemies": "05238E3E86",
+    "connections": "0110"
+  },
+  {
+    "name": "aaron jam 4_4 P6_M57 - Non fairy P6 fairy required variant",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1C600F10E100D280B0FB82526552D507102E1F2FD105D203D2001B22",
+    "enemies": "030898",
+    "connections": "0101",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "aaron jam 4_4 P6_M59",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "13600F10E300D000F050200F0C303A629BDC0E",
+    "enemies": "072AC308DB3F9B",
+    "connections": "0001",
+    "suppressWarnings": ["EnemyTooCloseToEntrance"]
+  },
+  {
+    "name": "aaron jam 4_4 P6_M61",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "24600E907401D180987F117F717D38203101B5F1117F717D907F34023120E300DB0E7002",
+    "enemies": "0B04C709076E4E19561497",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "aaron jam 4_4 P6_M62",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "14600E10D200605F9A09D480625DDE87E300D10F",
+    "enemies": "0B1A0E73461E4E79067C05",
+    "connections": "1000",
+    "isDropZone": true,
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "aaron jam 4_4 P4_M17",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2B600E108084E100D008A7447526772F22C48090A025F25080F123C48090D308A64475268384620F08D20E",
+    "enemies": "09695E65D90A8D058D",
+    "connections": "1101",
+    "requirements": ["GLOVE"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"]
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P4_M19",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "31600E10D60BA226D708D10B8076A026D708D10BA027930F0BD508D10B8076A026D708D10BA026D90EA321F25080F1A221",
+    "enemies": "09088D008D074D0F0D",
+    "connections": "1101"
+  },
+  {
+    "name": "Bouncing Block Platforming SE (aaron jam 4_4 P4_M20)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "21600F10F75080F1D20EA02AD200400F0A50408573D480F01F73586C58F11ADB05",
+    "enemies": "07018905490D89",
+    "connections": "0101",
+    "suppressWarnings": ["SingleFallingBlock"]
+  },
+  {
+    "name": "aaron jam 4_4 P4_M21",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P4_M21",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1E600F10E100D080B2FB91524152A4526152D50A45C6D50E8105D30A46C6",
+    "enemies": "07138D12CD50C6",
+    "connections": "0101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["EAST"]},
+          {"from": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 P4_M22",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "15608310D880F01F822B65B1D9834402700F08D10F",
+    "enemies": "075E102C575050",
+    "connections": "1000"
+  },
+  {
+    "name": "aaron jam 4_4 P4_M23",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1E600F10E100D0846022237CDD04107F30246525F25030F13424DB06D207",
+    "enemies": "0503DF3A5A",
+    "connections": "0101",
+    "isDropZone": true
+  },
+  {
+    "name": "Modded P4 Drop Room (aaron jam 4_4 P4_M24)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "19608710302E3F22D380B0FB81564154710F10E2004A0960C4",
+    "enemies": "097E8B0D0B72D12A85",
+    "connections": "1101",
+    "hasDrop": true,
+    "requirements": ["JUMP", "FAIRY"],
+    "marioRequirements": ["FAIRY"]
+  },
+  {
+    "name": "aaron jam 4_4 P4_M25",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P4_M25",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "15608310D680F01F822B65B1D9834402700F08D10F",
+    "enemies": "073D100A4F4059",
+    "connections": "1000"
+  },
+  {
+    "name": "aaron jam 4_4 P4_M26",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "2F600E10F75080F18405D180743580C285C2433550C555C5833590B1A30F0B92B1433550C555C5733580C285C2D70E",
+    "enemies": "071D6317A37286",
+    "connections": "1101",
+    "isDropZone": true
+  },
+  {
+    "name": "Bouncing Blocks Over Drop (aaron jam 4_4 P4_M27)",
+    "author": "aaron2u2 / initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "22600E10D280007520734071977F73795373BCF1947F737953730B7522734271D20E",
+    "enemies": "0B0C494B49399945513E19",
+    "connections": "1101",
+    "hasDrop": true,
+    "suppressWarnings": ["SingleFallingBlock"]
+  },
+  {
+    "name": "Falling Block Generator Stairs (aaron jam 4_4 P4_M27)",
+    "author": "aaron2u2 / initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "27600E10D280007520734071947F73795373AE31060F081070907F737953730C7522734271D20E",
+    "enemies": "0B0B483A993B19254682D1",
+    "connections": "1001",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": ["JUMP"]
+      }
+    ]
+  },
+  {
+    "name": "aaron\u0027s 4-way Lava Elevator Room of Bubbles and Death",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "34600510D500F01F5062546254625462F41F5062546254625463D4051071F25000F11271D200F01F5063556254625462F310D105",
+    "enemies": "050D861646",
+    "connections": "1111"
+  },
+  {
+    "name": "aaron jam 4_4 P4_M30",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P4_M21",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1E600F10E100D080B2FB91524152A4526152D50A45C6D50E8105D30A46C6",
+    "enemies": "07138D12CD70DE",
+    "connections": "0101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "itemPresenceBits": "1101"
+  },
+  {
+    "name": "Drop-through Item Room (aaron jam 4_4 P4_M31)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "29600F10E100D1807064B0F4A622757090707126A045A045A045910F0E83C18205A322F4147064D50F",
+    "enemies": "033F5F",
+    "connections": "0100",
+    "hasDrop": true,
+    "isDropZone": true,
+    "hasItem": true
+  },
+  {
+    "name": "Black sky 3x3 ground blocks (Generators) (aaron jam 4_4 P4_M32)",
+    "author": "aaron2u2",
+    "duplicateGroup": "Black sky 3x3 ground blocks",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "22601008B07FD4808A429042A042B27F8F429042A042B17F8F429042A042B17FDC00",
+    "enemies": "091D8F124F12DB1C1B",
+    "connections": "1001",
+    "isDropZone": true,
+    "itemPresenceBits": "1101",
+    "suppressWarnings": ["BackgroundPalette"]
+  },
+  {
+    "name": "Bouncing Block Platforming Passthrough (aaron jam 4_4 P4_M34)",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": null,
+    "sideview": "28600E10D20852805580D30A9071D280F01F805286618561F5128052D30A9071D20852805580D30E",
+    "enemies": "090B494749024911C7",
+    "connections": "1001",
+    "itemPresenceBits": "1101",
+    "suppressWarnings": ["SingleFallingBlock"]
+  },
+  {
+    "name": "aaron jam 4_4 P4_M35",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 P4_M25",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "15608310D680F01F822B65B1D9834402700F08D10F",
+    "enemies": "073D10405E2A57",
+    "connections": "1000"
+  },
+  {
+    "name": "aaron jam 4_4 GP1",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 GP1",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "26600E08D60C60019491979197919791D50EF3500006B0910106B090D40C939197916502D10E",
+    "enemies": "096F4461436F926852",
+    "connections": "1011"
+  },
+  {
+    "name": "aaron jam 4_4 GP2",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 GP2",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "44600F08D20EF5500006B0900106B090D40829369030A03681307130613051304130313037D2903021346034A034353070D227D82133603371308130913031D2A030DA0E",
+    "enemies": "093E5574563B9472D6",
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "aaron jam 4_4 GP5",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "28600F08D0088093A02AF750609F8006810681916E9667B1629F80F2E300703180339035A037DE0E",
+    "enemies": "050B560496",
+    "connections": "1101",
+    "suppressWarnings": ["WalkthroughWall"]
+  },
+  {
+    "name": "aaron jam 4_4 GP7",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "36600A0880239093D400F0159173F51F909B729752939971122DF11E909B729752939971F21F919B729752939973F212D30A80239093",
+    "enemies": "0702470D871F5D",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 GP9",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 GP2",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "44600F08D20EF5500006B0900106B090D40829369030A03681307130613051304130313037D2903021346034A034353070D227D82133603371308130913031D2A030DA0E",
+    "enemies": "0D21C021557E5D75912AD47B99",
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "aaron jam 4_4 GP10",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 GP1",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "26600E08D60C60019491979197919791D50EF3500006B0910106B090D40C939197916502D10E",
+    "enemies": "0950545A54460552D4",
+    "connections": "1011"
+  },
+  {
+    "name": "aaron jam 4_4 GP11",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "24600D08D20050B5569FD880589FAD75B006B106B106519FB006B106B106D60058B5D60D",
+    "enemies": "0916D8191803CC0C0C",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "aaron jam 4_4 GP13",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08E100D080617DDF0ED20CD20A9099D2087097529526D821D8D10EA521F25080068106D10F",
+    "enemies": "091A995F5268557E14",
+    "connections": "1100",
+    "isDropZone": true,
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "aaron jam 4_4 GP16",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "sideview": "1E600F08E100D0805F0A7021D10EDA0F70BC90BB4AA1F3500006010642A1",
+    "enemies": "033F45",
+    "connections": "0110",
+    "suppressWarnings": ["WalkthroughWall"]
+  },
+  {
+    "name": "aaron jam 4_4 GP35",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 GP35",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "186081089E4071F2F11F707FE200F01F707FE30070F29140",
+    "enemies": "032F59",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron jam 4_4 GP36",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron jam 4_4 GP35",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "186081089E4071F2F11F707FE200F01F707FE30070F29140",
+    "enemies": "05054F0A8F",
+    "connections": "1001"
+  },
+  {
+    "name": "SE L Fairy for fairy",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "18600F10E100D005147FDF00B0F35497709B909F4E004700",
+    "enemies": "0B12402C9140D164D16C85",
+    "connections": "0101",
+    "hasDrop": true,
+    "itemPresenceBits": "0111"
+  },
+  {
+    "name": "Void elevator to drop",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "tags": ["NoMirror"],
+    "targetPalaceNumber": null,
+    "sideview": "1C600F10E100D10010F4D50C60F5D1E8F050C021D20CD10010F4D50F",
+    "enemies": "01",
+    "connections": "0110",
+    "hasDrop": true
+  },
+  {
+    "name": "Gilgamesh\u0027s Revenge",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "tags": ["NoMirror"],
+    "targetPalaceNumber": null,
+    "sideview": "2A600F10D20EF55000F1B071D500A3348234B0FE6337147030058234A335A9359134823C9A34A035D90E",
+    "enemies": "054FA32287",
+    "connections": "0111",
+    "hasDrop": true,
+    "requirements": ["FAIRY", "GLOVE"]
+  },
+  {
+    "name": "Central Complex drop fourway v2",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "tags": ["NoMirror"],
+    "targetPalaceNumber": null,
+    "sideview": "286000104500662280284528B5F192224228D106D200900971294722D380F050D20DD10049004700",
+    "enemies": "097C4505CE3C044284",
+    "connections": "1111",
+    "hasDrop": true
+  },
+  {
+    "name": "SW Dropzone bridge",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "21608008A6758273F41E706FFF1E710F11706FFE1472628373A075D80FF05080F1",
+    "enemies": "050C0F0F8F",
+    "connections": "1100",
+    "isDropZone": true
+  },
+  {
+    "name": "SW mushroom pillars dropzone",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "29608010D00E8305D280773583C2453553C57535630F0B80C2453553C5753583C2D80EF050B0F1D20F",
+    "enemies": "0B7D1D1963719D7E9D12E3",
+    "connections": "1100"
+  },
+  {
+    "name": "Bird Pit",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1B600F08E200D0008321D480F05A6021A10F12D1008221D50F900A",
+    "enemies": "057A9A70C5",
+    "connections": "0010"
+  },
+  {
+    "name": "Elevator dead end with lava",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "22600F08E200D000F015820A9490D180F0568021B006B106D1009090F115830AD30F",
+    "enemies": "037795",
+    "connections": "0010",
+    "suppressWarnings": ["DropTilesInNonDropRoom"]
+  },
+  {
+    "name": "Elevator to pit with bridge",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600F086F22D184400AD181A006A106A106A2065176A006A206A1067376FB500006A090C0200106A090C020F411D20F",
+    "enemies": "0520453C97",
+    "connections": "0110",
+    "hasDrop": true
+  },
+  {
+    "name": "Right T Drop fokka hill",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "38600F08102FE100102FD1056006610623F3D30424F4D403102F23F5F45400069090B09001069090B090D10223F6D401102F24F7D40024F8",
+    "enemies": "055E983C5A",
+    "connections": "0111",
+    "hasDrop": true
+  },
+  {
+    "name": "Left T Drop fokka hill v3",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "34600808102F23F8D50123F7D502102F23FA9106D40323F5D504102F23F4F458000670909090B090D105000670909090B090D10F",
+    "enemies": "056D184D5A",
+    "connections": "1110",
+    "hasDrop": true
+  },
+  {
+    "name": "Block pit drop fourway v2",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "42600E08DB0CD30A90C3723F8031D208B006B106B106B106B106B106B106B106B106B106B106B106D10A803190C3D40C6222D380F050D20DD108602FE3006A23D40D",
+    "enemies": "052F983751",
+    "connections": "1111",
+    "hasDrop": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"to": ["SOUTH"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Double drop pyramid",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "32600F08D280D982D384D38633920223F1501006110631921502D10FD286100133920223110611063192D684D382D380D90F",
+    "enemies": "0501855793",
+    "connections": "0100",
+    "isDropZone": true,
+    "suppressWarnings": ["DropTilesInNonDropRoom", "ElevatorEnemy"]
+  },
+  {
+    "name": "Drop waffles",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "5C600F08D20EF550B006B106D48843000430113620D831306030903021D821305030803021D841D07030A03021D8D18800304500440044000630113620D841D07030A03021D821305030803021D831D06030903021D8D18800304400",
+    "enemies": "0D8751795170D182D164D16551",
+    "connections": "0101",
+    "isDropZone": true,
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "T dropzone",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "26600008D08024F8D48124F7D48224F6D48324F5D4844623F15070067106D88324F5D48224F6",
+    "enemies": "05525D4183",
+    "connections": "1101",
+    "isDropZone": true
+  },
+  {
+    "name": "Lava or pit SW L drop zone",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D08238009C37D884D8829037A006A106A106A106A106A106A106A1063700683370C0D40F",
+    "enemies": "075CC057DD5459",
+    "connections": "1100",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      ["GLOVE", "DOWNSTAB"]
+    ]
+  },
+  {
+    "name": "Lava or pit SE L drop zone",
+    "author": "Ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2D600E08D00FD2826033810F1272C034009B37A006A106A106A106A106A106A106A106D184D8829037E3003700",
+    "enemies": "05581D5B99",
+    "connections": "0101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      ["GLOVE", "DOWNSTAB"]
+    ]
+  },
+  {
+    "name": "Hot Selection V2",
+    "author": "Knightcrawler",
+    "duplicateGroup": "knightCrawlerRoomJam M50",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "42600E90D6009373F21F6293A0545471A1314175A43111C21101406DA052F212A131A2238109F312A031A252F11F110211C24075A031A5315171A15461939473D70E",
+    "enemies": "0B069709566F451E63609E",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron GP set 2 M1",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M1",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D2805423F15060066106663790373B3340D3803343D3343340D3803343D364379037DF0E",
+    "enemies": "0B525A4B5D429A5A9D5E57",
+    "connections": "1101",
+    "isDropZone": true
+  },
+  {
+    "name": "aaron GP set 2 M2 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M2",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "38600E08D60870017702D10ED30870017702D10ED30870017702D10E5101A025F250000601065202D20870017602D10ED30870017602D10E",
+    "enemies": "0B1D951197538517551C14",
+    "connections": "1111"
+  },
+  {
+    "name": "aaron GP set 2 M3",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M3",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "34600A089093D400F0179175152B229790974293F6179175152B229790974293F6179175152B229790974293F6179175D70A9093",
+    "enemies": "01",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron GP set 2 M4 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M2",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "38600E08D60870017702D10ED30870017702D10ED30870017702D10E5101A025F250000601065202D20870017602D10ED30870017602D10E",
+    "enemies": "052B962256",
+    "connections": "1111"
+  },
+  {
+    "name": "aaron GP set 2 M5",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M1",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D2805423F15060066106663790373B3340D3803343D3343340D3803343D364379037DF0E",
+    "enemies": "0B0B5604963E4062446A83",
+    "connections": "1101",
+    "isDropZone": true
+  },
+  {
+    "name": "aaron GP set 2 M7",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M3",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": 7,
+    "sideview": "34600A089093D400F0179175152B229790974293F6179175152B229790974293F6179175152B229790974293F6179175D70A9093",
+    "enemies": "076F836F446043",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron GP set 2 M8",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M8",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "126090087B0B480B75075907380B350B7407",
+    "enemies": "09654F60CF66CC6F0C",
+    "connections": "1001",
+    "isDropZone": true
+  },
+  {
+    "name": "aaron GP set 2 M10 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M2",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "38600E08D60870017702D10ED30870017702D10ED30870017702D10E5101A025F250000601065202D20870017602D10ED30870017602D10E",
+    "enemies": "0B30CC4C0C75595C8518C3",
+    "connections": "1111"
+  },
+  {
+    "name": "aaron GP set 2 M11",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M11",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3C600608DE0070939097D40AD40CD20DD50CD20BA0339231813BD1803079B006B106B106B106B106B106B106B106B106B106D10B9031A033D40CD20E",
+    "enemies": "05215D489D",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"to": ["SOUTH"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aaron GP set 2 M13",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M11",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3C600608DE0070939097D40AD40CD20DD50CD20BA0339231813BD1803079B006B106B106B106B106B106B106B106B106B106D10B9031A033D40CD20E",
+    "enemies": "093357379530943F94",
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"to": ["SOUTH"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "aaron GP set 2 M14",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M1",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D2805423F15060066106663790373B3340D3803343D3343340D3803343D364379037DF0E",
+    "enemies": "09515E3A5E309E5A9E",
+    "connections": "1101",
+    "isDropZone": true
+  },
+  {
+    "name": "aaron GP set 2 M16 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M16",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "18600908709C909FE100709A909C7F21949C729A9B9F739C",
+    "enemies": "0506960956",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron GP set 2 M17 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M16",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "18600908709C909FE100709A909C7F21949C729A9B9F739C",
+    "enemies": "053A84395A",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron GP set 2 M18 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M16",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "18600908709C909FE100709A909C7F21949C729A9B9F739C",
+    "enemies": "0544CB4C0B",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron GP set 2 M19",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M19",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "22600E08F75000060106D80A40AF50AF60AFE20040AF50AF60AFE30040AF50AF60AF",
+    "enemies": "097B56718374837B96",
+    "connections": "1111"
+  },
+  {
+    "name": "aaron GP set 2 M20",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M8",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "126090087B0B480B75075907380B350B7407",
+    "enemies": "07629963D96259",
+    "connections": "1001",
+    "isDropZone": true
+  },
+  {
+    "name": "aaron GP set 2 M21",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M1",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "28600E08D2805423F15060066106663790373B3340D3803343D3343340D3803343D364379037DF0E",
+    "enemies": "09529162515A516A91",
+    "connections": "1101"
+  },
+  {
+    "name": "aaron GP set 2 M23",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M8",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "126090087B0B480B75075907380B350B7407",
+    "enemies": "077F510B560496",
+    "connections": "1001",
+    "isDropZone": true
+  },
+  {
+    "name": "aaron GP set 2 M24 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M24",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "26600F08E100D080A940B106B106A140530A7020D10EE300F7500006B0900106B090D30FD00F",
+    "enemies": "05629D1F40",
+    "connections": "0110",
+    "hasDrop": true
+  },
+  {
+    "name": "aaron GP set 2 M25 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M25",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "0E6005081F914891189148911891",
+    "enemies": "0731CB3E0B1097",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron GP set 2 M27 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M25",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "0E6005081F914891189148911891",
+    "enemies": "07108621592E9A",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron GP set 2 M29",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M19",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "22600E08F75000060106D80A40AF50AF60AFE20040AF50AF60AFE30040AF50AF60AF",
+    "enemies": "074854749D43D4",
+    "connections": "1111"
+  },
+  {
+    "name": "aaron GP set 2 M31",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M19",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "22600E08F75000060106D80A40AF50AF60AFE20040AF50AF60AFE30040AF50AF60AF",
+    "enemies": "0733D73757789D",
+    "connections": "1111"
+  },
+  {
+    "name": "2-screen upstab shortcut switchback",
+    "author": "aaron2u2",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "18200E08D3805091702C342F79317227353132269391D287",
+    "enemies": "050B0E044E",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron GP set 2 M33 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M24",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "26600F08E100D080A940B106B106A140530A7020D10EE300F7500006B0900106B090D30FD00F",
+    "enemies": "0572983F45",
+    "connections": "0110",
+    "hasDrop": true
+  },
+  {
+    "name": "aaron GP set 2 M34 v2 (5)",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M24",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "26600F08E100D080A940B106B106A140530A7020D10EE300F7500006B0900106B090D30FD00F",
+    "enemies": "01",
+    "connections": "0110",
+    "hasDrop": true
+  },
+  {
+    "name": "aaron GP set 2 M37",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M3",
+    "group": "V5_0",
+    "tags": ["Expert"],
+    "targetPalaceNumber": 7,
+    "sideview": "34600A089093D400F0179175152B229790974293F6179175152B229790974293F6179175152B229790974293F6179175D70A9093",
+    "enemies": "09088707C708070747",
+    "connections": "1001"
+  },
+  {
+    "name": "aaron GP set 2 M40",
+    "author": "aaron2u2",
+    "duplicateGroup": "aaron GP set 2 M19",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "22600E08F75000060106D80A40AF50AF60AFE20040AF50AF60AFE30040AF50AF60AF",
+    "enemies": "0B284E268E7C927D5224CE",
+    "connections": "1111"
+  },
+  {
+    "name": "Chadbert\u0027s folly (z2oot fire temple block building room)",
+    "author": "miralupa",
+    "group": "V5_0",
+    "tags": ["NoMirror"],
+    "targetPalaceNumber": null,
+    "sideview": "2C600E08D70DDA0ED2F0A220F11990694A205071707290738720742064205420D2050071D20FF05800D601D6",
+    "enemies": "071C487D997919",
+    "connections": "1010",
+    "itemPresenceBits": "0000",
+    "requirements": ["FAIRY"],
+    "suppressWarnings": ["FallingBlockGenerator"]
+  },
+  {
+    "name": "legacy of the wise man",
+    "author": "miralupa",
+    "group": "V5_0",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "sideview": "61600F08D1F1920F08D3F0412043204320D101D200902182210143114020407028614180C21144504421406022210280C221400143604181C21140204081219221D201D200A423D808A22BD10AD108D10AD10CD10AD10D9022D109D10BD30DD20E",
+    "enemies": "0B0D23185968A358DF0723",
+    "connections": "0001"
+  },
+  {
+    "name": "roundabout",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2C600E08D2F0A3208220712061209050512FE1006A2FAB25F25080F1632F822091505D20412031202150D10E",
+    "enemies": "0966630BE361DF0A1F",
+    "connections": "1101",
+    "isDropZone": true,
+    "itemPresenceBits": "1001",
+    "suppressWarnings": ["EnemyTooCloseToEntrance"]
+  },
+  {
+    "name": "collapsing stairs",
+    "author": "miralupa / initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "33600E08D20032C7A32A82269028730F1136C5907FD30CF25200F1D40032C57757805752556055497360758077A0293CC7D30E",
+    "enemies": "050B0706C7",
+    "connections": "1111"
+  },
+  {
+    "name": "GP 4 way refill room",
+    "author": "Chadbert",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3C60000812F9A32F952F852F3200732C912BA02B642D552881217201422913F27040F1500006010611F25026602570406693809BA02C7423989412F7",
+    "enemies": "0B6C8051855C18365844C4",
+    "connections": "1111"
+  },
+  {
+    "name": "Outdoor walkway between palace wings",
+    "author": "Chadbert",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "34601F10B07F23007000F45000F1D27ED2801307B27F4807780DB07F480EB87F510D0525A02912C81221902531024010D10A8023",
+    "enemies": "09735871997E981BC5",
+    "connections": "0111",
+    "suppressWarnings": ["BackgroundPalette"]
+  },
+  {
+    "name": "Outdoor walkway between palace wings (Blue sky)",
+    "author": "Chadbert (initsu)",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2C601F00B07EF75000F1D27ED2801307C1214907680D380E590D0525A02912C81221902531024010D10A8023",
+    "enemies": "05784A798A",
+    "connections": "0111"
+  },
+  {
+    "name": "GP Up entrance",
+    "author": "ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "4660904032075408A021929F824082408240D200D10820E621E621E621E621E621E622F6909F23F623F623F623F623F6919C22F623F623F623F6D20B909AD280F052D20E8096",
+    "enemies": "030160",
+    "connections": "0010",
+    "isEntrance": true
+  },
+  {
+    "name": "P1 Item Room Mirrored",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F600B0850239023A027D2083109E200DC0E8105D308A24581C1930F00D40F",
+    "enemies": "05775E7998",
+    "connections": "1000",
+    "hasItem": true
+  },
+  {
+    "name": "wifey jump block room v1",
+    "author": "alewifey",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1A60000837003B00D90514302030303040305030D50038003B00",
+    "enemies": "0B1B5537957C1972D92F45",
+    "connections": "1001",
+    "requirements": [
+      ["JUMP", "GLOVE"]
+    ]
+  },
+  {
+    "name": "Floor Lava Quad Dripper",
+    "author": "deniableglint / initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "40600E08D208540024C7A040F11E905E5300A0405400A0405400A04024C7A0405300550023C7A040F11E905E5300A0405400A0405400A04024C7A0405400D50E",
+    "enemies": "0B0A0D0A4D058D05CD7F58",
+    "connections": "1001"
+  },
+  {
+    "name": "Floor Lava Dripper Left Deadend",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1F600F08E200DD08F017700F088090A04091565300A04024C7A0405400D50E",
+    "enemies": "0305CD",
+    "connections": "0001"
+  },
+  {
+    "name": "Floor Lava Dripper Right Deadend",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1D600E08D208540024C7A040F11790565300A040740F088090A040D10F",
+    "enemies": "030A0D",
+    "connections": "1000"
+  },
+  {
+    "name": "Inverse T Junction With Underneath Passage",
+    "author": "initsu",
+    "group": "V5_0",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "sideview": "55600E08D200420012C9420012C941529093320F0B11C74200722B11C580C212C5D18080C2F15800D601D681C2D10010C512C580C2430012C99093420012C9420012C94200A03112C9420012C94200D30AD30CD30E",
+    "enemies": "077818878470D8",
+    "connections": "1011"
+  },
+  {
+    "name": "Pillars and Clouds",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "376090002074907443C42221A021250AA036833290333607602C71C37138052C11C4113872C37525A00F08817FA02F11C5F2582008D20E",
+    "enemies": "07795E3C447B04",
+    "connections": "1010"
+  },
+  {
+    "name": "Pillars and Clouds GP Mirrored L",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "346090082094909443F42221A0218525310890F1913192F12307622C71F37138052C11F473F375258194A094C02F11F5F258D20F",
+    "enemies": "075C123C51795D",
+    "connections": "1010"
+  },
+  {
+    "name": "Pillars and Clouds GP L",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "38601F08B09FD780F05C5095709A909F1508B49B032C11F7632E72F3713814F475F323073808822591F1913192F12521A0212294909441F4",
+    "enemies": "0752D12C5D7999",
+    "connections": "0011"
+  },
+  {
+    "name": "Left T Drop Stairs",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2460B60018072D08D180502560C380C1B006B106B106B10693937291D2860208F55CD20F",
+    "enemies": "071E181C575945",
+    "connections": "1110",
+    "hasDrop": true,
+    "suppressWarnings": ["TilesHeader"]
+  },
+  {
+    "name": "Left T Drop Mini",
+    "author": "initsu",
+    "group": "V5_0",
+    "tags": ["Easy"],
+    "targetPalaceNumber": 7,
+    "sideview": "24600808102F23F8F4500006B0900106B090D40120F7142F24F7A106A106A106A106D10F",
+    "enemies": "034040",
+    "connections": "1110",
+    "hasDrop": true
+  },
+  {
+    "name": "4-way Drop Stairs",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3A60B400170727081608D280702380C1B006B106B106B10632089193D2841207059110F521F36023F15A029120F311F52607D282D2803408D482",
+    "enemies": "073C18484452DD",
+    "connections": "1111",
+    "hasDrop": true,
+    "suppressWarnings": ["TilesHeader"]
+  },
+  {
+    "name": "island adventure confusion palace room as GP",
+    "author": "miralupa",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "30600D08D50012F9D60111F8F11B908B1CF8D20015F9D30E80F2F2500006010682F2D10012F9A3249122710A15F9D30D",
+    "enemies": "056D1852DD",
+    "connections": "1111"
+  },
+  {
+    "name": "gtmNewgpRooms M10 modified mirror",
+    "author": "gtmNewgpRooms",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "34600F08E100F75000060106D10EA021D30850015502D10E80D281D2D10850015502D10ED20850015502D10E80D281D2D108DA0E",
+    "enemies": "07318527942F94",
+    "connections": "0111",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"from": ["EAST"]},
+          {"to": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "4-way Statue Pillars",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "3E600008102F24F8680A80F2D201510A70F2112FD102410A60F223954095F25200060106450A60F2D201112F500A70F2D200610A80F228F8152F22F827F8",
+    "enemies": "097E113F05719172D9",
+    "connections": "1111"
+  },
+  {
+    "name": "4-way Waffle Room",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "54600D08D208440024D831306030903021D821305030803021D841307030A03021D84300D30EF15000060106D2084200450024D841307030A03021D821305030803021D831306030903021D8440045004500D50D",
+    "enemies": "0974D86B1176915D11",
+    "connections": "1111",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"from": ["WEST", "EAST"]},
+          {"to": ["WEST", "EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Right T Half-eaten Waffle Room",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "2E600F08E200D70EF05000060106D30012D9113040307030A03021D831305030803041D651D1903061D444004500",
+    "enemies": "0562D175D8",
+    "connections": "0111",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["GLOVE"],
+        "routes": [
+          {"from": ["EAST"]},
+          {"to": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Void Elevator Shaft",
+    "author": "ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "16600D08D00FE100D50D70F5B025C025F25000F1D40F",
+    "enemies": "01",
+    "connections": "0110"
+  },
+  {
+    "name": "Iron Knucks Jar Elevator",
+    "author": "ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1A600D08D00FE100F75000F1D20E94099409940998099409D20F",
+    "enemies": "0571C57999",
+    "connections": "0110"
+  },
+  {
+    "name": "Window Elevator Shaft",
+    "author": "ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "1C600D08D00FE100D2162100D2141170F15000F11270D2162100D20F",
+    "enemies": "01",
+    "connections": "0110"
+  },
+  {
+    "name": "Normal Palace Drop -\u003E Elevator converter",
+    "author": "ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "18600F08DF804675F2506071B0F14775627147756271D80F",
+    "enemies": "03759F",
+    "connections": "0100",
+    "isDropZone": true
+  },
+  {
+    "name": "Gloveless Left T",
+    "author": "ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "22600E08D80BD808DF0ED20CD20A9199D10871955291D90EA421F25000060106D10F",
+    "enemies": "057858189D",
+    "connections": "1110"
+  },
+  {
+    "name": "4.4 GP Right Dead End Drop Zone",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1A600F08DF88403F57D551D5673B75D371D3853793D191D1D70C",
+    "enemies": "05745D7C85",
+    "connections": "0001",
+    "isDropZone": true
+  },
+  {
+    "name": "4.4 GP Left Dead End Drop Zone",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": 7,
+    "sideview": "1A600C08DC88833793D191D1633B75D371D3453F57D551D5D80F",
+    "enemies": "0573457B9D",
+    "connections": "1000",
+    "isDropZone": true
+  },
+  {
+    "name": "Down elevator fairy skip hump item room",
+    "author": "ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "27600F08D700F05000DA01DAD10ED108500970208C7B6277E200DE0E8105D21BA344920F00D60F",
+    "enemies": "073A052C5E5744",
+    "connections": "0010",
+    "hasItem": true
+  },
+  {
+    "name": "Fairy Required Item Room Left Exit",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "19600B0850239023A027D20831092DC1404550C5340F00D20F",
+    "enemies": "07725E8A041305",
+    "connections": "1000",
+    "hasItem": true,
+    "requirements": ["FAIRY"]
+  },
+  {
+    "name": "Up Elevator Dead End Item Peek",
+    "author": "chadbert",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "2F600F08D70EF05080F1A221D100605152456029410F0333C1542F220028006327722783059771727290715109D10F",
+    "enemies": "091A597258709830C5",
+    "connections": "0100",
+    "hasItem": true
+  },
+  {
+    "name": "Up Elevator Pillar Item Room",
+    "author": "ellendar",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "31600E08D00FD2055244420F001A703005D304D303D3025234D10161C3D200633472C3663472C3DB0DF051B0F19609D10F",
+    "enemies": "0757447D447899",
+    "connections": "0100",
+    "hasItem": true
+  },
+  {
+    "name": "Guma\u0027s Item Basement",
+    "author": "initsu",
+    "group": "V5_0",
+    "targetPalaceNumber": null,
+    "sideview": "33600F08D80C6020A02F9145810F00D10B72C1AB2F562B902B6105F85200E801E8A026D100109130731309D10C62209070D10F",
+    "enemies": "096A51605E6F920C85",
+    "connections": "0010",
+    "hasItem": true
+  }
+]

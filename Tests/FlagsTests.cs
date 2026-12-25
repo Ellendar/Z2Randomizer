@@ -2,7 +2,7 @@
 using CrossPlatformUI.Presets;
 using Z2Randomizer.RandomizerCore;
 using Z2Randomizer.RandomizerCore.Flags;
-using Random = Z2Randomizer.RandomizerCore.Random;
+using Random = Z2Randomizer.RandomizerCore.Primitives.Random;
 
 namespace Z2Randomizer.Tests;
 
@@ -71,6 +71,31 @@ public class FlagsTests
     }
 
     [TestMethod]
+    public void ContainerBoundsUseThreeBitsForValuesOneThroughEight()
+    {
+        for (int value = 1; value <= 8; value++)
+        {
+            var builder = new FlagBuilder();
+            RandomizerConfiguration.SerializeInt(builder, "ContainerBound", value, 1, 8);
+            Assert.AreEqual(3, builder.BitCount());
+            Assert.AreEqual(value - 1, new FlagReader(builder.ToString()).ReadInt(8));
+
+            var config = new RandomizerConfiguration
+            {
+                StartingHeartContainersMin = value,
+                StartingHeartContainersMax = value,
+                StartingMagicContainersMin = value,
+                StartingMagicContainersMax = value,
+            };
+            var decoded = new RandomizerConfiguration(config.SerializeFlags());
+            Assert.AreEqual(value, decoded.StartingHeartContainersMin);
+            Assert.AreEqual(value, decoded.StartingHeartContainersMax);
+            Assert.AreEqual(value, decoded.StartingMagicContainersMin);
+            Assert.AreEqual(value, decoded.StartingMagicContainersMax);
+        }
+    }
+
+    [TestMethod]
     public void TestEnumEncodeCycle()
     {
         var index = RandomizerConfiguration.GetEnumIndex(StartingResourceLimit.NO_LIMIT);
@@ -88,42 +113,6 @@ public class FlagsTests
         Assert.AreEqual(StartingResourceLimit.NO_LIMIT, RandomizerConfiguration.DeserializeEnum<StartingResourceLimit>(flagReader, "Test2"));
         Assert.AreEqual(StartingResourceLimit.FOUR, RandomizerConfiguration.DeserializeEnum<StartingResourceLimit>(flagReader, "Test3"));
     }
-
-    /* We no longer have any custom flag encodes
-    [TestMethod]
-    public void TestCustomEncodeCycle()
-    {
-        var climate = Climates.Chaos;
-        var serializer = RandomizerConfiguration.GetSerializer<ClimateFlagSerializer>();
-        FlagBuilder flagBuilder = new FlagBuilder();
-        flagBuilder.Append(serializer.Serialize(climate), serializer.GetLimit());
-        String flags = flagBuilder.ToString();
-        FlagReader flagReader = new FlagReader(flags);
-        Assert.AreEqual(climate, serializer.Deserialize(flagReader.ReadInt(serializer.GetLimit())));
-    }*/
-
-    /* Nullable int flags are no longer allowed (use Enums).
-    [TestMethod]
-    public void TestNullableIntEncodeCycle()
-    {
-        int? nullInt = null;
-        var limit = 8;
-        var minimum = 1;
-        FlagBuilder flagBuilder = new FlagBuilder();
-        flagBuilder.Append(nullInt, limit, minimum);
-        String flags = flagBuilder.ToString();
-        FlagReader flagReader = new FlagReader(flags);
-        Assert.AreEqual(nullInt, flagReader.ReadNullableInt(limit, minimum));
-
-        flagBuilder.Append((int?)8, limit, minimum);
-        flagBuilder.Append((int?)3,  limit, minimum);
-        flags = flagBuilder.ToString();
-        flagReader = new FlagReader(flags);
-        Assert.AreEqual(nullInt, flagReader.ReadNullableInt(limit, minimum));
-        Assert.AreEqual((int?)8, flagReader.ReadNullableInt(limit, minimum));
-        Assert.AreEqual((int?)3, flagReader.ReadNullableInt(limit, minimum));
-    }
-    */
 
     [TestMethod]
     public void TestBlankEncodeCycle()
@@ -248,7 +237,7 @@ public class FlagsTests
             AttackEffectiveness = AttackEffectiveness.OHKO,
             LifeEffectiveness = LifeEffectiveness.INVINCIBLE,
             ShuffleEnemyHP = EnemyLifeOption.WIDE,
-            ShuffleBossHP = EnemyLifeOption.MEDIUM_HIGH,
+            ShuffleBossHP = EnemyLifeOption.HIGH,
             EnemyXPDrops = XPEffectiveness.NONE
         };
 
@@ -273,11 +262,11 @@ public class FlagsTests
             AttackEffectiveness = AttackEffectiveness.OHKO,
             LifeEffectiveness = LifeEffectiveness.INVINCIBLE,
             ShuffleEnemyHP = EnemyLifeOption.WIDE,
-            ShuffleBossHP = EnemyLifeOption.MEDIUM_HIGH,
+            ShuffleBossHP = EnemyLifeOption.HIGH,
             EnemyXPDrops = XPEffectiveness.NONE
         };
 
-        RandomizerProperties properties = config.Export(new RandomizerCore.Random(1234), includeDifficulty: false);
+        RandomizerProperties properties = config.Export(new RandomizerCore.Primitives.Random(1234), includeDifficulty: false);
 
         Assert.IsFalse(properties.StartCandle);
         Assert.IsFalse(properties.StartCross);

@@ -8,6 +8,26 @@ using System.Threading.Tasks;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+
+/// <summary>
+/// Base class for coordinate palace generators that build the palace graph
+/// before choosing normal rooms.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Generation runs in two stages. First, the derived generator implements
+/// <see cref="GetPalaceShape"/> to build a graph of coordinates and the exits
+/// required at each position. Entrance and boss rooms can constrain the shape,
+/// and some strategies place item rooms before it is filled.
+/// </para>
+/// <para>
+/// Then <see cref="FillShape"/> selects room definitions from the room pool for
+/// the remaining positions, accounting for required exits, drops, and linked
+/// rooms. Finalization connects the placed rooms and applies the shared checks
+/// from <see cref="CoordinatePalaceGenerator"/>.
+/// </para>
+/// </remarks>
 public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGenerator()
 {
 
@@ -59,7 +79,7 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
 
         //We aren't currently prepopulating thunderbird, but this should probably have some safety.
         //Too lazy for now
-        //prepopulatedCoordinates.Add(palace.AllRooms.First(i => i.IsThunderBirdRoom).coords);
+        //prepopulatedCoordinates.Add(palace.AllRooms.First(i => i.Boss == Boss.THUNDERBIRD).coords);
 
         if (!ValidateShape(palace, palaceShape))
         {
@@ -82,8 +102,6 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
             palace.IsValid = false;
             return palace;
         }
-
-        palace.AllRooms.ForEach(i => i.PalaceNumber = palaceNumber);
 
         palace.IsValid = true;
         return palace;
@@ -115,27 +133,26 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
                 {
                     //We need to use a drop zone stub but one does not (and cannot) exist so this graph is doomed.
                     //Debug.WriteLine(GetLayoutDebug(walkGraph, false));
+                    palace.UnfilledRoomShape = roomExitType;
                     return false;
                 }
             }
 
             if (newRoom == null)
             {
+                palace.UnfilledRoomShape = roomExitType;
                 return false;
             }
-            else
-            {
-                newRoom = new(newRoom);
-            }
 
-            newRoom.coords = roomCoords;
+            Room? newLinkedRoom = newRoom.LinkedRoom;
+            newRoom = new Room(newRoom) { coords = roomCoords };
             if (newRoom.LinkedRoomName == null)
             {
                 palace.AllRooms.Add(newRoom);
             }
             else
             {
-                Room linkedRoom = new(roomPool.LinkedRooms[newRoom.LinkedRoomName]);
+                Room linkedRoom = new(newLinkedRoom ?? roomPool.LinkedRooms[newRoom.LinkedRoomName]);
                 newRoom.LinkedRoom = linkedRoom;
                 linkedRoom.LinkedRoom = newRoom;
                 linkedRoom.coords = roomCoords;
@@ -153,6 +170,7 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
         List<Room> roomCandidates = GetNormalRoomsForExitType(roomPool, roomCoords, roomExitType);
 
         Room? newRoom = null;
+        bool? preferMiniBoss = GetMiniBossChance(palace) is float chance ? r.NextDouble() < chance : null;
 
         bool refillAllowed = duplicateProtection;
         while (true)
@@ -169,8 +187,11 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
                 roomCandidates = GetNormalRoomsForExitType(roomPool, roomCoords, roomExitType);
                 refillAllowed = false;
             }
-
             roomCandidates.FisherYatesShuffle(r);
+            roomCandidates = preferMiniBoss is bool preferBoss
+                ? roomCandidates.OrderByDescending(room => (room.Boss != Boss.NONE) == preferBoss)
+                    .ThenByDescending(room => room.Priority).ToList()
+                : roomCandidates.OrderByDescending(room => room.Priority).ToList();
 
             newRoom = SelectRoomForCoord(palace, rooms, roomPool, palaceShape, roomCoords, dropZone, roomCandidates);
             if (newRoom != null)
@@ -300,6 +321,7 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
         }
     }
 
+    /// <summary>Checks that both linked segments have reachable entry routes in the coordinate shape.</summary>
     public static bool LinkedRoomFitInShape(RoomPool roomPool, Dictionary<Coord, RoomExitType> palaceShape, Coord entrance, Coord coord, Room room)
     {
         Debug.Assert(room.LinkedRoomName != null);
@@ -313,6 +335,7 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
         // exits exclusive to each shape to verify reachability
         RoomExitType shape1Only = (RoomExitType)((int)shape1 & ~(int)shape2);
         RoomExitType shape2Only = (RoomExitType)((int)shape2 & ~(int)shape1);
+        bool dropFromAbove = palaceShape.TryGetValue(coord with { Y = coord.Y + 1 }, out var aboveShape) && aboveShape.ContainsDrop();
 
         bool foundShape1 = false, foundShape2 = false;
         HashSet<Coord> visited = [];
@@ -325,13 +348,26 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
             var (travelDirection, currentCoord) = queue.Dequeue();
             if (currentCoord == coord)
             {
-                if (shape1Only.Contains(-travelDirection))
+                if (travelDirection.Y == -1 && dropFromAbove)
                 {
-                    foundShape1 = true;
+                    // Incoming drops use IsDropZone rather than an up exit.
+                    // Match UnmergeMergedRooms, which routes a shared drop entrance to the primary first.
+                    foundShape1 |= room.IsDropZone;
+                    foundShape2 |= !room.IsDropZone && linkedRoom.IsDropZone;
                 }
-                if (shape2Only.Contains(-travelDirection))
+                else
                 {
-                    foundShape2 = true;
+                    // Palace coordinates increase Y upward. Identify the exit facing the incoming route.
+                    var entryExit = travelDirection switch
+                    {
+                        { X: 1, Y: 0 } => RoomExitType.DEADEND_EXIT_LEFT,
+                        { X: -1, Y: 0 } => RoomExitType.DEADEND_EXIT_RIGHT,
+                        { X: 0, Y: -1 } => RoomExitType.DEADEND_EXIT_UP,
+                        { X: 0, Y: 1 } => RoomExitType.DEADEND_EXIT_DOWN,
+                        _ => RoomExitType.NO_ESCAPE,
+                    };
+                    foundShape1 |= (shape1Only & entryExit) != 0;
+                    foundShape2 |= (shape2Only & entryExit) != 0;
                 }
                 if (foundShape1 && foundShape2)
                 {
@@ -370,7 +406,7 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
         if (roomPool.BossRooms.Count == 0) { throw new Exception("No boss rooms in room pool"); }
 
         List<Room> bossRoomCandidates = roomPool.BossRooms.ToList();
-        bossRoomCandidates.FisherYatesShuffle(r);
+        bossRoomCandidates = bossRoomCandidates.ShuffleByPriority(r);
 
         var shapeOrdered = shape.OrderBy(i => i.Key.X).ThenByDescending(i => i.Key.Y).ToList();
         bool palaceContinues = palace.Number < 7 && props.BossRoomsExitToPalace[palace.Number - 1];
@@ -398,7 +434,6 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
 
                 Room bossRoom = new(bossRoomCandidate);
                 bossRoom.coords = coord;
-                bossRoom.Enemies = (byte[])roomPool.VanillaBossRoom.Enemies.Clone();
                 if (palaceContinues)
                 {
                     bossRoom.HasRightExit = true;
@@ -538,7 +573,7 @@ public abstract class ShapeFirstCoordinatePalaceGenerator() : CoordinatePalaceGe
         if (exitType.ContainsLeft()) { yield return coord with { X = coord.X - 1 }; }
         if (exitType.ContainsRight()) { yield return coord with { X = coord.X + 1 }; }
         if (exitType.ContainsUp()) { yield return coord with { Y = coord.Y + 1 }; }
-        if (exitType.ContainsDown()) { yield return coord with { Y = coord.Y - 1 }; }
+        if (exitType.ContainsDown() || exitType.ContainsDrop()) { yield return coord with { Y = coord.Y - 1 }; }
     }
 
     /// iterator over all neighbors, with drop rooms being included both ways

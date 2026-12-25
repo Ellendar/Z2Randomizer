@@ -1,5 +1,4 @@
-﻿using System;
-using System.Diagnostics.CodeAnalysis;
+using System;
 using System.Linq;
 using System.IO;
 using System.Reflection;
@@ -11,23 +10,22 @@ using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using ReactiveUI;
 using RUISG = ReactiveUI.SourceGenerators;
+using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 using Z2Randomizer.RandomizerCore;
-using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 using CrossPlatformUI.Services;
 
 namespace CrossPlatformUI.ViewModels;
 
-[RequiresUnreferencedCode("")]
 public partial class GenerateRomViewModel : ReactiveObject, IRoutableViewModel, IActivatableViewModel
 {
-
 #pragma warning disable CS8618, CS9264
-
     [JsonConstructor]
     public GenerateRomViewModel() {}
 #pragma warning restore CS8618, CS9264
+
     public GenerateRomViewModel(MainViewModel main)
     {
         Main = main;
@@ -79,11 +77,9 @@ Seed: {config.Seed}
             var files = App.Current?.Services?.GetService<IFileSystemService>();
             var host = (HostScreen as MainViewModel)!;
             var config = host.Config;
-            var roomsJson = await files!.OpenFile(IFileSystemService.RandomizerPath.Palaces, "PalaceRooms.json");
-            var customJson = config.UseCustomRooms ? await files.OpenFile(IFileSystemService.RandomizerPath.Palaces, "CustomRooms.json") : null;
-            var rooms = config.UseCustomRooms ? customJson : roomsJson;
-            var palaceRooms = new PalaceRooms(rooms!, config.UseCustomRooms);
-            var randomizer = new Hyrule(createAsm!, palaceRooms);
+            var custom = pendingCustomRooms;
+            pendingCustomRooms = null;
+
             Dispatcher.UIThread.Post(GenerateSeed, DispatcherPriority.Background);
             return;
 
@@ -91,7 +87,19 @@ Seed: {config.Seed}
             {
                 try
                 {
-                    var romdata = host.RomFileViewModel.RomData!.ToArray();
+                    var services = App.Current!.Services!;
+                    var roomLoader = services.GetRequiredService<RoomLoaderService>();
+                    var romdata = host.RomFileViewModel.RomData.ToArray();
+                    var palaceRooms = custom?.Result.RequireRooms() ?? await roomLoader.GetPalaceRooms(new VanillaRoomData(romdata));
+                    if (config.Sprite == CharacterSprite.RANDOM)
+                    {
+                        var spriteLoader = services.GetRequiredService<SpriteLoaderService>();
+                        var spriteRandom = new Random();
+                        var sprites = await spriteLoader.Sprites.FirstAsync();
+                        var candidates = sprites.Where(sprite => sprite != CharacterSprite.RANDOM).ToArray();
+                        config.Sprite = candidates[spriteRandom.Next(candidates.Length)];
+                    }
+                    var randomizer = new Hyrule(createAsm!, palaceRooms, custom?.Spec);
                     var output = await Task.Run(async () => await randomizer.Randomize(romdata, config, UpdateProgress, tokenSource.Token));
                     if (!tokenSource.IsCancellationRequested && output.success)
                     {
@@ -116,7 +124,7 @@ Seed: {config.Seed}
                         {
                             try
                             {
-                                await files.SaveGeneratedBinaryFile(filename, output.romdata!, Main.OutputFilePath);
+                                await files!.SaveGeneratedBinaryFile(filename, output.romdata!, Main.OutputFilePath);
                                 saved = true;
                             }
                             catch (Exception e)
@@ -139,15 +147,15 @@ Seed: {config.Seed}
                         var debugfile = basename + ".mlb";
                         if (!string.IsNullOrEmpty(output.debuginfo))
                         {
-                            await files.SaveSpoilerFile(debugfile, output.debuginfo, Main.OutputFilePath);
+                            await files!.SaveSpoilerFile(debugfile, output.debuginfo, Main.OutputFilePath);
                         }
 #endif
                         if (config.GenerateSpoiler)
                         {
                             var spoilerFilename = basename + "_spoiler.txt";
-                            await files.SaveSpoilerFile(spoilerFilename, randomizer.GenerateSpoiler(), Main.OutputFilePath);
+                            await files!.SaveSpoilerFile(spoilerFilename, randomizer.GenerateSpoiler(), Main.OutputFilePath);
                             var spoilerMapFilename = basename + "_spoiler.png";
-                            await files.SaveGeneratedBinaryFile(spoilerMapFilename, new Spoiler(randomizer.ROMData).CreateSpoilerImage(randomizer.worlds), Main.OutputFilePath);
+                            await files!.SaveGeneratedBinaryFile(spoilerMapFilename, new Spoiler(randomizer.ROMData).CreateSpoilerImage(randomizer.worlds), Main.OutputFilePath);
                         }
                         ProgressHeading = "Generation Complete";
                         ProgressBody = $"Hash: {randomizer.Hash}\n\nFile: {filename}";
@@ -158,6 +166,7 @@ Seed: {config.Seed}
                     }
                     IsComplete = true;
                 }
+                catch (OperationCanceledException) when (tokenSource.IsCancellationRequested) { }
                 catch (Exception e)
                 {
                     tokenSource.Cancel();
@@ -172,7 +181,7 @@ Seed: {config.Seed}
                     else
                     {
 #if DEBUG
-                        // if (System.Diagnostics.Debugger.IsAttached) { throw; }
+                        if (System.Diagnostics.Debugger.IsAttached) { throw; }
 #endif
                         errorHeading = "Error Generating Seed";
                         errorBody = "Please report this on the discord";
@@ -188,6 +197,14 @@ Seed: {config.Seed}
                 }
             }
         }
+    }
+
+    private CustomRoomSnapshot? pendingCustomRooms;
+
+    internal void Open(CustomRoomSnapshot? custom)
+    {
+        pendingCustomRooms = custom;
+        Main.GenerateRomDialogOpen = true;
     }
 
     private Task UpdateProgress(string body)

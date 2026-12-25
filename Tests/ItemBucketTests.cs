@@ -1,6 +1,6 @@
 using FluentAssertions;
 using Z2Randomizer.RandomizerCore;
-using Random = Z2Randomizer.RandomizerCore.Random;
+using Random = Z2Randomizer.RandomizerCore.Primitives.Random;
 
 namespace Z2Randomizer.Tests;
 
@@ -34,6 +34,26 @@ public class ItemBucketTests
 
             IncludeSpellsInShuffle = false,
             IncludeSwordTechsInShuffle = false,
+            IncludeQuestItemsInShuffle = false,
+            TownQuestLocationsAreMinorItems = false,
+            StartCandle = false,
+            StartGlove = false,
+            StartRaft = false,
+            StartBoots = false,
+            StartFlute = false,
+            StartCross = false,
+            StartHammer = false,
+            StartKey = false,
+            StartShield = false,
+            StartJump = false,
+            StartLife = false,
+            StartFairy = false,
+            StartFire = false,
+            StartReflect = false,
+            StartSpell = false,
+            StartThunder = false,
+            StartWithDownstab = false,
+            StartWithUpstab = false,
 
             PalaceItemRoomCounts = [1, 1, 1, 1, 1, 1, 0],
         };
@@ -126,6 +146,7 @@ public class ItemBucketTests
 
         // Same classification in HasEnoughSpaceToAllocateItems:
         var propsBase = BestCaseProperties();
+        using var propsBaseRewrites = propsBase.AllowRewrites();
         setProp(propsBase);
         bool baseOk = propsBase.HasEnoughSpaceToAllocateItems();
 
@@ -165,6 +186,7 @@ public class ItemBucketTests
 
         // Same classification in HasEnoughSpaceToAllocateItems:
         var propsBase = BestCaseProperties();
+        using var propsBaseRewrites = propsBase.AllowRewrites();
         setProp(propsBase);
         bool baseOk = propsBase.HasEnoughSpaceToAllocateItems();
 
@@ -218,6 +240,7 @@ public class ItemBucketTests
         // drag = -(MaxHearts - StartHearts - 4) - (MaxMagicContainers - StartMagicContainers - 4)
         // With StartHearts=4, StartMagicContainers=3: drag = -(0) - (1) = -1.
         var propsOn = BestCaseProperties();
+        using var propsOnRewrites = propsOn.AllowRewrites();
         propsOn.PbagItemShuffle = true;
         propsOn.StartHearts = 4;
         propsOn.StartMagicContainers = 3;
@@ -226,6 +249,7 @@ public class ItemBucketTests
             "Pbag on: the +3 caves should be enough to offset the 1-slot container drag");
 
         var propsOff = BestCaseProperties();
+        using var propsOffRewrites = propsOff.AllowRewrites();
         propsOff.PbagItemShuffle = false;
         propsOff.StartHearts = 4;
         propsOff.StartMagicContainers = 3;
@@ -239,12 +263,14 @@ public class ItemBucketTests
     {
         // Properties level: PBag caves counted when ShuffleOverworldItems && biome.InItemShuffle()
         var propsShuffled = BestCaseProperties();
+        using var propsShuffledRewrites = propsShuffled.AllowRewrites();
         propsShuffled.ShuffleOverworldItems = true;
         bool ok1 = propsShuffled.HasEnoughSpaceToAllocateItems();
 
         // If we set non-shuffled biomes for the pbag contributions (set biomes to VANILLA — InItemShuffle is always true)
         // So actually pbag only depends on ShuffleOverworldItems at properties level too.
         var propsOff = BestCaseProperties();
+        using var propsOffRewrites = propsOff.AllowRewrites();
         propsOff.ShuffleOverworldItems = false;
         bool ok2 = propsOff.HasEnoughSpaceToAllocateItems();
 
@@ -262,11 +288,13 @@ public class ItemBucketTests
         // MaxHearts=8, StartHearts=0: container adj = -(8-0-4)=-4 → overworld -= 4
         // Disable PBAG caves so container drag is isolated.
         var props4 = BestCaseProperties();
+        using var props4Rewrites = props4.AllowRewrites();
         props4.ShuffleOverworldItems = false;
         props4.StartHearts = 4;
         bool ok4 = props4.HasEnoughSpaceToAllocateItems();
 
         var props0 = BestCaseProperties();
+        using var props0Rewrites = props0.AllowRewrites();
         props0.ShuffleOverworldItems = false;
         props0.StartHearts = 0;
         bool ok0 = props0.HasEnoughSpaceToAllocateItems();
@@ -280,11 +308,13 @@ public class ItemBucketTests
     {
         // Disable PBAG caves so container drag is isolated.
         var props4 = BestCaseProperties();
+        using var props4Rewrites = props4.AllowRewrites();
         props4.ShuffleOverworldItems = false;
         props4.StartMagicContainers = 4;
         bool ok4 = props4.HasEnoughSpaceToAllocateItems();
 
         var props0 = BestCaseProperties();
+        using var props0Rewrites = props0.AllowRewrites();
         props0.ShuffleOverworldItems = false;
         props0.StartMagicContainers = 0;
         bool ok0 = props0.HasEnoughSpaceToAllocateItems();
@@ -298,9 +328,101 @@ public class ItemBucketTests
     {
         // MaxHearts=8, StartHearts=6: -(8-6-4)=+2 → overworld += 2
         var props = BestCaseProperties();
+        using var propsRewrites = props.AllowRewrites();
         props.StartHearts = 6;
         bool ok = props.HasEnoughSpaceToAllocateItems();
         Assert.IsTrue(ok, "StartHearts=6: fewer than 4 excess → adds overworld space");
+    }
+
+    [TestMethod]
+    [DataRow(false, 4, MaxHeartsOption.SEVEN, 3, -1)]
+    [DataRow(true, 4, MaxHeartsOption.SEVEN, 3, 0)]
+    [DataRow(false, 3, MaxHeartsOption.EIGHT, 5, -1)]
+    [DataRow(true, 3, MaxHeartsOption.EIGHT, 5, 0)]
+    [DataRow(false, 4, MaxHeartsOption.EIGHT, 4, 0)]
+    [DataRow(false, 4, MaxHeartsOption.FOUR, 4, 0)]
+    [DataRow(false, 6, MaxHeartsOption.EIGHT, 6, 0)]
+    [DataRow(false, 8, MaxHeartsOption.EIGHT, 8, 0)]
+    [DataRow(true, 6, MaxHeartsOption.EIGHT, 6, 4)]
+    public void ReplacedContainersOnlyAddCapacityWhenShuffled(bool shuffleOverworld, int startHearts,
+        MaxHeartsOption maxHearts, int startMagic, int expectedOverworldCapacity)
+    {
+        var config = new RandomizerConfiguration
+        {
+            ShuffleOverworldItems = shuffleOverworld,
+            IncludePBagCavesInItemShuffle = false,
+            StartingHeartContainersMin = startHearts,
+            StartingHeartContainersMax = startHearts,
+            MaxHeartContainers = maxHearts,
+            StartingMagicContainersMin = startMagic,
+            StartingMagicContainersMax = startMagic,
+        };
+
+        Assert.AreEqual(expectedOverworldCapacity, config.CountPossibleMinorItems().OverworldMinorItemCount);
+        var props = BestCaseProperties();
+        using (props.AllowRewrites())
+        {
+            props.ShuffleOverworldItems = shuffleOverworld;
+            props.PbagItemShuffle = false;
+            props.StartHearts = startHearts;
+            props.MaxHearts = (int)maxHearts;
+            props.StartMagicContainers = startMagic;
+        }
+        Assert.AreEqual(expectedOverworldCapacity >= 0, props.HasEnoughSpaceToAllocateItems());
+
+        if (expectedOverworldCapacity >= 0)
+        {
+            config.CheckForFlagConflicts();
+            var resolved = config.Export(new Random(42));
+            Assert.AreEqual(startHearts, resolved.StartHearts);
+            Assert.AreEqual((int)maxHearts, resolved.MaxHearts);
+            Assert.AreEqual(startMagic, resolved.StartMagicContainers);
+        }
+        else
+        {
+            var act = () => config.CheckForFlagConflicts();
+            act.Should().Throw<UserFacingException>();
+        }
+    }
+
+    [TestMethod]
+    public void DisabledOverworldShuffleCannotBorrowPalaceCapacityForExcessContainers()
+    {
+        var config = new RandomizerConfiguration
+        {
+            ShuffleOverworldItems = false,
+            ShufflePalaceItems = true,
+            MixOverworldAndPalaceItems = true,
+            NormalPalaceStyle = PalaceStyle.SHUFFLED,
+            PalaceItemRoomCount = PalaceItemRoomCount.TWO,
+            StartingMagicContainersMin = 3,
+            StartingMagicContainersMax = 3,
+        };
+
+        var (overworld, palace) = config.CountPossibleMinorItems();
+        Assert.AreEqual(-1, overworld);
+        Assert.IsTrue(palace > 0);
+        var act = () => config.CheckForFlagConflicts();
+        act.Should().Throw<UserFacingException>();
+    }
+
+    [TestMethod]
+    public void IndeterminateOverworldShuffleMustResolveOnWhenExcessContainersNeedReplacedContainerSlots()
+    {
+        var config = new RandomizerConfiguration
+        {
+            ShuffleOverworldItems = null,
+            MaxHeartContainers = MaxHeartsOption.SEVEN,
+            StartingMagicContainersMin = 3,
+            StartingMagicContainersMax = 3,
+        };
+
+        config.CheckForFlagConflicts();
+        for (int seed = 0; seed < 32; seed++)
+        {
+            var props = config.Export(new Random(seed));
+            Assert.IsTrue(props.ShuffleOverworldItems, $"Seed {seed} needs a shufflable location for the extra Magic Container");
+        }
     }
 
     [TestMethod]
@@ -369,6 +491,7 @@ public class ItemBucketTests
     {
         // PalaceItemRoomCounts[6] = 0 → should not drag palace to negative
         var props = BestCaseProperties();
+        using var propsRewrites = props.AllowRewrites();
         props.PalaceItemRoomCounts = [1, 1, 1, 1, 1, 1, 0];
         bool ok1 = props.HasEnoughSpaceToAllocateItems();
         Assert.IsTrue(ok1, "P7=0 should not affect palace bucket (Take(6) excludes index 6)");
@@ -386,6 +509,7 @@ public class ItemBucketTests
     {
         // When MixOverworldPalaceItems=true, overworld + palace >= 0 is sufficient.
         var props = BestCaseProperties();
+        using var propsRewrites = props.AllowRewrites();
         props.MixOverworldPalaceItems = true;
         // Give palace negative but overworld positive enough to compensate
         props.PalaceItemRoomCounts = [0, 0, 0, 0, 0, 0, 0]; // palace = 0*6 -6 = -6? No: 0*6 with Take(6) = 6*(0-1)=-6
@@ -434,6 +558,7 @@ public class ItemBucketTests
 
         // Properties level: IncludeSpellsInShuffle + StartShield etc.
         var propsSpells = BestCaseProperties();
+        using var propsSpellsRewrites = propsSpells.AllowRewrites();
         propsSpells.IncludeSpellsInShuffle = true;
         propsSpells.StartShield = true;
         propsSpells.StartJump = true;
@@ -446,6 +571,7 @@ public class ItemBucketTests
         bool okSpells = propsSpells.HasEnoughSpaceToAllocateItems();
 
         var propsNoSpells = BestCaseProperties();
+        using var propsNoSpellsRewrites = propsNoSpells.AllowRewrites();
         propsNoSpells.IncludeSpellsInShuffle = true;
         bool okNoSpells = propsNoSpells.HasEnoughSpaceToAllocateItems();
 
@@ -466,6 +592,7 @@ public class ItemBucketTests
     private static RandomizerProperties PropertiesWithOverworldRoom(int room)
     {
         RandomizerProperties props = BestCaseProperties();
+        using var propsRewrites = props.AllowRewrites();
         props.PbagItemShuffle = false;
         props.MaxHearts = 8;
         props.MaxMagicContainers = 8;
@@ -479,6 +606,7 @@ public class ItemBucketTests
     {
         // Saria's table and Nabooru's fountain, so -2.
         var quest = PropertiesWithOverworldRoom(2);
+        using var questRewrites = quest.AllowRewrites();
         quest.TownQuestLocationsAreMinorItems = true;
         quest.IncludeQuestItemsInShuffle = true;
         Assert.IsTrue(quest.HasEnoughSpaceToAllocateItems(),
@@ -486,6 +614,7 @@ public class ItemBucketTests
 
         // The Mido and Darunia trainers, also -2.
         var stabs = PropertiesWithOverworldRoom(2);
+        using var stabsRewrites = stabs.AllowRewrites();
         stabs.TownQuestLocationsAreMinorItems = true;
         stabs.IncludeSwordTechsInShuffle = true;
         Assert.IsTrue(stabs.HasEnoughSpaceToAllocateItems(),
@@ -493,6 +622,7 @@ public class ItemBucketTests
 
         // All four locations, so -4, which a budget of 2 can't cover.
         var both = PropertiesWithOverworldRoom(2);
+        using var bothRewrites = both.AllowRewrites();
         both.TownQuestLocationsAreMinorItems = true;
         both.IncludeQuestItemsInShuffle = true;
         both.IncludeSwordTechsInShuffle = true;
@@ -500,6 +630,7 @@ public class ItemBucketTests
             "All four locations cost 4 slots, so a budget of 2 should be short");
 
         var bothWithRoom = PropertiesWithOverworldRoom(4);
+        using var bothWithRoomRewrites = bothWithRoom.AllowRewrites();
         bothWithRoom.TownQuestLocationsAreMinorItems = true;
         bothWithRoom.IncludeQuestItemsInShuffle = true;
         bothWithRoom.IncludeSwordTechsInShuffle = true;
@@ -513,12 +644,14 @@ public class ItemBucketTests
         // The option can't displace an item that isn't in the pool, so leaving a category out of
         // the shuffle must leave its locations alone.
         var questOnlyEnabled = PropertiesWithOverworldRoom(2);
+        using var questOnlyEnabledRewrites = questOnlyEnabled.AllowRewrites();
         questOnlyEnabled.TownQuestLocationsAreMinorItems = true;
         questOnlyEnabled.IncludeQuestItemsInShuffle = true;
         Assert.IsTrue(questOnlyEnabled.HasEnoughSpaceToAllocateItems(),
             "Stab locations shouldn't cost anything when stabs aren't shuffled");
 
         var stabsOnlyEnabled = PropertiesWithOverworldRoom(2);
+        using var stabsOnlyEnabledRewrites = stabsOnlyEnabled.AllowRewrites();
         stabsOnlyEnabled.TownQuestLocationsAreMinorItems = true;
         stabsOnlyEnabled.IncludeSwordTechsInShuffle = true;
         Assert.IsTrue(stabsOnlyEnabled.HasEnoughSpaceToAllocateItems(),
@@ -526,6 +659,7 @@ public class ItemBucketTests
 
         // Neither category: there is nothing to displace, so the option is free.
         var neither = PropertiesWithOverworldRoom(0);
+        using var neitherRewrites = neither.AllowRewrites();
         neither.TownQuestLocationsAreMinorItems = true;
         Assert.IsTrue(neither.HasEnoughSpaceToAllocateItems(),
             "With neither quest items nor stabs shuffled the option must cost nothing");
@@ -558,6 +692,7 @@ public class ItemBucketTests
         // Starting with DOWNSTAB means it is never placed in the world, so only UPSTAB has to
         // overflow. A budget of 1 should fit one stab but not two.
         var oneStab = PropertiesWithOverworldRoom(1);
+        using var oneStabRewrites = oneStab.AllowRewrites();
         oneStab.TownQuestLocationsAreMinorItems = true;
         oneStab.IncludeSwordTechsInShuffle = true;
         oneStab.StartWithDownstab = true;
@@ -565,6 +700,7 @@ public class ItemBucketTests
             "Starting with downstab should leave room for the one remaining displaced stab");
 
         var noStab = PropertiesWithOverworldRoom(1);
+        using var noStabRewrites = noStab.AllowRewrites();
         noStab.TownQuestLocationsAreMinorItems = true;
         noStab.IncludeSwordTechsInShuffle = true;
         Assert.IsFalse(noStab.HasEnoughSpaceToAllocateItems(),
@@ -621,6 +757,7 @@ public class ItemBucketTests
 
         // Properties at best-case should also pass
         var props = BestCaseProperties();
+        using var propsRewrites = props.AllowRewrites();
         props.IncludeSpellsInShuffle = true;
         props.IncludeSwordTechsInShuffle = true;
         props.ShuffleOverworldItems = true;
@@ -649,6 +786,7 @@ public class ItemBucketTests
 
         // Properties with the same resolved values should also have space issues
         var props = BestCaseProperties();
+        using var propsRewrites = props.AllowRewrites();
         props.StartHearts = 1;
         props.StartMagicContainers = 1;
         props.ShuffleOverworldItems = true;

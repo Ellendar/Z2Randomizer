@@ -5,21 +5,28 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
+using Z2Randomizer.RandomizerCore.Diagnostics;
 using Z2Randomizer.RandomizerCore.Enemy;
-using static Z2Randomizer.RandomizerCore.Util;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
-public partial class Palace(int number, bool palaceItemsAreShufflable)
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+
+/// <summary>
+/// Holds the rooms and connections for one palace and handles reachability,
+/// key placement, and enemy and small-item randomization.
+/// </summary>
+public class Palace(int number, bool palaceItemsAreShufflable)
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
     private const double DROPS_CAN_LEAD_TO_BOSS_CHANCE = 0.4;
 
     //private const bool DROPS_ARE_BLOCKERS = false;
-    private const byte OUTSIDE_ROOM_EXIT = 0b11111100;
     private readonly SortedDictionary<int, List<Room>> rooms = [];
     internal bool IsValid { get; set; } = false;
+    internal RoomExitType? UnfilledRoomShape { get; set; }
+    /// <summary>True when key logic has been solved granted all requireables</summary>
+    internal bool KeyLogicSolved { get; private set; } = false;
 
     public static readonly ReadOnlyCollection<Collectable> SHUFFLABLE_SMALL_ITEMS = [
         Collectable.KEY,
@@ -31,6 +38,20 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         Collectable.RED_JAR,
         Collectable.ONEUP
     ];
+
+    private static readonly TableWeightedRandom<Collectable> SmallItemWeights = new([
+        (Collectable.KEY, 7),
+        (Collectable.BLUE_JAR, 2),
+        (Collectable.RED_JAR, 2),
+        (Collectable.SMALL_BAG, 2),
+        (Collectable.MEDIUM_BAG, 3),
+        (Collectable.LARGE_BAG, 2),
+        (Collectable.XL_BAG, 1),
+        (Collectable.ONEUP, 1),
+    ]);
+
+    private static readonly TableWeightedRandom<Collectable> SmallItemWeightsNoKey =
+        (TableWeightedRandom<Collectable>)SmallItemWeights.Subtract(Collectable.KEY)!;
 
     public List<Room> AllRooms { get; private set; } = [];
 
@@ -44,7 +65,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
     //DEBUG
     public int Generations { get; set; }
 
-    public PalaceGrouping PalaceGroup => Util.AsPalaceGrouping(Number) ?? throw new Exception("Palace number out of range");
+    public PalaceGrouping PalaceGroup => PalaceGroupingExtension.FromNumber(Number) ?? throw new Exception("Palace number out of range");
 
     public bool RequiresThunderbird()
     {
@@ -55,7 +76,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
     private void CheckSpecialPaths(Room r)
     {
         if (r.IsBeforeTbird) return;
-        if (Number == 7 && r.IsThunderBirdRoom)
+        if (Number == 7 && r.Boss == Boss.THUNDERBIRD)
         {
             r.IsBeforeTbird = true;
             return;
@@ -92,11 +113,11 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         {
             return false;
         }
-        if (r.IsThunderBirdRoom && tBirdRequired)
+        if (r.Boss == Boss.THUNDERBIRD && tBirdRequired)
         {
             return false;
         }
-        return r.HasBoss || r.IsThunderBirdRoom;
+        return r.Boss != Boss.NONE;
     }
 
     private static bool AllowEnterGoingLeft(Room bossRoom, bool tBirdRequired, bool allowMiniBossEnterGoingLeft, bool allowFinalBossEnterGoingLeft)
@@ -105,18 +126,19 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
     private static bool DropsMayBypass(Room bossRoom, bool dropsMayBypassMiniBosses, bool dropsMayBypassFinalBosses, bool tBirdRequired)
         => IsMiniBoss(bossRoom, tBirdRequired) ? dropsMayBypassMiniBosses : dropsMayBypassFinalBosses;
 
-    public IEnumerable<Room> GetReachableRooms(bool allowBacktracking = false,
-                                               bool allowMiniBossEnterGoingLeft = false,
-                                               bool allowFinalBossEnterGoingLeft = false,
-                                               bool dropsMayBypassMiniBosses = false,
-                                               bool dropsMayBypassFinalBosses = false,
-                                               bool tBirdRequired = false)
+    public IEnumerable<Room> GetReachableRooms(
+        bool allowBacktracking = false,
+        bool allowMiniBossEnterGoingLeft = false,
+        bool allowFinalBossEnterGoingLeft = false,
+        bool dropsMayBypassMiniBosses = false,
+        bool dropsMayBypassFinalBosses = false,
+        bool tBirdRequired = false)
     {
         if (Entrance == null)
         {
             throw new Exception("Palace Entrance is missing");
         }
-        foreach (Room room in AllRooms.Where(room => room.HasBoss || room.IsThunderBirdRoom))
+        foreach (Room room in AllRooms.Where(room => room.Boss != Boss.NONE))
         {
             if (AllowEnterGoingLeft(room, tBirdRequired, allowMiniBossEnterGoingLeft, allowFinalBossEnterGoingLeft))
             {
@@ -171,7 +193,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
     public bool IsBossRoomAtLeastMinDistance(int minSteps)
     {
         if (Entrance == null) { throw new Exception("Palace Entrance is missing"); }
-        HashSet<Room> reachedRooms = [];
+        HashSet<Room> reachedRooms = new(ReferenceEqualityComparer.Instance);
         Queue<(Room, int)> roomsToCheck = [];
         roomsToCheck.Enqueue((Entrance, 0));
         while (roomsToCheck.Count > 0)
@@ -198,9 +220,233 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         return false; // Boss room not found??
     }
 
+    /// <summary>
+    /// Represents a region of the palace that is unlocked so far.
+    /// The search computes this state for a given set of opened doors.
+    /// </summary>
+    /// <param name="AccessibleRooms">
+    /// Rooms reachable from the entrance without opening any new locked doors.
+    /// </param>
+    /// <param name="UnopenedDoorRooms">
+    /// Rooms containing unopened locked doors that border the accessible area.
+    /// </param>
+    /// <param name="KeysOnHand">
+    /// Keys the player would currently have on hand (starting keys plus keys found
+    /// in the accessible area, minus keys spent opening doors).
+    /// </param>
+    private readonly record struct AreaBetweenDoors(
+        List<Room> AccessibleRooms,
+        List<Room> UnopenedDoorRooms,
+        int KeysOnHand
+    );
+
+    /// <summary>
+    /// Checks the palace's key logic. The search expands the unlocked area from
+    /// the entrance and makes sure the player can open all locked doors no
+    /// matter which affordable door they choose next.
+    /// <para>
+    /// If a door order stalls and key creation is enabled, the solver attempts
+    /// to add a key in a room the player can reach. It repeats this until the
+    /// palace becomes solvable or the stalled order cannot be repaired.
+    /// </para>
+    /// </summary>
+    /// <returns>True if the palace is solvable (or was made solvable by adding keys).</returns>
+    public bool SolveKeyLogic(IReadOnlyCollection<RequirementType> initialRequireables, bool bossesDropKeys, int startingKeys, bool createKeys, Random? r)
+    {
+        if (createKeys)
+        {
+            // Generators already create distinct Room instances. Key placement only
+            // writes SideView (transmutation/floor placement) and ItemPresenceBits,
+            // so those are the buffers that need to be copied.
+            foreach (Room room in AllRooms.Where(room => room.Enabled))
+            {
+                room.SideView = room.SideView.ToArray();
+                room.ItemPresenceBits = room.ItemPresenceBits.ToArray();
+            }
+        }
+
+        var entrance = AllRooms.First(room => room.IsEntrance);
+        var doorCosts = new Dictionary<Room, int>(ReferenceEqualityComparer.Instance);
+        foreach (Room room in AllRooms)
+        {
+            int lockedDoors = room.LockedDoors();
+            if (lockedDoors > 0)
+            {
+                // The search opens a room's locked doors together and spends
+                // one key per door.
+                doorCosts.TryAdd(room, lockedDoors);
+            }
+        }
+        if (doorCosts.Count == 0)
+        {
+            KeyLogicSolved = true;
+            return true;
+        }
+
+        // Use the palace's small keys to pay for its locked doors. Grant KEY to
+        // the room's requirements only after its doors have been paid for.
+        HashSet<RequirementType> requireables = [.. initialRequireables.Where(req => req != RequirementType.KEY && req != RequirementType.MAGIC_KEY)];
+        HashSet<RequirementType> requireablesIncludingKey = new(requireables) { RequirementType.KEY };
+
+        // A new key can make previously unaffordable door choices possible.
+        // FindStalledArea starts at the entrance with a fresh search each time.
+        while (FindStalledArea() is { } stalledArea)
+        {
+            // If no unopened door borders this area, the remaining doors are
+            // unreachable with these requireables. Another key cannot help.
+            if (!createKeys || stalledArea.UnopenedDoorRooms.Count == 0)
+            {
+                return false;
+            }
+
+            Debug.Assert(r != null, "Random argument must be non-null when createKeys is set");
+            if (!TryPlaceKey(stalledArea.AccessibleRooms, r!))
+            {
+                return false;
+            }
+        }
+
+        // A later item reachability check can fail with fewer requireables.
+        // Preserve a successful full-inventory check across those calls.
+        KeyLogicSolved = true;
+        return true;
+
+        // Find the first door order that leaves unopened doors and no affordable
+        // next choice. If every affordable order opens all doors, return null.
+        AreaBetweenDoors? FindStalledArea()
+        {
+            // The same set of opened door rooms gives the same reachable area and
+            // key balance, regardless of the order in which they were opened.
+            var visited = new HashSet<HashSet<Room>>(HashSet<Room>.CreateSetComparer());
+            var pending = new Stack<HashSet<Room>>();
+            pending.Push(new HashSet<Room>(ReferenceEqualityComparer.Instance));
+
+            while (pending.TryPop(out var openedDoorRooms))
+            {
+                if (openedDoorRooms.Count == doorCosts.Count || !visited.Add(openedDoorRooms))
+                {
+                    continue;
+                }
+
+                AreaBetweenDoors area = ComputeArea(openedDoorRooms);
+                bool anyAffordableDoor = false;
+                // Push in reverse so the first door found from the entrance is
+                // checked first. Search order affects where a new key is placed.
+                for (int i = area.UnopenedDoorRooms.Count - 1; i >= 0; i--)
+                {
+                    Room doorRoom = area.UnopenedDoorRooms[i];
+                    if (doorCosts[doorRoom] > area.KeysOnHand)
+                    {
+                        continue;
+                    }
+
+                    // Keep existing sets intact so they remain valid in visited.
+                    pending.Push(new HashSet<Room>(openedDoorRooms, ReferenceEqualityComparer.Instance) { doorRoom });
+                    anyAffordableDoor = true;
+                }
+
+                if (!anyAffordableDoor)
+                {
+                    return area;
+                }
+            }
+
+            return null;
+        }
+
+        // Compute the currently unlocked area from the entrance for this set of
+        // opened doors. Room.PossibleDirections applies the room's requirements
+        // to exits from each entry direction.
+        AreaBetweenDoors ComputeArea(HashSet<Room> openedDoorRooms)
+        {
+            List<Room> accessibleRooms = [];
+            List<Room> unopenedDoorRooms = [];
+            var accessibleKeys = new Dictionary<Room, int>(ReferenceEqualityComparer.Instance);
+            var visitedEntries = new HashSet<(Direction EnterFrom, Room Room)>(new RoomTupleComparer<Direction>());
+            var discoveredDoorRooms = new HashSet<Room>(ReferenceEqualityComparer.Instance);
+            var pending = new Queue<(Direction EnterFrom, Room Room)>();
+            pending.Enqueue((Direction.WEST, entrance));
+
+            while (pending.TryDequeue(out var entry))
+            {
+                if (!visitedEntries.Add(entry))
+                {
+                    continue;
+                }
+
+                var (enterFrom, room) = entry;
+                bool doorOpened = openedDoorRooms.Contains(room);
+                if (!doorOpened && doorCosts.ContainsKey(room))
+                {
+                    if (discoveredDoorRooms.Add(room))
+                    {
+                        unopenedDoorRooms.Add(room);
+                    }
+
+                    // A locked-door room may have free exits. When its complex
+                    // requirements mention KEY, check each exit from the current
+                    // entry direction to see whether it can be taken without a key.
+                    foreach (var next in room.FreeExitsInLockedDoorRoom(enterFrom))
+                    {
+                        pending.Enqueue(next);
+                    }
+                    continue;
+                }
+
+                var roomRequireables = doorOpened ? requireablesIncludingKey : requireables;
+                int keys = room.Keys(roomRequireables, bossesDropKeys, enterFrom);
+                // A room may be reached from several sides. Count its keys only once,
+                // provided at least one reachable entry gives access to them.
+                if (accessibleKeys.TryAdd(room, keys))
+                {
+                    accessibleRooms.Add(room);
+                }
+                else
+                {
+                    accessibleKeys[room] = Math.Max(accessibleKeys[room], keys);
+                }
+
+                foreach (var next in room.PossibleDirections(roomRequireables, enterFrom))
+                {
+                    pending.Enqueue(next);
+                }
+            }
+
+            int keysSpent = openedDoorRooms.Sum(room => doorCosts[room]);
+            int keysOnHand = startingKeys + accessibleKeys.Values.Sum() - keysSpent;
+            return new AreaBetweenDoors(accessibleRooms, unopenedDoorRooms, keysOnHand);
+        }
+    }
+
+    private static bool TryPlaceKey(List<Room> accessibleRooms, Random r)
+    {
+        accessibleRooms.FisherYatesShuffle(r);
+        // Preserve the placement order for the same RNG state.
+        accessibleRooms.Reverse();
+
+        // Exhaust transmutation across the accessible area before placing a key
+        // on the floor. After each placement, recompute reachability and try
+        // transmutation first again if another key is needed.
+        foreach (Room room in accessibleRooms)
+        {
+            if (room.TryTransmuteMinorItemToKey(r))
+            {
+                return true;
+            }
+        }
+        foreach (Room room in accessibleRooms)
+        {
+            if (room.TryAddKeyOnFloor())
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static int RoomDistance(Room room1, Room room2)
     {
-        HashSet<Room> reachedRooms = [];
+        HashSet<Room> reachedRooms = new(ReferenceEqualityComparer.Instance);
         Queue<(Room, int)> roomsToCheck = [];
         roomsToCheck.Enqueue((room1, 0));
         while (roomsToCheck.Count > 0)
@@ -258,11 +504,30 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         return false; // Boss room not found?
     }
 
-    public bool AllReachable(bool allowBacktracking = false,
-                             bool allowMiniBossEnterGoingLeft = false,
-                             bool allowFinalBossEnterGoingLeft = false,
-                             bool dropsMayBypassBosses = false,
-                             bool tBirdRequired = false)
+    public bool AllReachable(
+        RandomizerProperties props,
+        bool allowBacktracking = false,
+        bool allowMiniBossEnterGoingLeft = false,
+        bool allowFinalBossEnterGoingLeft = false)
+    {
+        if (!AllRoomsReachable(
+            allowBacktracking: allowBacktracking,
+            allowMiniBossEnterGoingLeft: allowMiniBossEnterGoingLeft,
+            allowFinalBossEnterGoingLeft: allowFinalBossEnterGoingLeft,
+            dropsMayBypassBosses: props.DropsMayBypassBosses,
+            tBirdRequired: props.RequireTbird))
+        {
+            return false;
+        }
+        return true;
+    }
+
+    private bool AllRoomsReachable(
+        bool allowBacktracking = false,
+        bool allowMiniBossEnterGoingLeft = false,
+        bool allowFinalBossEnterGoingLeft = false,
+        bool dropsMayBypassBosses = false,
+        bool tBirdRequired = false)
     {
         var reachableRooms = GetReachableRooms(allowBacktracking: allowBacktracking,
                                                allowMiniBossEnterGoingLeft: allowMiniBossEnterGoingLeft,
@@ -271,19 +536,6 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
                                                dropsMayBypassFinalBosses: dropsMayBypassBosses && Number < 7,
                                                tBirdRequired: tBirdRequired);
         return AllRooms.All(i => reachableRooms.Contains(i));
-    }
-
-    public bool AllReachable(
-        RandomizerProperties props,
-        bool allowBacktracking = false,
-        bool allowMiniBossEnterGoingLeft = false,
-        bool allowFinalBossEnterGoingLeft = false)
-    {
-        return AllReachable(allowBacktracking: allowBacktracking,
-                            allowMiniBossEnterGoingLeft: allowMiniBossEnterGoingLeft,
-                            allowFinalBossEnterGoingLeft: allowFinalBossEnterGoingLeft,
-                            dropsMayBypassBosses: props.DropsMayBypassBosses,
-                            tBirdRequired: props.RequireTbird);
     }
 
     /// <summary>
@@ -336,7 +588,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
 
         roomsToCheck.Push((Entrance!, Direction.WEST, false));
 
-        bool IsBoss(Room room) => room.HasBoss || room.IsThunderBirdRoom;
+        bool IsBoss(Room room) => room.Boss != Boss.NONE;
 
         bool IsLeftEntryAllowed(Room room)
         {
@@ -400,7 +652,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         }
 
         return AllRooms
-            .Where(room => room.HasBoss || room.IsThunderBirdRoom)
+            .Where(room => room.Boss != Boss.NONE)
             .Where(room => !IsLeftEntryAllowed(room))
             .All(enteredValid.Contains);
     }
@@ -489,7 +741,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         }
     }
 
-    public void WriteConnections(ROM ROMData)
+    internal void MergeLinkedRooms()
     {
         List<Room> roomsToRemove = [];
         //Unify the parts of segmented rooms back together
@@ -499,10 +751,6 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
             if (room.LinkedRoomName != null && room.Enabled && room.LinkedRoom != null)
             {
                 Room linkedRoom = room.LinkedRoom;
-                if (room.IsUpDownReversed != linkedRoom.IsUpDownReversed)
-                {
-                    throw new Exception("Inconsistent IsUpDownReversed in linked rooms");
-                }
                 //set each blank exit on the master room that has a counterpart in the linked room
                 if (linkedRoom.HasLeftExit && room.Left == null && linkedRoom.Left != null)
                 {
@@ -519,6 +767,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
                 if (linkedRoom.HasDownExit && room.Down == null && linkedRoom.Down != null)
                 {
                     room.Down = linkedRoom.Down;
+                    room.HasDrop = linkedRoom.HasDrop;
                 }
 
                 //set each room that links to the secondary room to point to the master room instead
@@ -532,123 +781,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
             }
         }
         AllRooms = AllRooms.Except(roomsToRemove).ToList();
-
-        foreach (Room room in AllRooms)
-        {
-            byte leftByte = (byte)(room.Left == null ? OUTSIDE_ROOM_EXIT : (room.Left.Map * 4 + 3));
-            byte downByte = (byte)(room.Down == null ? OUTSIDE_ROOM_EXIT : (room.Down.Map * 4));
-            byte upByte = (byte)(room.Up == null ? OUTSIDE_ROOM_EXIT : (room.Up.Map * 4));
-            byte rightByte = (byte)(room.Right == null ? OUTSIDE_ROOM_EXIT : (room.Right.Map * 4));
-            int pageCount = ((room.SideView[1] & 0b01100000) >> 5) + 1;
-
-            //if the up/down exit is an elevator type, go to the page the elevator is on on that screen
-            if (room.Down?.ElevatorScreen >= 0)
-            {
-                downByte = (byte)(downByte + room.Down.ElevatorScreen);
-            }
-            if (room.Up?.ElevatorScreen >= 0)
-            {
-                upByte = (byte)(upByte + room.Up.ElevatorScreen);
-            }
-
-            if (room.HasDroppableElevator)
-            {
-                byte? elevatorDropByte = null;
-                if (room.Down?.ElevatorScreen == room.ElevatorScreen)
-                {
-                    // best option: drop into the room below if the elevator screen is the same
-                    elevatorDropByte = downByte;
-                }
-                else if (room.HasUpExit || room.IsDropZone)
-                {
-                    // 2nd best option: loop onto self
-                    elevatorDropByte = (byte)(room.Map * 4);
-                }
-                if (elevatorDropByte.HasValue)
-                {
-                    switch (room.ElevatorScreen)
-                    {
-                        case 0:
-                            if (leftByte == OUTSIDE_ROOM_EXIT) { leftByte = elevatorDropByte.Value; }
-                            break;
-                        case 2:
-                            if (upByte == OUTSIDE_ROOM_EXIT) { upByte = elevatorDropByte.Value; }
-                            break;
-                        case 3:
-                            if (rightByte == OUTSIDE_ROOM_EXIT) { rightByte = elevatorDropByte.Value; }
-                            break;
-                    }
-                }
-            }
-
-            if (room.IsUpDownReversed)
-            {
-                (downByte, upByte) = (upByte, downByte);
-            }
-
-            //if the room on the left is a 2/3 page room, make the left exit go to the rightmost page in that room
-            if (room.Left != null)
-            {
-                int leftPageCount = ((room.Left.SideView[1] & 0b01100000) >> 5) + 1;
-                if (leftPageCount < 4)
-                {
-                    leftByte -= (byte)(4 - leftPageCount);
-                }
-            }
-
-            if (pageCount < 1)
-            {
-                throw new Exception("Palace rooms must have at least one page");
-            }
-            if (pageCount > 4)
-            {
-                throw new Exception("Palace rooms cannot have more than 4 pages");
-            }
-
-            // How the connection bytes work: Each byte can be
-            // multipurpose, and you generally should only use them
-            // for one of the things in each room.
-            //
-            // Byte 0, "left" can be:
-            //   - The room to the left
-            //   - A drop on the first page
-            //
-            // Byte 1, "down" can be:
-            //   - If the room has an elevator going down: the room below
-            //   - If the room is 2 pages long: the room to the right
-            //   - A drop on the second page
-            //
-            // Byte 2, "up" can be:
-            //   - If the room has an elevator going up: the room above
-            //   - If the room is 3 pages long: the room to the right
-            //   - A drop on the third page
-            //
-            // Byte 3, "right" can be:
-            //   - If the room is 4 pages long: the room to the right
-            //   - A drop on the fourth page
-            if (pageCount == 2 && room.HasRightExit)
-            {
-                Debug.Assert(downByte == OUTSIDE_ROOM_EXIT);
-                downByte = rightByte;
-                rightByte = 0xFF;
-            }
-            else if (pageCount == 3 && room.HasRightExit)
-            {
-                Debug.Assert(upByte == OUTSIDE_ROOM_EXIT);
-                upByte = rightByte;
-                rightByte = 0xFF;
-            }
-            ROMData.Put(room.ConnectionStartAddress + 0, leftByte);
-            ROMData.Put(room.ConnectionStartAddress + 1, downByte);
-            ROMData.Put(room.ConnectionStartAddress + 2, upByte);
-            ROMData.Put(room.ConnectionStartAddress + 3, rightByte);
-
-            //Debug.WriteLine("Wrote Map " + room.Map + "(" + room.PalaceGroup + ") " +
-            //   room.PalaceNumber + " at address " + room.ConnectionStartAddress + " : "
-            //    + Util.ByteArrayToHexString([leftByte, downByte, upByte, rightByte]));
-        }
     }
-
 
     public void CreateTree(bool removeTbird)
     {
@@ -692,14 +825,14 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
 
             if (r.Up == null && r.HasUpExit)
             {
-                List<Room> l = rooms[(r.IsUpDownReversed ? r.Connections[1] : r.Connections[2]) & 0xFC];
+                List<Room> l = rooms[r.Connections[2] & 0xFC];
                 foreach (Room r2 in l)
                 {
-                    if (((r2.IsUpDownReversed ? r2.Connections[2] : r2.Connections[1]) & 0xFC) / 4 == r.Map)
+                    if ((r2.Connections[1] & 0xFC) / 4 == r.Map)
                     {
                         r.Up = r2;
                     }
-                    else if (r2.Map == ((r.IsUpDownReversed ? r.Connections[1] : r.Connections[2]) & 0xFC) / 4 && r2.IsDropZone)
+                    else if (r2.Map == (r.Connections[2] & 0xFC) / 4 && r2.IsDropZone)
                     {
                         r.Up = r2;
                     }
@@ -708,21 +841,21 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
 
             if (r.Down == null && r.HasDownExit)
             {
-                List<Room> l = rooms[(r.IsUpDownReversed ? r.Connections[2] : r.Connections[1]) & 0xFC];
+                List<Room> l = rooms[r.Connections[1] & 0xFC];
                 foreach (Room r2 in l)
                 {
-                    if (((r2.IsUpDownReversed ? r2.Connections[1] : r2.Connections[2]) & 0xFC) / 4 == r.Map)
+                    if ((r2.Connections[2] & 0xFC) / 4 == r.Map)
                     {
                         r.Down = r2;
                     }
-                    else if (r2.Map == ((r.IsUpDownReversed ? r.Connections[2] : r.Connections[1]) & 0xFC) / 4 && r2.IsDropZone)
+                    else if (r2.Map == (r.Connections[1] & 0xFC) / 4 && r2.IsDropZone)
                     {
                         r.Down = r2;
                     }
                 }
             }
-            if (((r.IsUpDownReversed ? r.Connections[1] : r.Connections[2]) & 0xFC) == 0
-                && ((Entrance!.IsUpDownReversed ? Entrance.Connections[2] : Entrance.Connections[1]) & 0xFC) / 4 == r.Map)
+            if ((r.Connections[2] & 0xFC) == 0
+                && (Entrance!.Connections[1] & 0xFC) / 4 == r.Map)
             {
                 r.Up = Entrance;
             }
@@ -758,7 +891,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
             Room remove = AllRooms.Where(i => !i.IsEntrance
                 && !i.HasItem
                 && !i.IsBossRoom
-                && !i.IsThunderBirdRoom
+                && i.Boss != Boss.THUNDERBIRD
                 && !i.HasDrop).ToArray().Sample(random)!;
 
             bool hasRight = remove.Right != null;
@@ -984,9 +1117,10 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         logger.Debug("Target: " + roomCount + " Rooms: " + rooms);
     }
 
-    public void RandomizeSmallItems(Random r, bool extraKeys)
+    public void RandomizeSmallItems(Random r, bool extraKeys, bool excludeKeys)
     {
-        foreach (Room room in AllRooms)
+        var primaryRooms = AllRooms.Where(room => room.Enabled);
+        foreach (Room room in primaryRooms)
         {
             try
             {
@@ -999,65 +1133,23 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
                     if (secondByte == 15 && ypos < 13)
                     {
                         int thirdByte = room.SideView[sideviewIndex++];
-                        if (!SHUFFLABLE_SMALL_ITEMS.Contains((Collectable)thirdByte))
+                        var original = (Collectable)thirdByte;
+                        if (!SHUFFLABLE_SMALL_ITEMS.Contains(original) ||
+                            excludeKeys && original == Collectable.KEY)
                         {
                             continue;
                         }
-                        double d = r.NextDouble();
-                        if (room.PalaceNumber == 7)
+                        Collectable newItem;
+                        if (extraKeys)
                         {
-                            if (d <= 1)
-                            {
-                                room.SideView[sideviewIndex - 1] = (int)Collectable.ONEUP;
-                            }
+                            newItem = Collectable.KEY;
                         }
                         else
                         {
-                            if (extraKeys)
-                            {
-                                room.SideView[sideviewIndex - 1] = (int)Collectable.KEY;
-                            }
-                            //35 Key
-                            //10 BlueJar
-                            //10 RedJar
-                            //10 Small bag
-                            //15 Medium Bag
-                            //10 Large Bag
-                            //5 XL bag
-                            //5 1Up
-                            else if (d <= .35)
-                            {
-                                room.SideView[sideviewIndex - 1] = (int)Collectable.KEY;
-                            }
-                            else if (d <= .45)
-                            {
-                                room.SideView[sideviewIndex - 1] = (int)Collectable.BLUE_JAR;
-                            }
-                            else if (d <= .55)
-                            {
-                                room.SideView[sideviewIndex - 1] = (int)Collectable.RED_JAR;
-                            }
-                            else if (d <= .65)
-                            {
-                                room.SideView[sideviewIndex - 1] = (int)Collectable.SMALL_BAG;
-                            }
-                            else if (d <= .80)
-                            {
-                                room.SideView[sideviewIndex - 1] = (int)Collectable.MEDIUM_BAG;
-                            }
-                            else if (d <= .90)
-                            {
-                                room.SideView[sideviewIndex - 1] = (int)Collectable.LARGE_BAG;
-                            }
-                            else if (d <= .95)
-                            {
-                                room.SideView[sideviewIndex - 1] = (int)Collectable.XL_BAG;
-                            }
-                            else
-                            {
-                                room.SideView[sideviewIndex - 1] = (int)Collectable.ONEUP;
-                            }
+                            var weights = excludeKeys ? SmallItemWeightsNoKey : SmallItemWeights;
+                            newItem = weights.Next(r);
                         }
+                        room.SideView[sideviewIndex - 1] = (byte)newItem;
                     }
                 }
             }
@@ -1076,38 +1168,114 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         }
     }
 
+    internal int EnemyBudget(bool shufflePalaceEnemies) =>
+        AllRooms.Where(room => room.Enabled).Sum(room => room.EnemyBytesLength(shufflePalaceEnemies));
+
     public void RandomizeEnemies(RandomizerProperties props, Random r)
     {
-        int count = 0;
-        int ENEMY_SHUFFLE_LIMIT = 10;
-        foreach (Room room in AllRooms)
+        const int duplicateRerollLimit = 100;
+        var primaryRooms = AllRooms.Where(room => room.Enabled).ToArray();
+
+        PlaceInitialEnemies();
+        if (props.NoDuplicateRooms)
         {
-            room.NewEnemies = PalaceEnemyShuffler.Shuffle(room, props.MixLargeAndSmallEnemies, props.GeneratorsAlwaysMatch, r);
-            if (props.NoDuplicateRooms)
+            RerollDuplicateEnemies();
+        }
+
+        // Finish duplicate checks before adjusting legacy bytes for the destination.
+        // The layout from enemy_shuffle already has the destination's IDs and spawn positions.
+        if (PalaceGroup == PalaceGrouping.Palace346)
+        {
+            AdjustEnemiesForPalace346();
+        }
+
+        void PlaceInitialEnemies()
+        {
+            foreach (Room room in primaryRooms)
             {
-                Room? duplicateRoom = null;
-                while (duplicateRoom == null && count++ < ENEMY_SHUFFLE_LIMIT)
+                if (room.UsesComplexEnemyShuffle(props.ShufflePalaceEnemies))
                 {
-                    duplicateRoom = AllRooms.FirstOrDefault(i =>
-                        Util.byteArrayEqualityComparer.Equals(room.SideView, i.SideView)
-                        && Util.byteArrayEqualityComparer.Equals(room.NewEnemies, i.NewEnemies)
-                        && i.Enemies.Length > 1
-                        && i != room);
-                    if (duplicateRoom != null)
-                    {
-                        Debug.WriteLine("Room# " + room.ConnectionStartAddress + " (" + Util.ByteArrayToHexString(room.SideView) + "/" + Util.ByteArrayToHexString(room.NewEnemies) + ") " +
-                            " is a duplicate of Room# " + duplicateRoom.ConnectionStartAddress + " (" + Util.ByteArrayToHexString(duplicateRoom.SideView) + "/" + Util.ByteArrayToHexString(duplicateRoom.Enemies) + ")");
-                        room.NewEnemies = PalaceEnemyShuffler.Shuffle(room, props.MixLargeAndSmallEnemies, props.GeneratorsAlwaysMatch, r);
-                    }
+                    room.GeneratedEnemies = ShuffleEnemyLayout(room);
                 }
-                if (count == ENEMY_SHUFFLE_LIMIT)
+                else if (props.ShufflePalaceEnemies)
                 {
-                    logger.Warn("Room# " + room.ConnectionStartAddress + " (" + Util.ByteArrayToHexString(room.SideView) + "/" + Util.ByteArrayToHexString(room.Enemies) +
-                        ") Exceeded the enemy shuffle limit");
+                    room.GeneratedEnemies = new GeneratedEnemyData(ShuffleLegacyEnemies(room));
+                }
+                else
+                {
+                    var enemies = room.Enemies ?? throw new InvalidOperationException($"Room '{room.Name}' has no original enemy data.");
+                    room.GeneratedEnemies = new GeneratedEnemyData(enemies);
                 }
             }
         }
+
+        GeneratedEnemyData ShuffleEnemyLayout(Room room)
+        {
+            Room roomForShuffle = room.LinkedRoom == null ? room : room.Merge(room.LinkedRoom);
+            return PalaceEnemyShuffler.ShuffleEnemyLayout(
+                roomForShuffle, PalaceGroup, props.MixLargeAndSmallEnemies, props.GeneratorsAlwaysMatch, r);
+        }
+
+        // Does NOT stop generation even if it fails to set only unique enemy sets for a sideview
+        void RerollDuplicateEnemies()
+        {
+            foreach (Room room in primaryRooms)
+            {
+                var layout = room.GeneratedEnemies!;
+                bool canReroll = layout.UsesComplexShuffle || props.ShufflePalaceEnemies;
+                if (!canReroll) { continue; }
+
+                for (int attempts = 0; layout.Bytes.Length > 1; attempts++)
+                {
+                    Room? duplicate = primaryRooms.FirstOrDefault(other => IsDuplicateRoom(room, other, layout.Bytes));
+                    // Keep the result once no other room has the same sideview and enemy bytes.
+                    if (duplicate == null) { break; }
+
+                    if (attempts == duplicateRerollLimit)
+                    {
+                        Diag.Trace("palace.enemies", $"Palace {Number} map {room.Map} ({room.Name}) still matches " + $"map {duplicate.Map} ({duplicate.Name}) after {attempts} enemy rerolls.");
+                        break;
+                    }
+
+                    if (layout.UsesComplexShuffle)
+                    {
+                        layout = ShuffleEnemyLayout(room);
+                    }
+                    else
+                    {
+                        layout = new GeneratedEnemyData(ShuffleLegacyEnemies(room));
+                    }
+                }
+
+                room.GeneratedEnemies = layout;
+            }
+        }
+
+        byte[] ShuffleLegacyEnemies(Room room) =>
+            PalaceEnemyShuffler.Shuffle(room, props.MixLargeAndSmallEnemies, props.GeneratorsAlwaysMatch, r);
+
+        void AdjustEnemiesForPalace346()
+        {
+            foreach (Room room in primaryRooms)
+            {
+                var placed = room.GeneratedEnemies!;
+                int? sourcePalaceNumber = room.VanillaPalaceNumber ?? room.TargetPalaceNumber;
+                if (placed.UsesComplexShuffle || sourcePalaceNumber == Number)
+                {
+                    continue;
+                }
+
+                room.GeneratedEnemies = new GeneratedEnemyData(
+                    PalaceEnemyShuffler.AdjustEnemiesForPalace346(placed.Bytes, room.Boss, props.HardBosses));
+            }
+        }
     }
+
+    // Duplicate rooms have both matching sideview data and matching enemy bytes.
+    private static bool IsDuplicateRoom(Room room, Room other, byte[] enemies) =>
+        other != room
+        && room.SideView.SequenceEqual(other.SideView)
+        && enemies.AsSpan().SequenceEqual(other.GeneratedEnemies!.Bytes);
 
     public bool CanClearAllRooms(IReadOnlySet<RequirementType> requireables, Collectable palaceItem, bool isMario)
     {
@@ -1122,10 +1290,15 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
                 HashSet<RequirementType> palaceRequireables = [.. requireables, palaceItemRequirement.Value];
                 requireables = palaceRequireables;
             }
-            else return false;
+            else
+            {
+                Diag.Trace("palace.validation", $"palace={Number} failed check=item-unreachable item={palaceItem}");
+                return false;
+            }
         }
 
-        IEnumerable<Room> unclearableRooms = AllRooms.Where(i => !i.GetEffectiveRequirements(isMario).AreSatisfiedBy(requireables));
+        IEnumerable<Room> unclearableRooms = AllRooms.Where(i => !i.GetEffectiveRequirements(isMario).AreSatisfiedBy(requireables, RequirementTarget.EXIT));
+        Diag.Trace("palace.validation.rooms", $"palace={Number} item={palaceItem} unclearable=[{string.Join(",", unclearableRooms.Select(room => room.Map))}]");
         return !unclearableRooms.Any();
     }
 
@@ -1199,126 +1372,228 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
             //if the exploration list runs out, we couldn't find the exit, so the drop is isolated.
             if (!found)
             {
-                //Debug.WriteLine(GetLayoutDebug());
                 return true;
             }
         }
-        //Debug.WriteLine(GetLayoutDebug());
         return false;
     }
 
     public bool CanReachAnItemRoom(IReadOnlySet<RequirementType> requireables)
     {
-        List<Room> pendingRooms = new() { AllRooms.First(i => i.IsEntrance) };
-        List<Room> coveredRooms = new();
+        var entrance = AllRooms.First(i => i.IsEntrance);
+        Queue<(Direction, Room)> pendingRooms = new([(Direction.WEST, entrance)]);
+        HashSet<(Direction, Room)> coveredRooms = new(new RoomTupleComparer<Direction>());
 
         while (pendingRooms.Count > 0)
         {
-            Room room = pendingRooms.First();
-            if (ItemRooms.Contains(room))
+            var t = pendingRooms.Dequeue();
+            (Direction enterFrom, Room room) = t;
+            if (coveredRooms.Contains(t))
             {
-                return true;
-            }
-            if (coveredRooms.Contains(room))
-            {
-                pendingRooms.Remove(room);
                 continue;
             }
-            coveredRooms.Add(room);
-            pendingRooms.Remove(room);
-            if (room.Left != null && room.Left.IsTraversable(requireables))
+            if (ItemRooms.Contains(room) && room.LinkRequirements.AreSatisfiedBy(requireables, RequirementTarget.ITEM, enterFrom: enterFrom))
             {
-                pendingRooms.Add(room.Left);
+                Diag.Trace("palace.validation.bfs", $"palace={Number} event=item-room map={room.Map} covered={coveredRooms.Count} requireables=[{string.Join(",", requireables.Order())}]");
+                return true;
             }
-            if (room.Right != null && room.Right.IsTraversable(requireables))
+            coveredRooms.Add(t);
+            foreach (var (exitTo, neighborEnterFrom, neighbor) in room.Exits())
             {
-                pendingRooms.Add(room.Right);
-            }
-            if (room.Up != null && room.Up.IsTraversable(requireables))
-            {
-                pendingRooms.Add(room.Up);
-            }
-            if (room.Down != null && room.Down.IsTraversable(requireables))
-            {
-                pendingRooms.Add(room.Down);
+                if (room.LinkRequirements.AreSatisfiedBy(requireables, RequirementTarget.EXIT, enterFrom: enterFrom, exitTo: exitTo))
+                {
+                    pendingRooms.Enqueue((neighborEnterFrom, neighbor));
+                }
             }
         }
 
+        Diag.Trace("palace.validation.bfs", $"palace={Number} failed check=item-room covered={coveredRooms.Select(state => state.Item2).Distinct(ReferenceEqualityComparer.Instance).Count()}/{AllRooms.Count} states={coveredRooms.Count} itemRooms=[{string.Join(",", ItemRooms.Select(room => room.Map))}] requireables=[{string.Join(",", requireables.Order())}]");
         return false;
     }
 
-    public List<Collectable> GetGettableItems(IReadOnlySet<RequirementType> initialRequireables, bool shufflableItemsOnly)
+#if Z2R_DIAGNOSTICS
+    private long itemBfsCalls;
+    private long itemBfsDequeues;
+#endif
+
+    /// <summary>
+    /// Returns a new list of collectables obtainable inside the palace from its entrance,
+    /// given the initial requirements and key logic. Includes one entry per reachable item room
+    /// in discovery order, preserving duplicate collectables.
+    /// </summary>
+    /// <param name="props">Resolved randomizer properties used for palace key logic.</param>
+    /// <param name="initialRequireables">The requirements satisfied on entry to the palace.</param>
+    /// <param name="shufflableItemsOnly">Whether to return an empty list for a palace with fixed items.</param>
+    public List<Collectable> GetGettableItems(RandomizerProperties props, IReadOnlyCollection<RequirementType> initialRequireables, bool shufflableItemsOnly)
     {
+#if Z2R_DIAGNOSTICS
+        long call = ++itemBfsCalls;
+        long dequeues = 0;
+        if (Diag.IsSample(call))
+            Diag.Trace("palace.bfs", $"attempt={call} event=begin palace={Number} shufflableOnly={shufflableItemsOnly} requireables=[{string.Join(",", initialRequireables.Order())}]");
+#endif
         if (shufflableItemsOnly && !PalaceItemsAreShufflable)
         {
+#if Z2R_DIAGNOSTICS
+            Diag.Retry("palace.bfs", call, $"event=skip palace={Number} reason=fixed-items");
+#endif
             return [];
         }
         HashSet<RequirementType> requireables = [.. initialRequireables];
-        List<Room> pendingRooms = [AllRooms.First(i => i.IsEntrance)];
-        List<Room> coveredRooms = [];
-        List<Collectable> previousGettableItems = [];
-        List<Collectable> gettableItems = [];
+        if (props.KeyLogic == KeyLogicOption.KEYS_PER_PALACE_SOLVABLE)
+        {
+            if (props.RequiresSmallKeyValidation(Number))
+            {
+                if (!KeyLogicSolved)
+                {
+                    throw new Exception("Key logic granted all requireables should have been solved at this point");
+                }
+                if (!SolveKeyLogic(initialRequireables, !props.BossItem, 0, false, null))
+                {
+                    return [];
+                }
+            }
+            // Palace is key-solvable; add KEY to requireables.
+            // If BlockersAnywhere is off, P6 location has MAGIC_KEY in AccessRequirements.
+            // GP is not covered by key logic. (Rooms with required locked doors are removed from the pool.)
+            requireables.Add(RequirementType.KEY);
+        }
+        var entrance = AllRooms.First(i => i.IsEntrance);
+        Queue<(Direction, Room)> pendingRooms = new([(Direction.WEST, entrance)]);
+        HashSet<(Direction, Room)> coveredRooms = new(new RoomTupleComparer<Direction>());
+        HashSet<Collectable> previousGettableItems = [];
+        HashSet<Collectable> gettableItems = [];
+
+        HashSet<Room> reachedItemRooms = [];
+        List<Collectable> gettableItemList = [];
 
         do
         {
             previousGettableItems = gettableItems;
             while (pendingRooms.Count > 0)
             {
-                Room room = pendingRooms.First();
-                if (coveredRooms.Contains(room))
+#if Z2R_DIAGNOSTICS
+                dequeues++;
+                itemBfsDequeues++;
+                if ((Diag.IsSample(call) || dequeues >= 1000) && Diag.IsSample(dequeues))
+                    Diag.Trace("palace.bfs.loop", $"palace={Number} call={call} dequeues={dequeues} pending={pendingRooms.Count} covered={coveredRooms.Count}");
+#endif
+                var t = pendingRooms.Dequeue();
+                (Direction enterFrom, Room room) = t;
+                if (coveredRooms.Contains(t))
                 {
-                    pendingRooms.Remove(room);
                     continue;
                 }
-                if (ItemRooms.Contains(room))
+                if (ItemRooms.Contains(room) && room.LinkRequirements.AreSatisfiedBy(requireables, RequirementTarget.ITEM, enterFrom: enterFrom))
                 {
                     if (room.Collectable == null)
                     {
                         throw new Exception("Unable to assess gettability of item room with no item");
                     }
                     Collectable roomCollectable = room.Collectable ?? Collectable.DO_NOT_USE;
-                    gettableItems.Add(roomCollectable);
-                    if (roomCollectable.AsRequirement() != null)
+                    if (reachedItemRooms.Add(room))
                     {
-                        requireables.Add(roomCollectable.AsRequirement() ?? RequirementType.JUMP);
+                        gettableItemList.Add(roomCollectable);
+                    }
+                    if (!gettableItems.Contains(roomCollectable))
+                    {
+                        gettableItems.Add(roomCollectable);
+                        if (roomCollectable.AsRequirement() is { } collectableReq)
+                        {
+                            requireables.Add(collectableReq);
+                        }
                     }
                 }
-                coveredRooms.Add(room);
-                pendingRooms.Remove(room);
-                if (room.Left != null && room.Left.IsTraversable(requireables))
+                coveredRooms.Add(t);
+                foreach (var pair in room.PossibleDirections(requireables, enterFrom))
                 {
-                    pendingRooms.Add(room.Left);
-                }
-                if (room.Right != null && room.Right.IsTraversable(requireables))
-                {
-                    pendingRooms.Add(room.Right);
-                }
-                if (room.Up != null && room.Up.IsTraversable(requireables))
-                {
-                    pendingRooms.Add(room.Up);
-                }
-                if (room.Down != null && room.Down.IsTraversable(requireables))
-                {
-                    pendingRooms.Add(room.Down);
+                    pendingRooms.Enqueue(pair);
                 }
             }
         } while (gettableItems.Count != previousGettableItems.Count);
 
-        return gettableItems;
+#if Z2R_DIAGNOSTICS
+        if (Diag.IsSample(call))
+            Diag.Trace("palace.bfs", $"event=end palace={Number} call={call} dequeues={dequeues} totalDequeues={itemBfsDequeues} "
+                + $"covered={coveredRooms.Select(state => state.Item2).Distinct(ReferenceEqualityComparer.Instance).Count()}/{AllRooms.Count} states={coveredRooms.Count} items=[{string.Join(",", gettableItemList)}] "
+                + $"itemRooms=[{string.Join(",", ItemRooms.Select(room => $"{room.Map}:{room.Collectable}:{reachedItemRooms.Contains(room)}"))}]");
+#endif
+        return gettableItemList;
     }
+
+    /// <summary>
+    /// Returns a new list of the collectables present in this palace's item rooms, in
+    /// <see cref="ItemRooms"/> order, independent of reachability and preserving duplicates.
+    /// Requires every item room to have been assigned a collectable.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">An item room has no assigned collectable.</exception>
+    public List<Collectable> GetAllCollectables()
+    {
+        return [.. ItemRooms.Select(room => room.Collectable!.Value)];
+    }
+
+    /// <summary>
+    /// Returns a new list in <see cref="ItemRooms"/> order if palace items are shufflable;
+    /// otherwise returns an empty list. All item rooms share the palace's shuffle eligibility.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A shufflable item room has no assigned collectable.</exception>
+    public List<Collectable> GetShufflableCollectables()
+    {
+        return PalaceItemsAreShufflable ? GetAllCollectables() : [];
+    }
+
+    /// <summary>
+    /// Counts allocated item rooms regardless of reachability or whether a collectable has been assigned.
+    /// Returns zero for fixed palaces when counting shufflable slots only.
+    /// </summary>
+    /// <param name="shufflableOnly">Whether to count only shufflable item rooms.</param>
+    public int GetCollectableCount(bool shufflableOnly = false)
+    {
+        return shufflableOnly && !PalaceItemsAreShufflable ? 0 : ItemRooms.Count;
+    }
+
+    /// <summary>
+    /// Assigns one collectable to each eligible item room, in <see cref="ItemRooms"/> order.
+    /// All input is enumerated and the count validated before any rooms are modified.
+    /// Palace item shuffle eligibility applies to every item room, so an input must be empty
+    /// for a shuffle-only write to a fixed palace.
+    /// </summary>
+    /// <param name="collectables">Exactly one collectable per eligible item room, in room order.</param>
+    /// <param name="shufflableOnly">Whether to restrict the write to shufflable rooms.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="collectables"/> is null.</exception>
+    /// <exception cref="ArgumentException">The input count does not match the eligible item rooms.</exception>
     public void SetCollectables(IEnumerable<Collectable> collectables, bool shufflableOnly = false)
     {
-        //Shufflable marking NYI for palaces (and probably not needed) so it's NOP for now
-        Debug.Assert(collectables.Count() == ItemRooms.Count);
-        int i = 0;
-        foreach (Collectable collectable in collectables)
+        ArgumentNullException.ThrowIfNull(collectables);
+        List<Collectable> items = [.. collectables];
+        int expectedCount = GetCollectableCount(shufflableOnly);
+        if (items.Count != expectedCount)
         {
-            ItemRooms[i++].Collectable = collectable;
+            throw new ArgumentException($"Expected {expectedCount} palace collectables, but received {items.Count}.", nameof(collectables));
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            ItemRooms[i].Collectable = items[i];
         }
     }
 
-    public bool ReplaceCollectable(Collectable toReplace, Collectable replacement, Random? r = null)
+    /// <summary>
+    /// Replaces exactly one matching collectable in an eligible item room, regardless of reachability.
+    /// Chooses the first matching room in <see cref="ItemRooms"/> order, or a random match if an RNG is supplied.
+    /// </summary>
+    /// <param name="toReplace">The collectable to find.</param>
+    /// <param name="replacement">The collectable to assign.</param>
+    /// <param name="r">An optional RNG for choosing among matching rooms.</param>
+    /// <param name="shufflableOnly">Whether to exclude palaces with fixed item rooms.</param>
+    /// <returns>True if a matching room was found and assigned; false if none matched, without modifying any collectables.</returns>
+    public bool ReplaceCollectable(Collectable toReplace, Collectable replacement, Random? r = null, bool shufflableOnly = false)
     {
+        if (shufflableOnly && !PalaceItemsAreShufflable)
+        {
+            return false;
+        }
+
         List<int> replacementIndexCandidates =
             Enumerable.Range(0, ItemRooms.Count)
             .Where(i => ItemRooms[i].Collectable == toReplace).ToList();
@@ -1332,52 +1607,6 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         }
         ItemRooms[replacementIndexCandidates[0]].Collectable = replacement;
         return true;
-    }
-
-    public void SetCollectables(IEnumerable<Collectable> collectables)
-    {
-        Debug.Assert(collectables.Count() == ItemRooms.Count);
-        int i = 0;
-        foreach (Collectable collectable in collectables)
-        {
-            ItemRooms[i++].Collectable = collectable;
-        }
-    }
-
-    public bool ReplaceCollectable(Collectable toReplace, Collectable replacement)
-    {
-        Room? room = ItemRooms.FirstOrDefault(i => i.Collectable == toReplace);
-        if (room == null)
-        {
-            return false;
-        }
-        room.Collectable = replacement;
-        return true;
-    }
-
-    [Conditional("DEBUG")]
-    public void AssertItemRoomsAreUnique(ROM rom)
-    {
-        var sideviewComparer = new StandardByteArrayEqualityComparer();
-        HashSet<byte[]> usedBytes = new(sideviewComparer);
-        foreach (var room in ItemRooms)
-        {
-            if (!usedBytes.Add(room.SideView))
-            {
-                Debug.Assert(false, "Item rooms share sideview bytes");
-            }
-        }
-
-        HashSet<int> usedPtrs = new();
-        foreach (var room in ItemRooms)
-        {
-            int sideviewPtrAddr = room.GetSideviewPtrRomAddr();
-            int sideviewNesPtr = rom.GetShort(sideviewPtrAddr + 1, sideviewPtrAddr);
-            if (!usedPtrs.Add(sideviewNesPtr))
-            {
-                Debug.Assert(false, "Item rooms share pointer");
-            }
-        }
     }
 
     public void ValidateRoomConnections()
@@ -1443,7 +1672,7 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
             {
                 throw new Exception("Palace lost its tbird room");
             }
-            if (AllRooms.Count(i => i.IsThunderBirdRoom) > 1)
+            if (AllRooms.Count(i => i.Boss == Boss.THUNDERBIRD) > 1)
             {
                 throw new Exception("Palace has an extra tbird room");
             }
@@ -1518,6 +1747,13 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
         AllRooms.Add(newRoom);
     }
 
+    /// <summary>
+    /// Returns a new list of the default collectables for this palace, with its vanilla item
+    /// in the first slot and large bags in additional slots for palaces 1 through 6.
+    /// Great Palace has no vanilla collectable and is expected to request zero item rooms.
+    /// Does not inspect or modify the currently assigned item rooms.
+    /// </summary>
+    /// <param name="itemCount">The requested number of item rooms.</param>
     public List<Collectable> GetVanillaCollectables(int itemCount)
     {
         if (itemCount == 0)
@@ -1575,106 +1811,152 @@ public partial class Palace(int number, bool palaceItemsAreShufflable)
 
     public string GetLayoutDebug(PalaceStyle style = PalaceStyle.VANILLA, bool includeCoordinateGrid = true)
     {
+        const int minCoordinate = -20;
+        const int maxCoordinate = 20;
+
         StringBuilder sb = new();
         sb.AppendLine(style.ToString());
-        if (style.IsCoordinateBased())
+        if (!style.IsCoordinateBased())
         {
-            if (includeCoordinateGrid)
+            return sb.ToString();
+        }
+
+        if (includeCoordinateGrid)
+        {
+            sb.Append("   ");
+            for (int x = minCoordinate; x <= maxCoordinate; x++)
             {
-                sb.Append("   ");
-                for (int headerX = -20; headerX <= 20; headerX++)
-                {
-                    sb.Append(headerX.ToString().PadLeft(3, ' '));
-                }
-                sb.Append('\n');
+                sb.Append(x.ToString().PadLeft(3, ' '));
             }
-            for (int y = 20; y >= -20; y--)
+            sb.Append('\n');
+        }
+
+        for (int y = maxCoordinate; y >= minCoordinate; y--)
+        {
+            List<LayoutCell> row = [];
+            for (int x = minCoordinate; x <= maxCoordinate; x++)
             {
-                sb.Append("   ");
-                for (int x = -20; x <= 20; x++)
-                {
-                    RoomExitType room = GetCoordinateRoomShape(x, y);
-                    if (room == RoomExitType.NO_ESCAPE)
-                    {
-                        sb.Append("   ");
-                    }
-                    else
-                    {
-                        sb.Append(" " + (room.ContainsUp() ? "|" : " ") + " ");
-                    }
-                }
-                sb.Append('\n');
-                sb.Append(includeCoordinateGrid ? y.ToString().PadLeft(3, ' ') : "   ");
-                for (int x = -20; x <= 20; x++)
-                {
-                    Room? room = GetMergedCoordinteRoom(x, y);
-                    if (room == null)
-                    {
-                        sb.Append("   ");
-                    }
-                    else
-                    {
-                        sb.Append(room.HasLeftExit ? '-' : ' ');
-                        if (room.IsEntrance)
-                        {
-                            sb.Append('E');
-                        }
-                        else if (room.HasItem)
-                        {
-                            sb.Append(room.LinkedRoomName == null ? 'I' : 'i');
-                        }
-                        else if (room.IsBossRoom)
-                        {
-                            sb.Append('B');
-                        }
-                        else if (room.IsThunderBirdRoom)
-                        {
-                            sb.Append('T');
-                        }
-                        else if (room.HasBoss)
-                        {
-                            sb.Append('b');
-                        }
-                        else
-                        {
-                            sb.Append(room.LinkedRoomName == null ? 'X' : 'x');
-                        }
-                        sb.Append(room.HasRightExit ? '-' : ' ');
-                    }
-                }
-                sb.Append('\n');
-                sb.Append("   ");
-                for (int x = -20; x <= 20; x++)
-                {
-                    RoomExitType room = GetCoordinateRoomShape(x, y);
-                    if (room == RoomExitType.NO_ESCAPE)
-                    {
-                        sb.Append("   ");
-                    }
-                    else
-                    {
-                        sb.Append(" " + (room.ContainsDown() ? "|" : (room.ContainsDrop() ? "v" : " ")) + " ");
-                    }
-                }
-                sb.Append('\n');
+                row.Add(GetLayoutCell(GetMergedCoordinteRoom(x, y)));
             }
 
-            if (!includeCoordinateGrid)
+            sb.Append("   ");
+            foreach (LayoutCell cell in row)
             {
-                StringBuilder condensed = new();
-                foreach (string line in sb.ToString().Split('\n'))
+                sb.Append(' ').Append(cell.Up).Append(' ');
+            }
+            sb.Append('\n');
+
+            sb.Append(includeCoordinateGrid ? y.ToString().PadLeft(3, ' ') : "   ");
+            foreach (LayoutCell cell in row)
+            {
+                sb.Append(cell.Left).Append(cell.Symbol).Append(cell.Right);
+            }
+            sb.Append('\n');
+
+            // A locked drop needs space for both the lock beside the room and
+            // the arrow below it. Keep the other connectors aligned in that row.
+            bool needsDropRow = row.Any(cell => cell.HasDrop && cell.Down == '#');
+            sb.Append("   ");
+            foreach (LayoutCell cell in row)
+            {
+                sb.Append(' ').Append(needsDropRow && cell.Down == 'v' ? '|' : cell.Down).Append(' ');
+            }
+            sb.Append('\n');
+            if (needsDropRow)
+            {
+                sb.Append("   ");
+                foreach (LayoutCell cell in row)
                 {
-                    if (!BlankLine().IsMatch(line))
-                    {
-                        condensed.AppendLine(line);
-                    }
+                    char connector = cell.HasDrop ? 'v' : cell.Down == ' ' ? ' ' : '|';
+                    sb.Append(' ').Append(connector).Append(' ');
                 }
-                return condensed.ToString();
+                sb.Append('\n');
             }
         }
-        return sb.ToString();
+
+        if (includeCoordinateGrid)
+        {
+            return sb.ToString();
+        }
+
+        StringBuilder condensed = new();
+        foreach (string line in sb.ToString().Split('\n'))
+        {
+            if (line.Length == 0 || !string.IsNullOrWhiteSpace(line))
+            {
+                condensed.AppendLine(line);
+            }
+        }
+        return condensed.ToString();
     }
 
-    [GeneratedRegex(@"^[ \t\f\r\n]+$")]
-    private static partial Regex BlankLine();
+    /// <summary>The symbols and drop indicator for one cell in the debug layout.</summary>
+    private readonly record struct LayoutCell(char Symbol, char Left, char Right, char Up, char Down, bool HasDrop);
+
+    private static LayoutCell GetLayoutCell(Room? room)
+    {
+        if (room == null)
+        {
+            return new LayoutCell(' ', ' ', ' ', ' ', ' ', false);
+        }
+
+        // A cell can represent several linked rooms. Use each room's own key
+        // data and requirements for the exits that belong to it.
+        Room[] rooms = GetLayoutRooms(room).ToArray();
+        HashSet<Room> lockedRooms = new(rooms.Where(part => part.LockedDoors() > 0), ReferenceEqualityComparer.Instance);
+
+        char ExitSymbol(Direction exitTo, char openSymbol)
+        {
+            if (!room.HasExitInDirection(exitTo))
+            {
+                return ' ';
+            }
+
+            // A single symbol describes the exit from every entry direction.
+            // An entry-specific gate can still leave this exit free from another side.
+            bool requiresKey = rooms.Where(part => part.HasExitInDirection(exitTo))
+                .All(part => lockedRooms.Contains(part)
+                    && DirectionExtensions.CARDINAL_DIRECTIONS.All(enterFrom =>
+                        part.LinkRequirements.ExitRequiresKey(enterFrom, exitTo)));
+            return requiresKey ? '#' : openSymbol;
+        }
+
+        bool hasDrop = room.HasDownExit && room.HasDrop;
+        char symbol = room switch
+        {
+            { IsEntrance: true } => 'E',
+            { HasItem: true } => room.LinkedRoomName == null ? 'I' : 'i',
+            { IsBossRoom: true } => 'B',
+            { Boss: Boss.THUNDERBIRD } => 'T',
+            { Boss: not Boss.NONE } => 'b',
+            _ when rooms.Any(part => part.CountSmallKeys() > 0) => 'K',
+            _ => room.LinkedRoomName == null ? 'X' : 'x'
+        };
+
+        return new LayoutCell(symbol,
+            ExitSymbol(Direction.WEST, '-'),
+            ExitSymbol(Direction.EAST, '-'),
+            ExitSymbol(Direction.NORTH, '|'),
+            ExitSymbol(Direction.SOUTH, hasDrop ? 'v' : '|'),
+            hasDrop);
+    }
+
+    private static IEnumerable<Room> GetLayoutRooms(Room room)
+    {
+        if (room.MergedPrimary is { } primary && room.MergedSecondary is { } secondary)
+        {
+            foreach (Room part in GetLayoutRooms(primary))
+            {
+                yield return part;
+            }
+            foreach (Room part in GetLayoutRooms(secondary))
+            {
+                yield return part;
+            }
+        }
+        else
+        {
+            yield return room;
+        }
+    }
 }

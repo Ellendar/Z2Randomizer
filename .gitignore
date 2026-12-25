@@ -15,8 +15,10 @@
 *.user
 .vscode/
 .DS_Store
+__pycache__/
 *.log
 *.user
 *.mlb
+/.artifacts/
 /Statistics/Db/*.sqlite-shm
 /Statistics/Db/*.sqlite-wal

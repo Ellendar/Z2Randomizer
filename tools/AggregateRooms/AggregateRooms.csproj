@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PublishTrimmed>true</PublishTrimmed>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" />
+    <None Update="README.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <EmbeddedResource Include="FieldOrder.txt" LogicalName="RoomFieldOrder" />
+    <EmbeddedResource Include="FileOrder.txt" LogicalName="RoomFileOrder" />
+    <Compile Include="../../RandomizerCore/Sidescroll/Room/RoomDefinitionFields.cs" Link="RoomDefinitionFields.cs" />
+    <Compile Include="../../RandomizerCore/Sidescroll/Room/RoomEnemyLayout.cs" Link="RoomEnemyLayout.cs" />
+    <Compile Include="../../RandomizerCore/Sidescroll/Room/RoomYamlReader.cs" Link="RoomYamlReader.cs" />
+    <Compile Include="../../RandomizerCore/Sidescroll/Room/RoomGroup.cs" Link="RoomGroup.cs" />
+    <Compile Include="../../RandomizerCore/Sidescroll/Room/Boss.cs" Link="Boss.cs" />
+    <Compile Include="../../RandomizerCore/Enemy/Enemies.cs" Link="Enemies.cs" />
+    <Compile Include="../../RandomizerCore/Enemy/EnemyGroup.cs" Link="EnemyGroup.cs" />
+    <Compile Include="../../RandomizerCore/Enemy/EnemyIdStringParser.cs" Link="EnemyIdStringParser.cs" />
+    <Compile Include="../../RandomizerCore/Enemy/EnemiesEditable.cs" Link="EnemiesEditable.cs" />
+    <Compile Include="../../RandomizerCore/Enemy/GroupedEnemies.cs" Link="GroupedEnemies.cs" />
+    <Compile Include="../../RandomizerCore/Sidescroll/Palace/PalaceGrouping.cs" Link="PalaceGrouping.cs" />
+    <Compile Include="../../RandomizerCore/Sidescroll/Room/VanillaRoomData.cs" Link="VanillaRoomData.cs" />
+    <Compile Include="../../RandomizerCore/VanillaRom.cs" Link="VanillaRom.cs" />
+    <Compile Include="../../RandomizerCore/RomMap.cs" Link="RomMap.cs" />
+    <Compile Include="../../RandomizerCore/Continent.cs" Link="Continent.cs" />
+    <Compile Include="../../RandomizerCore/DeterministicHash.cs" Link="DeterministicHash.cs" />
+    <Compile Include="../../RandomizerCore/MD5Hash.cs" Link="MD5Hash.cs" />
+    <Compile Include="../../RandomizerCore/UserFacingException.cs" Link="UserFacingException.cs" />
+  </ItemGroup>
+</Project>

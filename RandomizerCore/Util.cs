@@ -7,8 +7,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using NLog;
-using Z2Randomizer.RandomizerCore.Overworld;
-using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
 namespace Z2Randomizer.RandomizerCore;
 
@@ -115,7 +113,7 @@ public class Util
         bool exists = File.Exists(fileName);
         if (!exists)
         {
-            string absoluteFilePath = FilePathFromAssemblyLocation(fileName);
+            string absoluteFilePath = Path.Combine(AppContext.BaseDirectory, fileName);
             exists = File.Exists(absoluteFilePath);
         }
 
@@ -127,18 +125,10 @@ public class Util
         string fileToLoad = fileName;
         if (!File.Exists(fileName))
         {
-            fileToLoad = FilePathFromAssemblyLocation(fileName);
+            fileToLoad = Path.Combine(AppContext.BaseDirectory, fileName);
         }
 
         return File.ReadAllText(fileToLoad);
-    }
-
-    private static string FilePathFromAssemblyLocation(string fileName)
-    {
-        string executingDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)
-            ?? throw new ImpossibleException("Invalid executing assembly directory");
-
-        return Path.Combine(executingDirectory, fileName);
     }
 
     /// <summary>
@@ -183,44 +173,6 @@ public class Util
     public static byte[] ReadBinaryResource(string path)
     {
         return Assembly.GetExecutingAssembly().ReadBinaryResource(path);
-    }
-
-    public static PalaceGrouping? AsPalaceGrouping(int? palaceNumber)
-    {
-        return palaceNumber switch
-        {
-            1 => PalaceGrouping.Palace125,
-            2 => PalaceGrouping.Palace125,
-            3 => PalaceGrouping.Palace346,
-            4 => PalaceGrouping.Palace346,
-            5 => PalaceGrouping.Palace125,
-            6 => PalaceGrouping.Palace346,
-            7 => PalaceGrouping.PalaceGp,
-            _ => null
-        };
-    }
-
-    /// <summary>
-    /// Gets a PalaceGrouping based on the vanilla memory address of a room. Should only be used for actual vanilla rooms.
-    /// </summary>
-    /// <param name="address"></param>
-    /// <returns></returns>
-    /// <exception cref="Exception"></exception>
-    public static PalaceGrouping GetPalaceGroupingByMemoryAddress(int address)
-    {
-        if (address >= 67371 && address <= 67619)
-        {
-            return PalaceGrouping.Palace125;
-        }
-        if (address >= 74248 && address <= 74496)
-        {
-            return PalaceGrouping.Palace346;
-        }
-        if (address >= 83755 && address <= 83971)
-        {
-            return PalaceGrouping.PalaceGp;
-        }
-        throw new Exception("Unrecognized memory range for PalaceGrouping assignment");
     }
 }
 

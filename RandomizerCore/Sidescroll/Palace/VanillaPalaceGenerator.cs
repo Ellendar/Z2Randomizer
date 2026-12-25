@@ -6,6 +6,13 @@ using NLog;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+
+/// <summary>Builds the palace graph from its vanilla rooms and connections.</summary>
+/// <remarks>
+/// Copies rooms from the vanilla room pool and links them using their map
+/// numbers and stored vanilla <see cref="Room.Connections"/>.
+/// </remarks>
 public class VanillaPalaceGenerator() : PalaceGenerator
 {
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
@@ -92,7 +99,7 @@ public class VanillaPalaceGenerator() : PalaceGenerator
             }
         }
 
-        if (!palace.AllReachable()
+        if (!palace.AllReachable(props)
             || (palaceNumber == 7 && props.RequireTbird && !palace.RequiresThunderbird())
             //Vanilla specifically just does an any exit check because this is just a safety check, it should never trip
             || palace.HasDisallowedDrop(props.BossRoomsExitToPalace[palace.Number - 1], PalaceDropStyle.ANY_EXIT, r))

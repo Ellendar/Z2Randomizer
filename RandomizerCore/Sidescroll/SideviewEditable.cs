@@ -14,93 +14,52 @@ namespace Z2Randomizer.RandomizerCore.Sidescroll;
 //these will be very useful for the future (as well as just being easier to read)
 
 /// <summary>
-/// Holds a list of <see cref="SideviewMapCommand"/>s in order to allow programmatically editing a room. 
-/// 
+/// Edits the sideview as stored, keeping any background map reference intact.
+/// </summary>
+public class SideviewEditable : SideviewEditableBase<SideviewMapCommand>
+{
+    public SideviewEditable(byte[] bytes) : base(bytes)
+    {
+        ReadCommands(bytes);
+    }
+}
+
+/// <summary>
+/// Reads and edits the sideview header and map commands shared by all object sets.
 /// <see cref="Finalize"/> must be called after editing to retrieve the updated bytes for the room.
 /// </summary>
-public class SideviewEditable<T> where T : struct, Enum
+public abstract class SideviewEditableBase<TCommand> where TCommand : SideviewMapCommand, new()
 {
-    private byte[] Header;
-    public List<SideviewMapCommand<T>> Commands { get; set; }
+    internal const int HeaderSize = 4;
 
-    /// <summary>
-    /// Create a SideViewEditable from an array of bytes for a side view.
-    /// </summary>
-    /// <param name="bytes"><see cref="Room.SideView"/> goes here.</param>
-    public SideviewEditable(byte[] bytes)
+    private protected byte[] Header;
+    public List<TCommand> Commands { get; set; } = [];
+
+    protected SideviewEditableBase(byte[] bytes)
     {
-        if (bytes.Length < 4) { throw new ArgumentException("Sideview data has no header."); }
-        Header = bytes[0..4];
+        if (bytes.Length < HeaderSize) { throw new ArgumentException("Sideview data has no header."); }
+        Header = bytes[..HeaderSize];
         if (bytes.Length != Length) { throw new ArgumentException("Sideview data has bad length in header."); }
-        var bgMap = BackgroundMap;
-        // (bg maps in the overworld are never solid)
-        if (bgMap != 0 && this is SideviewEditable<PalaceObject>)
-        {
-            byte[] bgMapBytes = [];
-            switch (bgMap)
-            {
-                case 1: // from 0x1062f
-                    bgMapBytes = [
-                        0x1A, 0x60, 0x0F, 0x08, 0xD6, 0x08, 0xA2, 0x45,
-                        0x84, 0xC1, 0xD4, 0x0E, 0xD4, 0x08, 0xE3, 0x00,
-                        0xA8, 0x77, 0x94, 0x73, 0x50, 0x21, 0x30, 0x09,
-                        0xD2, 0x0C
-                    ];
-                    break;
-                case 2: // from 0x1210c
-                    bgMapBytes = [
-                        0x18, 0x60, 0x0E, 0x10, 0xE1, 0x00, 0xD0, 0x00,
-                        0x5F, 0x09, 0x70, 0x20, 0xD1, 0x0E, 0xE3, 0x00,
-                        0xD0, 0x00, 0xA2, 0x45, 0x81, 0xC1, 0xD7, 0x0F
-                    ];
-                    break;
-                case 3: // from 0x12173
-                    bgMapBytes = [
-                        0x18, 0x60, 0x00, 0x10, 0xDD, 0x0E, 0xDC, 0x00,
-                        0x6A, 0x02, 0xD1, 0x0E, 0x03, 0xF1, 0xB0, 0x71,
-                        0xF0, 0x50, 0x84, 0x05, 0xD1, 0x00, 0x60, 0x01
-                    ];
-                    break;
-                default:
-                    throw new NotImplementedException();
-            }
-            byte[] xSkip = [0xE0, 0]; // insert after bgmap to set x cursor back to 0
-            bytes = [(byte)(bytes[0] + bgMapBytes[0] - 2), .. bgMapBytes[1..], .. xSkip, .. bytes[4..]];
-            Header = bytes[0..4];
-            if (bytes.Length != Length) { throw new ArgumentException("Sideview background map has bad length in header."); }
-            BackgroundMap = 0;
-        }
-        Commands = new List<SideviewMapCommand<T>>();
-        int i = 4; // start after header
-        int xcursor = 0;
+    }
+
+    /// <summary>Reads the commands after any background map expansion.</summary>
+    protected void ReadCommands(byte[] bytes)
+    {
+        int i = HeaderSize;
+        int xCursor = 0;
         while (i < bytes.Length)
         {
-            byte[] objectBytes;
-            byte firstByte = bytes[i++];
-            if (i == bytes.Length) { throw new ArgumentException("Sideview data contains incomplete map command."); }
-            byte secondByte = bytes[i++];
-            int ypos = (firstByte & 0xF0) >> 4;
-            if (secondByte == 15 && ypos < 13) // 3 byte object found
-            {
-                if (i == bytes.Length) { throw new ArgumentException("Sideview data contains incomplete map command."); }
-                byte thirdByte = bytes[i++];
-                objectBytes = [firstByte, secondByte, thirdByte];
-            }
-            else
-            {
-                objectBytes = [firstByte, secondByte];
-            }
-            if (ypos == 14) // "x skip" command resets the cursor to the start of a page
-            {
-                xcursor = 16 * (firstByte & 0x0F);
-            }
-            else
-            {
-                xcursor += firstByte & 0x0F;
-            }
-            SideviewMapCommand<T> o = new(objectBytes);
-            o.AbsX = xcursor;
-            Commands.Add(o);
+            if (i + 2 > bytes.Length) { throw new ArgumentException("Sideview data contains incomplete map command."); }
+            int y = bytes[i] >> 4;
+            int length = SideviewMapCommand.IsCollectable(y, bytes[i + 1]) ? 3 : 2;
+            if (i + length > bytes.Length) { throw new ArgumentException("Sideview data contains incomplete map command."); }
+
+            var command = new TCommand { Bytes = bytes[i..(i + length)] };
+            // An "x skip" command resets the cursor to the start of a page.
+            xCursor = command.IsXSkip() ? 16 * command.RelX : xCursor + command.RelX;
+            command.AbsX = xCursor;
+            Commands.Add(command);
+            i += length;
         }
     }
 
@@ -148,33 +107,32 @@ public class SideviewEditable<T> where T : struct, Enum
         set { Header[3] = (byte)((Header[3] & 0b11111000) + (value & 0b00000111)); }
     }
 
-    public SideviewMapCommand<T>? Find(Predicate<SideviewMapCommand<T>> match)
+    public TCommand? Find(Predicate<TCommand> match)
     {
         return Commands.Find(match);
     }
 
-    public List<SideviewMapCommand<T>> FindAll(Predicate<SideviewMapCommand<T>> match)
+    public List<TCommand> FindAll(Predicate<TCommand> match)
     {
         return Commands.FindAll(match);
     }
 
-
-    public void Add(SideviewMapCommand<T> command)
+    public void Add(TCommand command)
     {
         Commands.Add(command);
     }
 
-    public void Add(SideviewMapCommand<T>[] commands)
+    public void Add(TCommand[] commands)
     {
         Commands.AddRange(commands);
     }
 
-    public void Remove(SideviewMapCommand<T> item)
+    public void Remove(TCommand item)
     {
         Commands.Remove(item);
     }
 
-    public void RemoveAll(Predicate<SideviewMapCommand<T>> match)
+    public void RemoveAll(Predicate<TCommand> match)
     {
         Commands.RemoveAll(match);
     }
@@ -193,21 +151,10 @@ public class SideviewEditable<T> where T : struct, Enum
     /// <returns>The final room side view bytes</returns>
     public byte[] Finalize()
     {
-        int i = 0;
         // remove "x skip" commands before sorting
         // they are easily re-created if needed
-        while (i < Commands.Count)
-        {
-            SideviewMapCommand<T> o = Commands[i];
-            if (o.Y == 0xE)
-            {
-                Commands.RemoveAt(i);
-            }
-            else
-            {
-                i++;
-            }
-        }
+        Commands.RemoveAll(command => command.IsXSkip());
+
         // map commands must be sorted left-to-right
         Commands.Sort((a, b) =>
             {
@@ -222,17 +169,17 @@ public class SideviewEditable<T> where T : struct, Enum
                     return aYOffset.CompareTo(bYOffset);
                 }
             });
-        i = 0;
+        int i = 0;
         int xCursor = 0;
         while (i < Commands.Count)
         {
-            SideviewMapCommand<T> o = Commands[i];
+            TCommand o = Commands[i];
             if (xCursor + o.RelX != o.AbsX)
             {
                 int xDiff = o.AbsX - xCursor;
                 if (xDiff > 15) // create new "x skip" command
                 {
-                    var xSkip = SideviewMapCommand<T>.CreateXSkip(o.AbsX / 16);
+                    var xSkip = SideviewMapCommand.CreateXSkip<TCommand>(o.AbsX / 16);
                     Commands.Insert(i, xSkip);
                     i++;
                     xDiff = o.AbsX & 0xF;
@@ -250,8 +197,90 @@ public class SideviewEditable<T> where T : struct, Enum
         return bytes;
     }
 
+    public String DebugString()
+    {
+        StringBuilder sb = new StringBuilder("");
+        var headerBytes = Convert.ToHexString(Header);
+        sb.AppendLine($"{headerBytes}       {"Floor",-26}{FloorHeader}");
+
+        foreach (var c in Commands)
+        {
+            sb.AppendLine(c.DebugString());
+        }
+        return sb.ToString();
+    }
+}
+
+/// <summary>
+/// Interprets sideview commands using the object set in <typeparamref name="T"/>
+/// for mirroring, building a solid grid and converting between object sets.
+/// Regular palace sideviews expand background maps by default.
+/// </summary>
+public class SideviewEditable<T> : SideviewEditableBase<SideviewMapCommand<T>> where T : struct, Enum
+{
+    /// <summary>
+    /// Create a SideViewEditable from an array of bytes for a side view.
+    /// </summary>
+    /// <param name="bytes"><see cref="Room.Room.SideView"/> goes here.</param>
+    public SideviewEditable(byte[] bytes) : this(bytes, expandBackgroundMap: true)
+    {
+    }
+
+    internal SideviewEditable(byte[] bytes, bool expandBackgroundMap) : base(bytes)
+    {
+        var bgMap = BackgroundMap;
+        // (bg maps in the overworld are never solid)
+        if (expandBackgroundMap && bgMap != 0 && this is SideviewEditable<PalaceObject>)
+        {
+            byte[] bgMapBytes = [];
+            switch (bgMap)
+            {
+                case 1: // from 0x1062f
+                    bgMapBytes = [
+                        0x1A, 0x60, 0x0F, 0x08, 0xD6, 0x08, 0xA2, 0x45,
+                        0x84, 0xC1, 0xD4, 0x0E, 0xD4, 0x08, 0xE3, 0x00,
+                        0xA8, 0x77, 0x94, 0x73, 0x50, 0x21, 0x30, 0x09,
+                        0xD2, 0x0C
+                    ];
+                    break;
+                case 2: // from 0x1210c
+                    bgMapBytes = [
+                        0x18, 0x60, 0x0E, 0x10, 0xE1, 0x00, 0xD0, 0x00,
+                        0x5F, 0x09, 0x70, 0x20, 0xD1, 0x0E, 0xE3, 0x00,
+                        0xD0, 0x00, 0xA2, 0x45, 0x81, 0xC1, 0xD7, 0x0F
+                    ];
+                    break;
+                case 3: // from 0x12173
+                    bgMapBytes = [
+                        0x18, 0x60, 0x00, 0x10, 0xDD, 0x0E, 0xDC, 0x00,
+                        0x6A, 0x02, 0xD1, 0x0E, 0x03, 0xF1, 0xB0, 0x71,
+                        0xF0, 0x50, 0x84, 0x05, 0xD1, 0x00, 0x60, 0x01
+                    ];
+                    break;
+                default:
+                    throw new NotImplementedException();
+            }
+            byte[] xSkip = [0xE0, 0]; // insert after bgmap to set x cursor back to 0
+            bytes = [(byte)(bytes[0] + bgMapBytes[0] - 2), .. bgMapBytes[1..], .. xSkip, .. bytes[HeaderSize..]];
+            Header = bytes[..HeaderSize];
+            if (bytes.Length != Length) { throw new ArgumentException("Sideview background map has bad length in header."); }
+            BackgroundMap = 0;
+        }
+        ReadCommands(bytes);
+    }
+
+    internal SideviewEditable<T> Copy()
+    {
+        var copy = (SideviewEditable<T>)MemberwiseClone();
+        copy.Header = (byte[])Header.Clone();
+        copy.Commands = Commands.Select(command => new SideviewMapCommand<T>(command.Bytes, command.AbsX)).ToList();
+        return copy;
+    }
+
     public void Mirror()
     {
+        int width = PageCount * 16;
+
         List<SideviewMapCommand<T>> floors = FindAll(o => o.IsNewFloor());
         if (floors.Count > 0)
         {
@@ -288,22 +317,8 @@ public class SideviewEditable<T> where T : struct, Enum
 
         foreach (var cmd in Commands)
         {
-            cmd.AbsX = 63 - cmd.AbsX - (cmd.Width - 1);
+            cmd.AbsX = width - 1 - cmd.AbsX - (cmd.Width - 1);
         }
-    }
-
-    public String DebugString()
-    {
-        StringBuilder sb = new StringBuilder("");
-        var headerBytes = Convert.ToHexString(Header);
-        var floor = SideviewMapCommand<T>.CreateNewFloor(0, FloorHeader);
-        sb.AppendLine($"{headerBytes}       {"Floor",-26}{FloorHeader}");
-
-        foreach (var c in Commands)
-        {
-            sb.AppendLine(c.DebugString());
-        }
-        return sb.ToString();
     }
 
     public bool[,] CreateSolidGrid()
@@ -325,30 +340,24 @@ public class SideviewEditable<T> where T : struct, Enum
                 result[x, y] = floor.IsFloorSolidAt(this, y);
             }
         }
+        // Lava replaces the bottom two rows in regular palaces and three in GP.
+        int lavaSurfaceY = typeof(T) == typeof(PalaceObject) ? 11 : 10;
         foreach (var cmd in Commands)
         {
-            if (cmd.IsSolid)
+            bool isLava = cmd.IsLava();
+            if (!cmd.IsSolid && !cmd.IsPit && !isLava)
             {
-                int endX = Math.Min(width, cmd.AbsX + cmd.Width);
-                int endY = Math.Min(height, cmd.Y + cmd.Height);
-                for (var x = cmd.AbsX; x < endX; x++)
-                {
-                    for (int y = cmd.Y; y < endY; y++)
-                    {
-                        result[x, y] = cmd.IsSolidAt(x, y);
-                    }
-                }
+                continue;
             }
-            else if (cmd.IsPit)
+
+            int endX = Math.Min(width, cmd.AbsX + cmd.Width);
+            int startY = isLava ? lavaSurfaceY : cmd.Y;
+            int endY = isLava ? height : Math.Min(height, cmd.Y + cmd.Height);
+            for (int x = cmd.AbsX; x < endX; x++)
             {
-                int endX = Math.Min(width, cmd.AbsX + cmd.Width);
-                int endY = Math.Min(height, cmd.Y + cmd.Height);
-                for (var x = cmd.AbsX; x < endX; x++)
+                for (int y = startY; y < endY; y++)
                 {
-                    for (int y = cmd.Y; y < endY; y++)
-                    {
-                        result[x, y] = false;
-                    }
+                    result[x, y] = cmd.IsSolidAt(x, y);
                 }
             }
         }
@@ -405,6 +414,13 @@ public class SideviewEditable<T> where T : struct, Enum
     }
 }
 
+/// <summary>Combines sideview solid grids and finds openings and positions with floor support.</summary>
+/// <remarks>
+/// A solid grid represents sideview terrain as room tiles indexed by <c>[x, y]</c>,
+/// with <c>true</c> marking a solid tile. Enemy placement uses the grid to check
+/// clearance and find positions above a floor. Room validation uses it to check
+/// openings at exits, elevator shafts, and drop zones.
+/// </remarks>
 public static class SolidGridHelper
 {
     public static bool[,] GridUnion(bool[,] gridA, bool[,] gridB)
@@ -442,8 +458,18 @@ public static class SolidGridHelper
     /// </summary>
     public static bool AreaIsOpen(bool[,] solidGrid, int x, int y, int w, int h)
     {
-        var xEnd = Math.Min(x + w, solidGrid.GetLength(0));
-        var yEnd = Math.Min(y + h, solidGrid.GetLength(1));
+        ArgumentOutOfRangeException.ThrowIfNegative(x);
+        ArgumentOutOfRangeException.ThrowIfNegative(y);
+        ArgumentOutOfRangeException.ThrowIfNegative(w);
+        ArgumentOutOfRangeException.ThrowIfNegative(h);
+
+        if (x > solidGrid.GetLength(0) - w || y > solidGrid.GetLength(1) - h)
+        {
+            return false;
+        }
+
+        int xEnd = x + w;
+        int yEnd = y + h;
         for (int i = x; i < xEnd; i++)
         {
             for (int j = y; j < yEnd; j++)
@@ -455,79 +481,35 @@ public static class SolidGridHelper
     }
 
     /// <summary>
-    /// Find the best floor y position that has a w x h opening. Optimally
-    /// such that y + h will end on top of the floor.
+    /// Find the top of a w x h opening with a solid tile directly below it.
+    /// Prefer the floor near y, then the lowest supported opening. Return 0 if none fits.
     /// </summary>
     public static int FindFloor(bool[,] solidGrid, int x, int y, int w, int h)
     {
-        Debug.Assert(y < 13);
-        Debug.Assert(solidGrid.GetLength(1) == 13);
+        int height = solidGrid.GetLength(1);
+        Debug.Assert(y >= 0 && y < height);
 
-        var xEnd = Math.Min(x + w, solidGrid.GetLength(0));
+        bool RowIsOpen(int row) => AreaIsOpen(solidGrid, x, row, w, 1);
 
-        bool RowIsOpen(int j)
+        bool HasSupportedOpening(int floorY) =>
+            floorY >= h && floorY < height && !RowIsOpen(floorY)
+            && AreaIsOpen(solidGrid, x, floorY - h, w, h);
+
+        int nearbyFloor = y;
+        while (nearbyFloor < height && RowIsOpen(nearbyFloor))
         {
-            for (int i = x; i < xEnd; i++)
-            {
-                if (solidGrid[i, j])
-                {
-                    return false;
-                }
-            }
-            return true;
+            nearbyFloor++;
+        }
+        if (HasSupportedOpening(nearbyFloor))
+        {
+            return nearbyFloor - h;
         }
 
-        // first try to find a floor close to the original position
-        int consecutiveOpens = 0;
-        int j;
-        // try scanning down
-        for (j = y; j < 13; j++)
+        for (int floorY = height - 1; floorY >= h; floorY--)
         {
-            if (RowIsOpen(j))
+            if (HasSupportedOpening(floorY))
             {
-                consecutiveOpens++;
-            }
-            else
-            {
-                break;
-            }
-        }
-        if (consecutiveOpens >= h)
-        {
-            return j - h;
-        }
-        // try moving up
-        for (j = y - 1; j >= 0; j--)
-        {
-            if (RowIsOpen(j))
-            {
-                consecutiveOpens++;
-                if (consecutiveOpens == h)
-                {
-                    return j;
-                }
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        // no luck, instead try to find the lowest floor possible
-        consecutiveOpens = 0;
-        for (j = 12; j >= 0; j--)
-        {
-            if (RowIsOpen(j))
-            {
-                consecutiveOpens++;
-                if (consecutiveOpens == h)
-                {
-                    return j;
-                }
-            }
-            else
-            {
-                consecutiveOpens = 0;
+                return floorY - h;
             }
         }
 

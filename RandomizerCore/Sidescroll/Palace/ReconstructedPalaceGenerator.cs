@@ -8,25 +8,49 @@ using System.Threading.Tasks;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+
+/// <summary>Builds a palace graph by matching room exits directly.</summary>
+/// <remarks>
+/// Selects the entrance, boss room, and any item or Thunderbird rooms first.
+/// It adds rooms from the room pool by matching horizontal exits, elevators,
+/// and drops to compatible openings. As it approaches the target room count,
+/// it connects remaining open exits between rooms already in the graph.
+/// Once the exits are connected, it shuffles their destinations and checks
+/// reachability and other palace requirements.
+/// </remarks>
 public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerator
 {
+
+    private const int MinimumReducedRoomCount = 40;
+    private const int AttemptsPerRoomReduction = 500;
+
+    internal static int GetCustomPoolAttemptLimit(int roomCount) =>
+        Palaces.CustomPoolAttemptLimit + Math.Max(0, roomCount - MinimumReducedRoomCount) * AttemptsPerRoomReduction;
 
     static int debug = 0;
     private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
     internal override async Task<Palace> GeneratePalace(RandomizerProperties props, RoomPool rooms, Random r, int roomCount, int palaceNumber, int attempt)
     {
-        if (roomCount > 40 && attempt > 500)
+        if (roomCount > MinimumReducedRoomCount && attempt > AttemptsPerRoomReduction)
         {
             // eventually try smaller palaces to avoid deadlock when
             // room pool + room count together create unconsolidatable palaces
-            roomCount = Math.Max(40, roomCount - (attempt / 500));
+            // (this is not strictly because of too few rooms, but that the
+            //  shapes of the rooms keep creating similar unsolvable graphs.)
+            roomCount = Math.Max(MinimumReducedRoomCount, roomCount - attempt / AttemptsPerRoomReduction);
         }
 
         int tries = 0;
 
         debug++;
         bool duplicateProtection = (props.NoDuplicateRooms || props.NoDuplicateRoomsBySideview) && AllowDuplicatePrevention(props, palaceNumber);
+        bool usesCustomPool = props.RoomPoolOption == RoomPoolOption.CUSTOM;
+        if (usesCustomPool && attempt == 0)
+        {
+            ValidateCustomRoomPool(rooms, props, roomCount, palaceNumber, duplicateProtection);
+        }
         // var palaceGroup = Util.AsPalaceGrouping(palaceNumber);
         Palace palace = new(palaceNumber, props.ShufflePalaceItems);
         do // while (tries >= PALACE_SHUFFLE_ATTEMPT_LIMIT);
@@ -45,15 +69,14 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
             //No longer a loop since the room pool can't (and would need to be) regenerated after each attempt.
             //Now we just fail and restart if we can't place enough rooms
             palace = new(palaceNumber, props.ShufflePalaceItems);
-            palace.Entrance = new(roomPool.Entrances[r.Next(roomPool.Entrances.Count)])
+            palace.Entrance = new(roomPool.Entrances.SampleByPriority(r)!)
             {
                 IsRoot = true,
                 // PalaceGroup = palaceGroup
             };
             palace.AllRooms.Add(palace.Entrance);
 
-            palace.BossRoom = new(roomPool.BossRooms[r.Next(roomPool.BossRooms.Count)]);
-            palace.BossRoom.NewEnemies = palace.BossRoom.Enemies;
+            palace.BossRoom = new(roomPool.BossRooms.SampleByPriority(r)!);
             // palace.BossRoom.PalaceGroup = palaceGroup;
             palace.AllRooms.Add(palace.BossRoom);
             palace.ItemRooms = [];
@@ -97,25 +120,27 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
                 //thunderbird?
                 if (!props.RemoveTbird)
                 {
-                    palace.TbirdRoom = new(roomPool.TbirdRooms[r.Next(roomPool.TbirdRooms.Count)]);
+                    palace.TbirdRoom = new(roomPool.TbirdRooms.SampleByPriority(r)!);
                     // palace.TbirdRoom.PalaceGroup = PalaceGrouping.PalaceGp;
                     palace.AllRooms.Add(palace.TbirdRoom);
                 }
             }
 
             //add rooms
+            HashSet<Room>? failedRooms = roomPool.NormalRooms.HasMixedPriorities() ? [] : null;
             roomPlacementFailures = 0;
             while (palace.AllRooms.Count < roomCount)
             {
-                if (roomPool.NormalRooms.Count == 0)
+                var candidate = roomPool.NormalRooms.SampleByPriority(r, failedRooms);
+                if (candidate == null)
                 {
                     //Room pool was exhausted. This is likely with this old structure. In theory we could refactor this
                     //to work better, but for now just restart.
                     palace.IsValid = false;
                     return palace;
                 }
-                int roomIndex = r.Next(roomPool.NormalRooms.Count);
-                Room roomToAdd = new(roomPool.NormalRooms[roomIndex]);
+                failedRooms?.Add(candidate);
+                Room roomToAdd = new(candidate);
 
                 // roomToAdd.PalaceGroup = palaceGroup;
                 bool added = !(roomToAdd.HasDrop && !roomPool.NormalRooms.Any(i => i.IsDropZone && i != roomToAdd));
@@ -125,13 +150,20 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
                     if (added && roomToAdd.LinkedRoomName != null)
                     {
                         Room linkedRoom = new(roomPool.LinkedRooms[roomToAdd.LinkedRoomName]);
+                        // Both segments must be placed before accepting a segmented room.
+                        // The primary has already modified the graph, so retry the palace if its companion cannot fit.
+                        if (!AddRoom(palace, linkedRoom, props.BlockersAnywhere))
+                        {
+                            palace.IsValid = false;
+                            return palace;
+                        }
                         linkedRoom.LinkedRoom = roomToAdd;
                         roomToAdd.LinkedRoom = linkedRoom;
-                        AddRoom(palace, linkedRoom, props.BlockersAnywhere);
                     }
                 }
                 if (added)
                 {
+                    failedRooms?.Clear();
                     if (duplicateProtection)
                     {
                         roomPool.RemoveDuplicates(props, roomToAdd);
@@ -147,17 +179,19 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
                         bool continueDropping = true;
                         int j = 0;
                         int dropPlacementFailures = 0;
+                        HashSet<Room>? failedDropZones = failedRooms == null ? null : [];
                         while (j < numDrops && continueDropping)
                         {
                             List<Room> possibleDropZones = roomPool.NormalRooms.Where(i => i.IsDropZone)
                                 .Union(palace.AllRooms.Where(i => i.IsDropZone && !palace.AllRooms.Any(j => j.Down == i))).ToList();
-                            if (possibleDropZones.Count == 0)
+                            Room? originalDropZoneRoom = possibleDropZones.SampleByPriority(r, failedDropZones);
+                            if (originalDropZoneRoom == null)
                             {
+                                if (possibleDropZones.Count > 0) { break; }
                                 logger.Debug("Exhausted all available drop zones");
                                 palace.IsValid = false;
                                 return palace;
                             }
-                            Room originalDropZoneRoom = possibleDropZones[r.Next(0, possibleDropZones.Count)];
 
                             if (palace.AllRooms.Contains(originalDropZoneRoom))
                             {
@@ -165,10 +199,12 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
                                 break;
                             }
 
+                            failedDropZones?.Add(originalDropZoneRoom);
                             Room dropZoneRoom = new(originalDropZoneRoom);
                             bool added2 = AddRoom(palace, dropZoneRoom, props.BlockersAnywhere);
                             if (added2)
                             {
+                                failedDropZones?.Clear();
                                 if (duplicateProtection)
                                 {
                                     roomPool.RemoveDuplicates(props, dropZoneRoom);
@@ -177,20 +213,22 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
                                 if (dropZoneRoom.LinkedRoomName != null)
                                 {
                                     Room linkedRoom = new(roomPool.LinkedRooms[dropZoneRoom.LinkedRoomName]);
-                                    if (AddRoom(palace, linkedRoom, props.BlockersAnywhere))
+                                    if (!AddRoom(palace, linkedRoom, props.BlockersAnywhere))
                                     {
-                                        linkedRoom.LinkedRoom = dropZoneRoom;
-                                        dropZoneRoom.LinkedRoom = linkedRoom;
-                                        //If the drop zone isn't a drop, but is linked to a room that is a drop, keep dropping from the linked room
-                                        if (!continueDropping && linkedRoom.HasDrop)
-                                        {
-                                            continueDropping = true;
-                                        }
+                                        palace.IsValid = false;
+                                        return palace;
+                                    }
+                                    linkedRoom.LinkedRoom = dropZoneRoom;
+                                    dropZoneRoom.LinkedRoom = linkedRoom;
+                                    //If the drop zone isn't a drop, but is linked to a room that is a drop, keep dropping from the linked room
+                                    if (!continueDropping && linkedRoom.HasDrop)
+                                    {
+                                        continueDropping = true;
                                     }
                                 }
                                 j++;
                             }
-                            else if (++dropPlacementFailures > DROP_PLACEMENT_FAILURE_LIMIT)
+                            else if (failedDropZones == null && ++dropPlacementFailures > DROP_PLACEMENT_FAILURE_LIMIT)
                             {
                                 logger.Trace("Drop placement failure limit exceeded.");
                                 break;
@@ -198,7 +236,7 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
                         }
                     }
                 }
-                else if (++roomPlacementFailures >= ROOM_PLACEMENT_FAILURE_LIMIT)
+                else if (failedRooms == null && ++roomPlacementFailures >= ROOM_PLACEMENT_FAILURE_LIMIT)
                 {
                     break;
                 }
@@ -207,7 +245,12 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
 
                 if (openRooms.Count >= roomCount - palace.AllRooms.Count) //consolidate
                 {
+                    int exitsBefore = failedRooms == null ? 0 : openRooms.Sum(room => room.CountOpenExits());
                     Consolidate(openRooms, props, palaceNumber);
+                    if (failedRooms != null && palace.AllRooms.Sum(room => room.CountOpenExits()) != exitsBefore)
+                    {
+                        failedRooms.Clear();
+                    }
                 }
             }
 
@@ -244,10 +287,48 @@ public class ReconstructedPalaceGenerator(CancellationToken ct) : PalaceGenerato
                  || palace.HasDisallowedDrop(props.BossRoomsExitToPalace[palace.Number - 1], props.PalaceDropStyle, r)
                 ) && (tries < ROOM_SHUFFLE_ATTEMPT_LIMIT)
             );
-        } while (tries >= ROOM_SHUFFLE_ATTEMPT_LIMIT);
+        } while (tries >= ROOM_SHUFFLE_ATTEMPT_LIMIT && !usesCustomPool);
         palace.Generations += tries;
-        palace.IsValid = true;
+        palace.IsValid = tries < ROOM_SHUFFLE_ATTEMPT_LIMIT;
         return palace;
+    }
+
+    private static void ValidateCustomRoomPool(RoomPool rooms, RandomizerProperties props, int roomCount,
+        int palaceNumber, bool duplicateProtection)
+    {
+        string palaceName = Palaces.PalaceName(palaceNumber);
+        bool hasThunderbird = palaceNumber == 7 && !props.RemoveTbird;
+        if (rooms.Entrances.Count == 0 || rooms.BossRooms.Count == 0 || (hasThunderbird && rooms.TbirdRooms.Count == 0))
+        {
+            string missingRole = rooms.Entrances.Count == 0 ? "an entrance" :
+                rooms.BossRooms.Count == 0 ? "a boss room" : "a Thunderbird room";
+            throw new UserFacingException("Custom Room Pool Issue", $"The custom room pool does not have {missingRole} for {palaceName}.");
+        }
+
+        if (!duplicateProtection && rooms.NormalRooms.Count > 0) { return; }
+
+        // Linked segments count towards palace size. Use an upper bound so a pool with
+        // enough candidates can still try different combinations.
+        int maxRooms = 2 + (hasThunderbird ? 1 : 0);
+        if (palaceNumber < 7)
+        {
+            int itemSlots = props.PalaceItemRoomCounts[palaceNumber - 1];
+            maxRooms += rooms.ItemRooms.Any(room => room.LinkedRoomName != null) ? itemSlots * 2 : itemSlots;
+        }
+
+        maxRooms += rooms.NormalRooms.GroupBy(room =>
+                props.NoDuplicateRoomsBySideview && !string.IsNullOrWhiteSpace(room.DuplicateGroup)
+                    ? (ByLayout: true, Key: room.DuplicateGroup)
+                    : (ByLayout: false, Key: room.Name))
+            .Sum(group => group.Any(room => room.LinkedRoomName != null) ? 2 : 1);
+
+        // Reconstructed generation can reduce its target to 40 rooms after repeated failures.
+        int minimumTarget = Math.Min(MinimumReducedRoomCount, roomCount);
+        if (maxRooms < minimumTarget)
+        {
+            throw Palaces.CustomPoolFailure("The custom room pool does not have enough rooms to generate the palaces. " +
+                $"{palaceName} needs at least {minimumTarget} rooms, and the pool can supply at most {maxRooms}.", props);
+        }
     }
 
     public bool AddRoom(Palace palace, Room room, bool blockersAnywhere)

@@ -6,6 +6,15 @@ using NLog;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+
+/// <summary>Base class for palace generators that place rooms on a coordinate grid.</summary>
+/// <remarks>
+/// Provides shared finalization for <see cref="SequentialPlacementCoordinatePalaceGenerator"/>
+/// and <see cref="ShapeFirstCoordinatePalaceGenerator"/>. It places any remaining
+/// special rooms by replacement, restores separate segments of linked rooms, and
+/// checks reachability.
+/// </remarks>
 public abstract class CoordinatePalaceGenerator : PalaceGenerator
 {
     private static readonly RoomExitType[] PRIORITY_ROOM_SHAPES = [RoomExitType.DROP_STUB, RoomExitType.DROP_T];
@@ -51,7 +60,7 @@ public abstract class CoordinatePalaceGenerator : PalaceGenerator
                 throw new Exception("No tbird rooms for generated palace");
             }
             List<Room> tbirdRoomCandidates = roomPool.TbirdRooms.ToList();
-            tbirdRoomCandidates.FisherYatesShuffle(r);
+            tbirdRoomCandidates = tbirdRoomCandidates.ShuffleByPriority(r);
 
             foreach (Room tbirdRoomCandidate in tbirdRoomCandidates)
             {
@@ -61,7 +70,7 @@ public abstract class CoordinatePalaceGenerator : PalaceGenerator
                 }
                 List<Room> tbirdRoomReplacementCandidates =
                     palace.AllRooms.Where(i => i.CategorizeExits() == tbirdRoomCandidate.CategorizeExits() && i.IsNormalRoom()).ToList();
-                tbirdRoomReplacementCandidates.FisherYatesShuffle(r);
+                tbirdRoomReplacementCandidates = tbirdRoomReplacementCandidates.ShuffleReplacementTargets(r);
                 foreach (Room tbirdRoomReplacementRoom in tbirdRoomReplacementCandidates)
                 {
                     Room? upRoom = palace.AllRooms.FirstOrDefault(
@@ -85,7 +94,7 @@ public abstract class CoordinatePalaceGenerator : PalaceGenerator
                 throw new Exception("No boss rooms for generated palace");
             }
             List<Room> bossRoomCandidates = roomPool.BossRooms.ToList();
-            bossRoomCandidates.FisherYatesShuffle(r);
+            bossRoomCandidates = bossRoomCandidates.ShuffleByPriority(r);
 
             foreach (Room bossRoomCandidate in bossRoomCandidates)
             {
@@ -101,7 +110,7 @@ public abstract class CoordinatePalaceGenerator : PalaceGenerator
                 List<Room> bossRoomReplacementCandidates =
                     palace.AllRooms.Where(i => i.CategorizeExits() == bossRoomExitType && i.IsNormalRoom()).ToList();
 
-                bossRoomReplacementCandidates.FisherYatesShuffle(r);
+                bossRoomReplacementCandidates = bossRoomReplacementCandidates.ShuffleReplacementTargets(r);
                 foreach (Room bossRoomReplacementRoom in bossRoomReplacementCandidates)
                 {
                     Room? upRoom = palace.AllRooms.FirstOrDefault(
@@ -138,7 +147,6 @@ public abstract class CoordinatePalaceGenerator : PalaceGenerator
         //was not a thing I felt like figuring out.
         //Maybe we use ShuffleRooms()?
         //So for now we suffer lesser performance (but still way better than Reconstructed so do we care?)
-        if (props.RequireTbird) { Debug.Assert(!props.RemoveTbird); }
         if (!AllReachable(props, palace)
             || (palace.Number == 7 && props.RequireTbird && !palace.RequiresThunderbird())
             || (palace.Number == 7 && !palace.IsBossRoomAtLeastMinDistance(props.DarkLinkMinDistance))
@@ -159,8 +167,9 @@ public abstract class CoordinatePalaceGenerator : PalaceGenerator
         //only the primary linked rooms
         foreach (Room primaryRoom in palace.AllRooms.Where(i => i.LinkedRoomName != null && i.Enabled && i.LinkedRoom == null))
         {
-            Room secondaryRoom = new(roomPool.LinkedRooms[primaryRoom.LinkedRoomName!]);
-            Room newPrimaryRoom = new(roomPool.LinkedRooms[primaryRoom.Name]);
+            // Use existing segments so we don't break mirrored rooms
+            Room secondaryRoom = new(primaryRoom.MergedSecondary ?? roomPool.LinkedRooms[primaryRoom.LinkedRoomName!]);
+            Room newPrimaryRoom = new(primaryRoom.MergedPrimary ?? roomPool.LinkedRooms[primaryRoom.Name]);
 
             newPrimaryRoom.coords = primaryRoom.coords;
             newPrimaryRoom.LinkedRoom = secondaryRoom;
@@ -253,7 +262,7 @@ public abstract class CoordinatePalaceGenerator : PalaceGenerator
             {
                 palace.BossRoom = newPrimaryRoom;
             }
-            if (primaryRoom.IsThunderBirdRoom)
+            if (primaryRoom.Boss == Boss.THUNDERBIRD)
             {
                 palace.TbirdRoom = newPrimaryRoom;
             }

@@ -5,8 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Desktop.Common;
 using Z2Randomizer.RandomizerCore;
-using Z2Randomizer.RandomizerCore.Sidescroll;
-using Z2Randomizer.RandomizerCore.Sidescroll.Palace;
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 
 namespace Z2Randomizer.Statistics;
 
@@ -39,18 +38,17 @@ class Statistics
         System.Random random = new();
         Hyrule.NewAssemblerFn createAsm = (opts, debug) => new DesktopJsEngine(opts, debug);
         var roomsJson = Util.ReadAllTextFromFile("PalaceRooms.json");
-        var customJson = config.UseCustomRooms ? Util.ReadAllTextFromFile("CustomRooms.json") : null;
-        var palaceRooms = new PalaceRooms(roomsJson, false);
+        var vanillaRomData = File.ReadAllBytes(VANILLA_ROM_PATH);
+        var palaceRooms = new PalaceRooms(roomsJson, false, new VanillaRoomData(vanillaRomData));
         logger.Info("Started statistics generation with limit: " + LIMIT);
         try
         {
             for (int i = 0; i < LIMIT; i++)
             {
-                var randomizer = new Hyrule(createAsm, palaceRooms);
+                var randomizer = new Hyrule(createAsm, palaceRooms, null);
                 int seed = random.Next(1000000000);
                 //int seed = 704113586;
                 config.Seed = seed.ToString();
-                var vanillaRomData = File.ReadAllBytes(VANILLA_ROM_PATH);
                 DateTime startTime = DateTime.Now;
                 logger.Info("Starting seed# " + i + " at: " + startTime);
                 CancellationTokenSource tokenSource = new CancellationTokenSource();

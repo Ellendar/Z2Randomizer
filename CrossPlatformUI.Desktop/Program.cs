@@ -1,20 +1,18 @@
 ﻿using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Avalonia;
 using Avalonia.Controls;
 using ReactiveUI.Avalonia;
-using Material.Styles.Themes;
-using Material.Styles.Themes.Base;
 using CrossPlatformUI.Services;
+using CrossPlatformUI.ViewModels;
 using Desktop.Common;
 using Z2Randomizer.RandomizerCore;
 
 namespace CrossPlatformUI.Desktop;
 
-[RequiresUnreferencedCode("ReactiveUI uses reflection")]
 public static class Program
 {
     // Initialization code. Don't use any Avalonia, third-party APIs or any
@@ -30,6 +28,15 @@ public static class Program
                 App.ServiceContainer.AddSingleton<Hyrule.NewAssemblerFn>((opts, debug) => new DesktopJsEngine(opts, debug));
                 App.ServiceContainer.AddSingleton<IFileSystemService>(x => App.FileSystemService!);
                 App.FileSystemService = new DesktopFileService();
+                App.ServiceContainer.AddSingleton<RomLoadedHandler>((main, file) =>
+                {
+                    if (string.IsNullOrEmpty(main.OutputFilePath))
+                    {
+                        main.OutputFilePath = new Uri(file.Path, ".").LocalPath;
+                    }
+
+                    return Task.CompletedTask;
+                });
                 // App.ServiceContainer.AddSingleton<IPersistenceService>(x => new LocalFilePersistenceService());
                 if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 {
@@ -62,7 +69,7 @@ public static class Program
                 if (Design.IsDesignMode)
                 {
                     // This can be before or after InitializeComponent.
-                    App.Current!.LocateMaterialTheme<MaterialTheme>().BaseTheme = BaseThemeMode.Dark;
+                    App.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
                 }
             })
             .UseReactiveUI(_ =>

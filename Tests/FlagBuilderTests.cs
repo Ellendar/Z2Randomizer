@@ -5,19 +5,6 @@ namespace Z2Randomizer.Tests;
 [TestClass]
 public class FlagBuilderTests
 {
-    /* Nullable int flags are no longer allowed (use Enums).
-    [TestMethod]
-    public void TestAppendNullableInt()
-    {
-        FlagBuilder flagBuilder = new FlagBuilder();
-        int? nullInt = null;
-        flagBuilder.Append(nullInt, 8);
-        Assert.AreEqual("h", flagBuilder.ToString());
-        flagBuilder.Append(nullInt, 8);
-        Assert.AreEqual("jA", flagBuilder.ToString());
-    }
-    */
-
     [TestMethod]
     public void TestAppendBool()
     {

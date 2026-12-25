@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 
 namespace Z2Randomizer.RandomizerCore.Sidescroll.Palace;
 
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
+
 public class TowerCoordinatePalaceGenerator : ShapeFirstCoordinatePalaceGenerator
 {
     private static readonly ItemRoomSelectionStrategy itemRoomSelectionStrategy = new RandomItemRoomSelectionStrategy();
@@ -31,9 +33,11 @@ public class TowerCoordinatePalaceGenerator : ShapeFirstCoordinatePalaceGenerato
     protected async override Task<Dictionary<Coord, RoomExitType>> GetPalaceShape(RandomizerProperties props, Palace palace, RoomPool roomPool, Random r, int roomCount)
     {
         Dictionary<Coord, RoomExitType> shape = [];
-        //Entrance is always up entrance(even if up entrances are not in the pool) 
+        // Towers need an up entrance and can use the bundled fallback if the pool has none.
         List<Room> entranceCandidates = roomPool.Entrances.Where(i => i.CategorizeExits() == RoomExitType.DEADEND_EXIT_UP).ToList();
-        Room entrance = new(entranceCandidates.Sample(r) ?? roomPool.DefaultUpEntrance)
+        var entranceTemplate = entranceCandidates.SampleByPriority(r) ?? roomPool.DefaultUpEntrance
+            ?? throw new UserFacingException("Incomplete Room Pool", "Tower needs an entrance with an up exit.");
+        Room entrance = new(entranceTemplate)
         {
             IsRoot = true,
         };
@@ -96,7 +100,9 @@ public class TowerCoordinatePalaceGenerator : ShapeFirstCoordinatePalaceGenerato
         shape.Add(new Coord(connectionX, lastLayerY + 1), RoomExitType.DEADEND_EXIT_DOWN);
 
         List<Room> bossRoomCandidates = roomPool.BossRooms.Where(i => i.CategorizeExits() == RoomExitType.DEADEND_EXIT_DOWN).ToList();
-        Room bossRoom = new(bossRoomCandidates.Sample(r) ?? roomPool.DefaultDownBossRoom);
+        var bossTemplate = bossRoomCandidates.SampleByPriority(r) ?? roomPool.DefaultDownBossRoom
+            ?? throw new UserFacingException("Incomplete Room Pool", "Tower needs a boss room with a down exit.");
+        Room bossRoom = new(bossTemplate);
         bossRoom.coords = new Coord(connectionX, lastLayerY + 1);
         palace.AllRooms.Add(bossRoom);
         palace.BossRoom = bossRoom;
@@ -400,5 +406,13 @@ public class TowerCoordinatePalaceGenerator : ShapeFirstCoordinatePalaceGenerato
     protected override ItemRoomSelectionStrategy GetItemRoomSelectionStrategy()
     {
         return itemRoomSelectionStrategy;
+    }
+
+    public override bool AllReachable(RandomizerProperties props, Palace palace)
+    {
+        return palace.AllReachable(
+            props,
+            allowMiniBossEnterGoingLeft: true,
+            allowFinalBossEnterGoingLeft: false); // palace can't continue anyway
     }
 }

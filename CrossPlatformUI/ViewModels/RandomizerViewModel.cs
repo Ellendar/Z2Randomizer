@@ -1,37 +1,47 @@
 ﻿using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.Json.Serialization;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Avalonia.Controls;
-using Avalonia.Media;
+using Avalonia.Styling;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using RUISG = ReactiveUI.SourceGenerators;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Disposables;
 using RxVoid = ReactiveUI.Primitives.RxVoid;
 using Z2Randomizer.RandomizerCore;
+using Z2Randomizer.RandomizerCore.Sidescroll.Room;
 using CrossPlatformUI.Presets;
 using CrossPlatformUI.Services;
 using CrossPlatformUI.ViewModels.Tabs;
 
 namespace CrossPlatformUI.ViewModels;
 
-[RequiresUnreferencedCode("ReactiveUI uses reflection")]
 public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, IActivatableViewModel
 {
     [JsonIgnore]
     public IObservable<bool> CanGenerateObservable { get; private set; }
 
-    [JsonIgnore]
-    public IObservable<IBrush> FlagInputUnderlineObservable { get; }
-
-    [JsonIgnore]
-    public IObservable<IBrush> HeaderBackgroundObservable { get; }
-
     [RUISG.Reactive]
     public partial bool FlagsValid { get; set; } = true;
+
+    [JsonIgnore]
+    [RUISG.Reactive]
+    public partial string RoomPoolText { get; private set; } = "";
+
+    [JsonIgnore]
+    [RUISG.Reactive]
+    public partial bool IsLoadingCustomRooms { get; private set; }
+
+    [JsonIgnore]
+    [RUISG.Reactive]
+    public partial bool CustomRoomsReady { get; private set; }
+
+    private CancellationTokenSource? customRoomRefresh;
+    private (string Rooms, string Spec, RoomDiagnostic[] Warnings)? acknowledgedWarnings;
 
     private static bool IsFlagStringValid(string flags) => FlagPasteParser.IsValidFlagString(flags);
 
@@ -49,20 +59,9 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
         }
     }
 
-    private string themeVariantName = "";
-    public string ThemeVariantName
-    {
-        get => themeVariantName;
-        set
-        {
-            if (themeVariantName != value)
-            {
-                themeVariantName = value;
-                this.RaisePropertyChanged();
-                ThemeHelper.SetTheme(value);
-            }
-        }
-    }
+    [RUISG.Reactive]
+    public partial string ThemeVariantName { get; set; } = "";
+
     [JsonIgnore]
     public string AppVersion
     {
@@ -85,6 +84,9 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
         Main = main;
         HostScreen = Main;
         PresetViewModel = new(Main);
+        SearchViewModel = new(Main);
+        SearchViewModel.SearchStarted += (_, _) => OpenSearch();
+        SearchViewModel.SearchEnded += OnSearchEnded;
         Activator = new ViewModelActivator();
 
         RerollSeed = ReactiveCommand.Create(() =>
@@ -113,40 +115,47 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
 
         ToggleTheme = ReactiveCommand.Create(() =>
         {
-            if (ThemeHelper.IsDark(ThemeVariantName))
-            {
-                ThemeVariantName = "Light";
-            }
-            else
-            {
-                ThemeVariantName = "Dark";
-            }
+            ThemeVariantName = App.Current?.ActualThemeVariant == ThemeVariant.Dark
+                ? nameof(ThemeVariant.Light)
+                : nameof(ThemeVariant.Dark);
         });
 
         var seedValidObservable = Main.WhenAnyValue(x => x.Config.Seed)
             .Select(seed => !string.IsNullOrWhiteSpace(seed))
             .DistinctUntilChanged();
 
+        var customMode = Main.WhenAnyValue(x => x.Config.RoomPoolOption)
+            .Select(option => option == RoomPoolOption.CUSTOM)
+            .DistinctUntilChanged();
+        var roomsReady = customMode.CombineLatest(this.WhenAnyValue(x => x.CustomRoomsReady),
+            (isCustom, ready) => !isCustom || ready);
+
         CanGenerateObservable = this.WhenAnyValue(vm => vm.FlagsValid).CombineLatest(
             seedValidObservable,
             Main.RomFileViewModel.HasRomDataObservable,
             Main.GenerateRomViewModel.WhenAnyValue(vm => vm.IsRunning),
             (flagsValid, seedValid, hasRom, isRunning) =>
-                flagsValid && seedValid && hasRom && !isRunning);
+                flagsValid && seedValid && hasRom && !isRunning)
+            .CombineLatest(roomsReady, (canGenerate, ready) => canGenerate && ready);
 
-        FlagInputUnderlineObservable = this.WhenAnyValue(x => x.ThemeVariantName)
-            .CombineLatest(this.WhenAnyValue(x => x.FlagsValid), (theme, valid) =>
-                ThemeHelper.GetFlagUnderlineBrush(theme, valid));
-
-        HeaderBackgroundObservable = this.WhenAnyValue(x => x.ThemeVariantName)
-            .CombineLatest(
-                Main.FlagsChanged.Select(_ => Main.Config.GenerateSpoiler).DistinctUntilChanged(),
-                (theme, alert) => ThemeHelper.GetFlagAlertBackgroundBrush(theme, alert));
-
-        Generate = ReactiveCommand.Create(() =>
+        Generate = ReactiveCommand.CreateFromTask(async () =>
         {
-            Main.GenerateRomDialogOpen = true;
+            if (Main.Config.RoomPoolOption != RoomPoolOption.CUSTOM)
+            {
+                Main.GenerateRomViewModel.Open(null);
+                return;
+            }
+
+            var snapshot = await RefreshRoomPool();
+            if (snapshot != null && Main.Config.RoomPoolOption == RoomPoolOption.CUSTOM)
+            {
+                Main.GenerateRomViewModel.Open(snapshot);
+            }
         }, CanGenerateObservable);
+
+        var canReload = Main.RomFileViewModel.HasRomDataObservable
+            .CombineLatest(this.WhenAnyValue(x => x.IsLoadingCustomRooms), (hasRom, loading) => hasRom && !loading);
+        ReloadRooms = ReactiveCommand.CreateFromTask(async () => { await RefreshRoomPool(reviewAgain: true); }, canReload);
 
         VisitDiscord = ReactiveCommand.CreateFromTask<Control>(async control =>
         {
@@ -166,7 +175,88 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
             }
         });
 
+        VisitThirdPartyNotices = ReactiveCommand.CreateFromTask<Control>(async control =>
+        {
+            var topLevel = TopLevel.GetTopLevel(control);
+            if (topLevel is not null)
+            {
+                await topLevel.Launcher.LaunchUriAsync(new Uri("https://github.com/Ellendar/Z2Randomizer/THIRD-PARTY-NOTICES.md"));
+            }
+        });
+
         this.WhenActivated(OnActivate);
+    }
+
+    private async Task<CustomRoomSnapshot?> RefreshRoomPool(bool reviewAgain = false)
+    {
+        customRoomRefresh?.Cancel();
+        Main.RoomDiagnostics.Dismiss();
+        CustomRoomsReady = false;
+        var rom = Main.RomFileViewModel.RomData;
+        var option = Main.Config.RoomPoolOption;
+        if (option != RoomPoolOption.CUSTOM || rom.Length == 0)
+        {
+            customRoomRefresh = null;
+            IsLoadingCustomRooms = false;
+            RoomPoolText = option switch
+            {
+                RoomPoolOption.USE_CHECKBOXES => "",
+                RoomPoolOption.CUSTOM => "Select a base ROM to load custom rooms.",
+                _ => RoomPoolConfigs.Get(option).Description,
+            };
+            return null;
+        }
+
+        using var refresh = new CancellationTokenSource();
+        customRoomRefresh = refresh;
+        IsLoadingCustomRooms = true;
+        RoomPoolText = "Loading custom rooms…";
+        try
+        {
+            var roomLoader = App.Current!.Services!.GetRequiredService<RoomLoaderService>();
+            var snapshot = await roomLoader.LoadCustomRooms(new VanillaRoomData(rom), refresh.Token);
+            refresh.Token.ThrowIfCancellationRequested();
+
+            var diagnostics = snapshot.Result.Diagnostics;
+            if (snapshot.Result.LoadedRoomsHash is not { } hash)
+            {
+                RoomPoolText = "Custom rooms could not be loaded.";
+                await Main.RoomDiagnostics.ShowAsync(diagnostics, allowContinue: false);
+                return null;
+            }
+
+            RoomPoolText = $"{snapshot.Spec.Description}\n\n(Hash: {hash})";
+            var warnings = diagnostics.ToArray();
+            bool accepted = true;
+            if (warnings.Length != 0 && (reviewAgain || acknowledgedWarnings is not { } previous ||
+                previous.Rooms != hash || previous.Spec != snapshot.Spec.Hash || !previous.Warnings.SequenceEqual(warnings)))
+            {
+                accepted = await Main.RoomDiagnostics.ShowAsync(warnings, allowContinue: true);
+                refresh.Token.ThrowIfCancellationRequested();
+                if (accepted) { acknowledgedWarnings = (hash, snapshot.Spec.Hash, warnings); }
+                else { acknowledgedWarnings = null; }
+            }
+            CustomRoomsReady = true;
+            return accepted ? snapshot : null;
+        }
+        catch (OperationCanceledException) when (refresh.IsCancellationRequested) { return null; }
+        catch (Exception exception)
+        {
+            if (refresh.IsCancellationRequested) { return null; }
+            NLog.LogManager.GetCurrentClassLogger().Error(exception, "Unable to load custom rooms.");
+            RoomPoolText = "Custom rooms could not be loaded.";
+            string message = exception is UserFacingException ? exception.Message : "Unable to read the room files. See the application log for details.";
+            await Main.RoomDiagnostics.ShowAsync([new("CustomRoomLoadFailed", RoomDiagnosticSeverity.Error, "", null, null, false, message)], allowContinue: false);
+            return null;
+        }
+        finally
+        {
+            if (ReferenceEquals(customRoomRefresh, refresh))
+            {
+                customRoomRefresh = null;
+                IsLoadingCustomRooms = false;
+            }
+        }
     }
 
     public static async Task<string?> SelectSaveFolder()
@@ -190,6 +280,11 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
         {
             Main.Config.DeserializeFlags(VanillaPreset.Preset.SerializeFlags());
         }
+
+        var roomInputs = Main.RomFileViewModel.RomDataObservable.CombineLatest(
+            Main.WhenAnyValue(x => x.Config.RoomPoolOption), (rom, option) => (rom, option)).DistinctUntilChanged();
+        SubscribeExtensions.Subscribe(roomInputs, inputs => { _ = RefreshRoomPool(); })
+            .DisposeWith(disposables);
 
         // flag updates from RandomizerConfiguration always overwrites our flag input
         SubscribeExtensions.Subscribe(Main.FlagsObservable, flags =>
@@ -224,7 +319,7 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
             .DisposeWith(disposables);
 
         SubscribeExtensions.Subscribe(
-            Main.Config.ObservableForProperty(x => x.Seed),
+            Main.Config.WhenAnyValue(x => x.Seed).Select(_ => RxVoid.Default),
             _ => this.RaisePropertyChanged(nameof(Seed)))
             .DisposeWith(disposables);
 
@@ -232,6 +327,50 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
         // this.ValidationRule(viewModel => viewModel.FlagsValid, this.WhenAnyValue(x => x.FlagsValid), "Invalid Flags");
 
         AddValidationRules(disposables);
+    }
+
+    /// <summary>
+    /// Opens the search results, remembering the tab the user came from.
+    /// </summary>
+    internal void OpenSearch()
+    {
+        if (SearchTabIndex < 0)
+        {
+            return;
+        }
+
+        if (CurrentTabIndex == SearchTabIndex)
+        {
+            return;
+        }
+
+        tabIndexBeforeSearch = CurrentTabIndex;
+        CurrentTabIndex = SearchTabIndex;
+    }
+
+    /// <summary>
+    /// The search box was emptied, so the tabs take over again.
+    /// </summary>
+    private void OnSearchEnded(object? sender, EventArgs e)
+    {
+        if (SearchTabIndex < 0)
+        {
+            return;
+        }
+
+        // The user moved on to another tab while searching; leave them there.
+        if (CurrentTabIndex != SearchTabIndex)
+        {
+            tabIndexBeforeSearch = -1;
+            return;
+        }
+
+        if (tabIndexBeforeSearch >= 0)
+        {
+            CurrentTabIndex = tabIndexBeforeSearch;
+        }
+
+        tabIndexBeforeSearch = -1;
     }
 
     private void AddValidationRules(MultipleDisposable disposables)
@@ -276,33 +415,40 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
             .DisposeWith(disposables);
 
         // If shuffle overworld items is off, turn off pbag cave item shuffle too
-        SubscribeExtensions.Subscribe(Main.Config.ObservableForProperty(x => x.ShuffleOverworldItems), x =>
+        SubscribeExtensions.Subscribe(
+            Main.Config.WhenAnyValue(x => x.ShuffleOverworldItems).Select(value => value == false),
+            disabled =>
         {
-            if (x.Value ?? true) return;
+            if (!disabled) return;
             Main.Config.IncludePBagCavesInItemShuffle = false;
         })
             .DisposeWith(disposables);
 
-        // If Palaces can't swap continents 
-        SubscribeExtensions.Subscribe(Main.Config.ObservableForProperty(x => x.ShuffleEncounters), x =>
+        SubscribeExtensions.Subscribe(
+            Main.Config.WhenAnyValue(x => x.ShuffleEncounters).Select(value => value == false),
+            disabled =>
         {
-            if (x.Value ?? true) return;
+            if (!disabled) return;
             Main.Config.IncludeLavaInEncounterShuffle = false;
             Main.Config.AllowUnsafePathEncounters = false;
         })
             .DisposeWith(disposables);
 
         // If shuffle palaces is off, then don't allow shuffling GP
-        SubscribeExtensions.Subscribe(Main.Config.ObservableForProperty(x => x.PalacesCanSwapContinents), x =>
+        SubscribeExtensions.Subscribe(
+            Main.Config.WhenAnyValue(x => x.PalacesCanSwapContinents).Select(value => value == false),
+            disabled =>
             {
-                if (x.Value ?? true) return;
+                if (!disabled)
+                    return;
                 Main.Config.ShuffleGP = false;
             })
             .DisposeWith(disposables);
 
-        SubscribeExtensions.Subscribe(Main.ObservableForProperty(x => x.ShuffleAllExpState), x =>
+        SubscribeExtensions.Subscribe(Main.WhenAnyValue(x => x.ShuffleAllExpState), x =>
         {
-            if (!x.Value) return;
+            if (!x)
+                return;
             Main.Config.ShuffleAttackExperience = true;
             Main.Config.ShuffleMagicExperience = true;
             Main.Config.ShuffleLifeExperience = true;
@@ -333,10 +479,52 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
     public MainViewModel Main { get; }
     public PresetsViewModel PresetViewModel { get; }
 
+    /// <summary>
+    /// Searches the flag controls by caption and shows the matches.
+    /// </summary>
+    [JsonIgnore]
+    public SearchViewModel SearchViewModel { get; }
+
+    private int searchTabIndex = -1;
+
+    /// <summary>
+    /// Where the "Search" tab sits in the view's tab strip. The view reports it
+    /// (the tabs are declared in XAML), so reordering them cannot desynchronize
+    /// this.
+    /// </summary>
+    [JsonIgnore]
+    public int SearchTabIndex
+    {
+        get => searchTabIndex;
+        set
+        {
+            if (searchTabIndex == value)
+            {
+                return;
+            }
+
+            searchTabIndex = value;
+
+            // A session that ended on the Search tab has no search to show, so
+            // the app does not come back to it.
+            if (value >= 0 &&
+                !SearchViewModel.HasQuery &&
+                CurrentTabIndex == value)
+            {
+                CurrentTabIndex = 0;
+            }
+        }
+    }
+
+    /// <summary>The tab the user was on before the search took over.</summary>
+    private int tabIndexBeforeSearch = -1;
+
     [JsonIgnore]
     public ReactiveCommand<RxVoid, RxVoid> RerollSeed { get; }
     [JsonIgnore]
     public ReactiveCommand<RxVoid, RxVoid> Generate { get; }
+    [JsonIgnore]
+    public ReactiveCommand<RxVoid, RxVoid> ReloadRooms { get; }
     [JsonIgnore]
     public ReactiveCommand<RxVoid, RxVoid> SaveFolder { get; }
     [JsonIgnore]
@@ -347,6 +535,9 @@ public partial class RandomizerViewModel : ReactiveObject, IRoutableViewModel, I
     public ReactiveCommand<Control, RxVoid> VisitDiscord { get; }
     [JsonIgnore]
     public ReactiveCommand<Control, RxVoid> VisitWiki { get; }
+
+    [JsonIgnore]
+    public ReactiveCommand<Control, RxVoid> VisitThirdPartyNotices { get; }
     [JsonIgnore]
     public ReactiveCommand<RxVoid, IRoutableViewModel> LoadRom { get; }
 

@@ -48,17 +48,37 @@ public class Town
         }
     }
 
-    //Determine what items you can get from this town with these reqireables from this entrance direction
+    /// <summary>
+    /// Returns a new list of collectables obtainable from the given entrance with the supplied
+    /// requirements, in traversal order with one entry per reachable item slot.
+    /// Using all in-logic requirements gives the same slot order used by <see cref="SetCollectables"/>.
+    /// </summary>
+    /// <param name="entranceDirection">The direction of entry (west or east).</param>
+    /// <param name="requireables">The requirements currently satisfied by the player.</param>
+    /// <param name="shufflableItemsOnly">Whether to exclude fixed slots.</param>
+    /// <exception cref="ArgumentException">The nonempty town was queried with an invalid entrance direction.</exception>
     public List<Collectable> GetGettableItems(Direction entranceDirection, IReadOnlySet<RequirementType> requireables, bool shufflableItemsOnly = false)
     {
+        return GetCollectableMaps(entranceDirection, requireables, shufflableItemsOnly)
+            .Select(map => map.Collectable!.Value).ToList();
+    }
+
+    // Keep the slot order and entrance scope identical for item queries and mutations.
+    private List<TownMap> GetCollectableMaps(Direction entranceDirection, IReadOnlySet<RequirementType> requireables, bool shufflableItemsOnly)
+    {
+        if (TownMaps.Count == 0)
+        {
+            return [];
+        }
+
         TownMap startMap = entranceDirection switch
         {
-            Direction.WEST => TownMaps.First(i => i.Left == null),
-            Direction.EAST => TownMaps.First(i => i.Right == null),
+            Direction.WEST => TownMaps.First(i => i.Left == null && !i.IsInternalLocation),
+            Direction.EAST => TownMaps.First(i => i.Right == null && !i.IsInternalLocation),
             _ => throw new ArgumentException("Invalid entrance direction. Towns can only enter from the west/east")
         };
 
-        List<Collectable> collectables = [];
+        List<TownMap> collectableMaps = [];
 
         List<TownMap> checkedMaps = [];
         List<TownMap> mapsToCheck = [startMap];
@@ -106,7 +126,7 @@ public class Town
                 }
                 if (currentMap.Collectable != null && (currentMap.CollectableIsShufflable || !shufflableItemsOnly))
                 {
-                    collectables.Add((Collectable)currentMap.Collectable!);
+                    collectableMaps.Add(currentMap);
                 }
             }
             checkedMaps.Add(currentMap);
@@ -114,7 +134,7 @@ public class Town
         }
         while (mapsToCheck.Count > 0);
 
-        return collectables;
+        return collectableMaps;
     }
 
     public bool CanBeTraversed(IReadOnlySet<RequirementType> requireables)
@@ -150,31 +170,70 @@ public class Town
         throw new ImpossibleException("Too many non-looping maps in town traversal check");
     }
 
-    public void SetCollectables(IEnumerable<Collectable> collectables, bool collectableOnly = false)
+    /// <summary>
+    /// Counts item slots reachable from the given entrance with all in-logic requirements.
+    /// Duplicate collectables count separately; maps without a collectable are not slots.
+    /// </summary>
+    /// <param name="entranceDirection">The direction of entry (west or east).</param>
+    /// <param name="shufflableOnly">Whether to count only shufflable slots.</param>
+    /// <exception cref="ArgumentException">The nonempty town was queried with an invalid entrance direction.</exception>
+    public int GetCollectableCount(Direction entranceDirection, bool shufflableOnly = false)
     {
-        List<TownMap> collectableMaps = TownMaps.Where(i => i.Collectable != null && (!collectableOnly || i.CollectableIsShufflable)).ToList();
-        Debug.Assert(collectables.Count() == collectableMaps.Count);
-        int i = 0;
-        foreach (Collectable collectable in collectables)
+        return GetCollectableMaps(entranceDirection, RequirementTypeExtensions.ALL, shufflableOnly).Count;
+    }
+
+    /// <summary>
+    /// Assigns one collectable to each eligible item slot reachable from the given entrance
+    /// with all in-logic requirements, in the same traversal order as <see cref="GetGettableItems"/>.
+    /// All input is enumerated and the count validated before any slots are changed.
+    /// An empty input is required when no slots are eligible.
+    /// </summary>
+    /// <param name="entranceDirection">The direction of entry (west or east).</param>
+    /// <param name="collectables">Exactly one collectable per eligible slot, in traversal order.</param>
+    /// <param name="shufflableOnly">Whether to restrict the write to shufflable slots.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="collectables"/> is null.</exception>
+    /// <exception cref="ArgumentException">The input count does not match the eligible slots,
+    /// or the entrance direction is invalid for a nonempty town.</exception>
+    public void SetCollectables(Direction entranceDirection, IEnumerable<Collectable> collectables, bool shufflableOnly = false)
+    {
+        ArgumentNullException.ThrowIfNull(collectables);
+        List<TownMap> collectableMaps = GetCollectableMaps(entranceDirection, RequirementTypeExtensions.ALL, shufflableOnly);
+        List<Collectable> items = [.. collectables];
+        if (items.Count != collectableMaps.Count)
         {
-            collectableMaps[i++].Collectable = collectable;
+            throw new ArgumentException($"Expected {collectableMaps.Count} town collectables, but received {items.Count}.", nameof(collectables));
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            collectableMaps[i].Collectable = items[i];
         }
     }
 
-    public bool ReplaceCollectable(Collectable toReplace, Collectable replacement, Random? r = null)
+    /// <summary>
+    /// Replaces exactly one matching collectable reachable from the given entrance with all in-logic
+    /// requirements. Chooses the first matching slot in traversal order, or a random match if an RNG is supplied.
+    /// </summary>
+    /// <param name="entranceDirection">The direction of entry (west or east).</param>
+    /// <param name="toReplace">The collectable to find.</param>
+    /// <param name="replacement">The collectable to assign.</param>
+    /// <param name="r">An optional RNG for choosing among matching slots.</param>
+    /// <param name="shufflableOnly">Whether to restrict the search to shufflable slots.</param>
+    /// <returns>True if a matching slot was found and assigned; false if none matched, without modifying any collectables.</returns>
+    /// <exception cref="ArgumentException">The nonempty town was queried with an invalid entrance direction.</exception>
+    public bool ReplaceCollectable(Direction entranceDirection, Collectable toReplace, Collectable replacement, Random? r = null, bool shufflableOnly = false)
     {
-        List<int> replacementIndexCandidates =
-            Enumerable.Range(0, TownMaps.Count)
-            .Where(i => TownMaps[i].Collectable == toReplace).ToList();
-        if (replacementIndexCandidates.Count == 0)
+        List<TownMap> replacementCandidates = GetCollectableMaps(entranceDirection, RequirementTypeExtensions.ALL, shufflableOnly)
+            .Where(map => map.Collectable == toReplace).ToList();
+        if (replacementCandidates.Count == 0)
         {
             return false;
         }
         if (r != null)
         {
-            replacementIndexCandidates.FisherYatesShuffle(r);
+            replacementCandidates.FisherYatesShuffle(r);
         }
-        TownMaps[replacementIndexCandidates[0]].Collectable = replacement;
+        replacementCandidates[0].Collectable = replacement;
         return true;
     }
 
@@ -208,6 +267,10 @@ public class Town
         return GetTownMap((int)map);
     }
 
+    /// <summary>
+    /// Returns whether any map in the town contains a shufflable collectable, without filtering
+    /// by entrance direction or access requirements.
+    /// </summary>
     public bool HasShufflableItems()
     {
         return TownMaps.Any(i => i.CollectableIsShufflable);

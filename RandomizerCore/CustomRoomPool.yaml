@@ -1,0 +1,36 @@
+# This is an example Custom Room Pool that you can replace with your own
+
+name: Custom Room Pool
+description: Basically Upstarts + A couple of new rooms added for testing
+
+groups:
+- name: VANILLA
+- name: V4_0
+- name: V5_0
+  condition:
+    not_style: ["Reconstructed"]
+- name: CUSTOM
+
+tags_exclude:
+- Expert
+
+rooms:
+- name: FDS P5 Passthrough Horsehead
+- name: P5 Dripper Entrance
+- name: Royal Pain Item Room
+- name: Outside Rebo Dropzone
+  priority: 1
+- name: Rebo Dropthrough Item Room Better
+  priority: 1
+- name: Intersecting Halves v2
+  priority: 1
+
+rooms_exclude:
+- aaron jam 4_4 P5_M47
+- roomJamGTM 8
+- triforceOfCourage M5
+- triforceOfCourage M18
+- triforceOfCourage M39
+- triforceOfCourage M51
+- wifey jump block room v1
+- winterSolstice M56

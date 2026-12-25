@@ -1,0 +1,2097 @@
+[
+  {
+    "name": "P1 Windowed Inverse T",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 Windowed Inverse T",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 4,
+    "group": "VANILLA",
+    "targetPalaceNumber": null,
+    "connections": "1011"
+  },
+  {
+    "name": "P1 Left Key Deadend",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 Left Key Deadend",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 3,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "0001"
+  },
+  {
+    "name": "P1 First Locked Door",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 First Locked Door",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 5,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "P1 First T Junction",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 First T Junction",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 6,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1101"
+  },
+  {
+    "name": "P1 Bubble Room",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 Bubble Room",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 10,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1010"
+  },
+  {
+    "name": "P1 Fairy Room",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 Fairy Room",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 7,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1110"
+  },
+  {
+    "name": "P1 Lava Bridge",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 Lava Bridge",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 9,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "P1 Breakable Blocks Stairs",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 Breakable Blocks Stairs",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 11,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0011"
+  },
+  {
+    "name": "P1 Dragon Head Over 2Tile Stairs",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 Dragon Head Over 2Tile Stairs",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 1,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0101"
+  },
+  {
+    "name": "Vanilla P1 M12",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 First Locked Door",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 12,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "P1 Right Deadend Key",
+    "author": "palace1vanilla",
+    "duplicateGroup": "P1 Right Deadend Key",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 2,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "1000"
+  },
+  {
+    "name": "Vanilla P2 M19",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 Fairy Room",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 19,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1110"
+  },
+  {
+    "name": "Vanilla P2 M18",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 First Locked Door",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 18,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P2 M24",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 Fairy Room",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 24,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1110"
+  },
+  {
+    "name": "Vanilla P2 M17",
+    "author": "palace2vanilla",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 17,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P2 M23",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 Left Key Deadend",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 23,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "0001"
+  },
+  {
+    "name": "Vanilla P2 M29",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 Breakable Blocks Stairs",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 29,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0011"
+  },
+  {
+    "name": "Vanilla P2 M16",
+    "author": "palace2vanilla",
+    "duplicateGroup": "Vanilla P2 M16",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 16,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P2 M30",
+    "author": "palace2vanilla",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 30,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "1000"
+  },
+  {
+    "name": "Vanilla P2 M15",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 Dragon Head Over 2Tile Stairs",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 15,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0101"
+  },
+  {
+    "name": "Vanilla P2 M22",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 Fairy Room",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 22,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1110",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["WEST"]},
+          {"from": ["WEST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "P2 Falling Block Room",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P2 Falling Block Room",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 21,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P2 M25",
+    "author": "palace2vanilla",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 25,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0011"
+  },
+  {
+    "name": "Vanilla P2 M26",
+    "author": "palace2vanilla",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 26,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "requirements": ["GLOVE"],
+    "marioRequirements": [
+      ["HAMMER", "GLOVE"],
+      ["TANOOKI", "GLOVE"]
+    ]
+  },
+  {
+    "name": "Vanilla P2 M27",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 First T Junction",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 27,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1101"
+  },
+  {
+    "name": "Vanilla P2 M31",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 Breakable Blocks Stairs",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 31,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0011"
+  },
+  {
+    "name": "Vanilla P2 M28",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 Right Deadend Key",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 28,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "1000"
+  },
+  {
+    "name": "Vanilla P2 M32",
+    "author": "palace2vanilla",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 32,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "requirements": ["JUMP", "FAIRY"]
+  },
+  {
+    "name": "Vanilla P2 M33",
+    "author": "palace2vanilla",
+    "duplicateGroup": "P1 First Locked Door",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 33,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "P3 First Room Platforms On Pillars",
+    "author": "palace3vanilla",
+    "duplicateGroup": "P3 First Room Platforms On Pillars",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 1,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0011"
+  },
+  {
+    "name": "P3 Items Buried In Breakable Block Hallway",
+    "author": "palace3vanilla",
+    "duplicateGroup": "P3 Items Buried In Breakable Block Hallway",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 2,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "P3 Floating 3x3 Bricks With Moas",
+    "author": "palace3vanilla",
+    "duplicateGroup": "P3 Floating 3x3 Bricks With Moas",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 3,
+    "group": "vanilla",
+    "tags": ["Easy"],
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P3 M4",
+    "author": "palace3vanilla",
+    "duplicateGroup": "P3 Items Buried In Breakable Block Hallway",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 4,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": [
+          ["GLOVE", "DOWNSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "P3 3Tile Breakable Block Jumps and Iron Knuckles",
+    "author": "palace3vanilla",
+    "duplicateGroup": "P3 3Tile Breakable Block Jumps and Iron Knuckles",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 5,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1101"
+  },
+  {
+    "name": "P3 Inverse T With Jar And Door On Same Page",
+    "author": "palace3vanilla",
+    "duplicateGroup": "P3 Inverse T With Jar And Door On Same Page",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 9,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1011",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["EAST"]},
+          {"from": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Vanilla P3 M6",
+    "author": "palace3vanilla",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 6,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "1000"
+  },
+  {
+    "name": "P3 T Glove And Jump For Key",
+    "author": "palace3vanilla",
+    "duplicateGroup": "P3 T Glove And Jump For Key",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 8,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1101"
+  },
+  {
+    "name": "P3 Walled-off Jumps Over Lava Room",
+    "author": "palace3vanilla",
+    "duplicateGroup": "P3 Walled-off Jumps Over Lava Room",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 10,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "requirements": ["GLOVE"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "P3 Dig Stairs In Breakable Blocks For Key",
+    "author": "palace3vanilla",
+    "duplicateGroup": "P3 Dig Stairs In Breakable Blocks For Key",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 7,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "0001",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": [
+          ["GLOVE", "DOWNSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "P3 First Room Platforms On Pillars2",
+    "author": "palace3vanilla",
+    "duplicateGroup": "P3 First Room Platforms On Pillars",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 12,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "0011"
+  },
+  {
+    "name": "P3 First Room Platforms On Pillars3",
+    "author": "palace3vanilla",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 13,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB"],
+      ["GLOVE", "UPSTAB"]
+    ],
+    "marioRequirements": [
+      ["HAMMER", "GLOVE"]
+    ]
+  },
+  {
+    "name": "Vanilla P4 M18",
+    "author": "palace4vanilla",
+    "duplicateGroup": "Vanilla P4 M18",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 18,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1011",
+    "suppressWarnings": ["MultipleExitElevators"]
+  },
+  {
+    "name": "Vanilla P4 M17",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P3 T Glove And Jump For Key",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 17,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1101",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": [
+          ["JUMP", "GLOVE", "UPSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Vanilla P4 M19",
+    "author": "palace4vanilla",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 19,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "1100"
+  },
+  {
+    "name": "Vanilla P4 M16",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P3 Dig Stairs In Breakable Blocks For Key",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 16,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd", "NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "0001",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": [
+          ["GLOVE", "DOWNSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Vanilla P4 M21",
+    "author": "palace4vanilla",
+    "duplicateGroup": "Vanilla P4 M18",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 21,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1011",
+    "suppressWarnings": ["MultipleExitElevators"]
+  },
+  {
+    "name": "Vanilla P4 M23",
+    "author": "palace4vanilla",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 23,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0111"
+  },
+  {
+    "name": "Vanilla P4 M20",
+    "author": "palace4vanilla",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 20,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0101"
+  },
+  {
+    "name": "P4 Right Deadend Key Over Lava and Fire Pillars",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P4 Right Deadend Key Over Lava and Fire Pillars",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 22,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "1000"
+  },
+  {
+    "name": "P4 Vertical Elevator With Generators",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P4 Vertical Elevator With Generators",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 29,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0110"
+  },
+  {
+    "name": "Vanilla P4 M24",
+    "author": "palace4vanilla",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 24,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1101",
+    "hasDrop": true,
+    "requirements": ["FAIRY"]
+  },
+  {
+    "name": "Vanilla P4 M26",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P3 First Room Platforms On Pillars",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 26,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "0011"
+  },
+  {
+    "name": "Vanilla P4 M33",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P3 Inverse T With Jar And Door On Same Page",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 33,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1011",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["EAST"]},
+          {"from": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "P4 Drop-through With Right Exit",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P4 Drop-through With Right Exit",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 30,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0101",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "Vanilla P4 M25",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P4 Right Deadend Key Over Lava and Fire Pillars",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 25,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "1000"
+  },
+  {
+    "name": "Vanilla P4 M27",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P3 Floating 3x3 Bricks With Moas",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 27,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P4 M32",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P3 Dig Stairs In Breakable Blocks For Key",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 32,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "0001",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": [
+          ["GLOVE", "DOWNSTAB"]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Vanilla P4 M34",
+    "author": "palace4vanilla",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 34,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "isDropZone": true
+  },
+  {
+    "name": "Vanilla P4 M35",
+    "author": "palace4vanilla",
+    "duplicateGroup": "P4 Right Deadend Key Over Lava and Fire Pillars",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 35,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "1000"
+  },
+  {
+    "name": "Vanilla P5 M36",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Breakable Blocks Stairs",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 36,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0011"
+  },
+  {
+    "name": "Eco key room",
+    "author": "palace5vanilla",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 37,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "requirements": ["FAIRY"]
+  },
+  {
+    "name": "Vanilla P5 M38",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Lava Bridge",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 38,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "P5 2Tile Breakable Blocks Separating Enemies",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P5 2Tile Breakable Blocks Separating Enemies",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 39,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1100"
+  },
+  {
+    "name": "P5 Windowed Inverse T",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Windowed Inverse T",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 44,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1011"
+  },
+  {
+    "name": "Vanilla P5 M43",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P2 Falling Block Room",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 43,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": ["JUMP"]
+      }
+    ]
+  },
+  {
+    "name": "Vanilla P5 M45",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Right Deadend Key",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 45,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "1000"
+  },
+  {
+    "name": "Vanilla P5 M42",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Dragon Head Over 2Tile Stairs",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 42,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0101"
+  },
+  {
+    "name": "Vanilla P5 M48",
+    "author": "palace5vanilla",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 48,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1011"
+  },
+  {
+    "name": "Vanilla P5 M47",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 First T Junction",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 47,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "1101"
+  },
+  {
+    "name": "Vanilla P5 M49",
+    "author": "palace5vanilla",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 49,
+    "group": "vanilla",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "P5 3-way With Waste-of-time P-bag",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P5 3-way With Waste-of-time P-bag",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 46,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd", "NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "0111"
+  },
+  {
+    "name": "Vanilla P5 M54",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P5 3-way With Waste-of-time P-bag",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 54,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd", "NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "0111",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": ["JUMP"]
+      }
+    ]
+  },
+  {
+    "name": "Segmented deadend/key room left side",
+    "author": "palace5vanilla",
+    "linkedRoomName": "Segmented deadend/key room right side",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 50,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "1000",
+    "requirements": [
+      {
+        "target": "KEY",
+        "requires": ["OUT_OF_LOGIC"]
+      }
+    ]
+  },
+  {
+    "name": "Segmented deadend/key room right side",
+    "author": "palace5vanilla",
+    "linkedRoomName": "Segmented deadend/key room left side",
+    "enabled": false,
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 50,
+    "group": "vanilla",
+    "connections": "0001"
+  },
+  {
+    "name": "Vanilla P5 M53",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Bubble Room",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 53,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "1010"
+  },
+  {
+    "name": "Vanilla P5 M40",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Dragon Head Over 2Tile Stairs",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 40,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0101"
+  },
+  {
+    "name": "Vanilla P5 M60",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Bubble Room",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 60,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1010"
+  },
+  {
+    "name": "Vanilla P5 M55",
+    "author": "palace5vanilla",
+    "duplicateGroup": "Vanilla P2 M16",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 55,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P5 M51",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P5 2Tile Breakable Blocks Separating Enemies",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 51,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1100"
+  },
+  {
+    "name": "Vanilla P5 M52",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Left Key Deadend",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 52,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "0001"
+  },
+  {
+    "name": "Vanilla P5 M59",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Left Key Deadend",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 59,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "connections": "0001"
+  },
+  {
+    "name": "Vanilla P5 M56",
+    "author": "palace5vanilla",
+    "duplicateGroup": "Vanilla P5 M56",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 56,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P5 M58",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Bubble Room",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 58,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1010"
+  },
+  {
+    "name": "Vanilla P5 M57",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 First T Junction",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 57,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1101"
+  },
+  {
+    "name": "Vanilla P5 M62",
+    "author": "palace5vanilla",
+    "duplicateGroup": "P1 Bubble Room",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 62,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1010"
+  },
+  {
+    "name": "Vanilla P6 M38",
+    "author": "palace6vanilla",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 38,
+    "group": "vanilla",
+    "tags": ["Expert", "NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "1110"
+  },
+  {
+    "name": "Vanilla P6 M37",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P3 Dig Stairs In Breakable Blocks For Key",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 37,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd", "NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "0001"
+  },
+  {
+    "name": "Vanilla P6 M39",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P3 First Room Platforms On Pillars",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 39,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0011"
+  },
+  {
+    "name": "Vanilla P6 M40",
+    "author": "palace6vanilla",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 40,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1101",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "P6 Drop-through With P-bag",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P6 Drop-through With P-bag",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 45,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "mirrorSideview": "17600F10DF00DB8074C3B4F994537BC3D300A80F0CD20F",
+    "connections": "0100",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "Vanilla P6 M41",
+    "author": "palace6vanilla",
+    "duplicateGroup": "Vanilla P6 M41",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 41,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "suppressWarnings": ["MultipleItemsOnPage"]
+  },
+  {
+    "name": "Vanilla P6 M48",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P4 Drop-through With Right Exit",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 48,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["EAST"]},
+          {"from": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Vanilla P6 M42",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P3 3Tile Breakable Block Jumps and Iron Knuckles",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 42,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "1101"
+  },
+  {
+    "name": "Vanilla P6 M55",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P6 Drop-through With P-bag",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 55,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "mirrorSideview": "17600F10DF00DB8074C3B4F994537BC3D300A80F0CD20F",
+    "connections": "0100",
+    "hasDrop": true,
+    "isDropZone": true
+  },
+  {
+    "name": "Vanilla P6 M49",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P3 Walled-off Jumps Over Lava Room",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 49,
+    "group": "vanilla",
+    "tags": [],
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "requirements": ["GLOVE"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "Vanilla P6 M46",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P3 First Room Platforms On Pillars",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 46,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0011"
+  },
+  {
+    "name": "Canadian Hole",
+    "author": "palace6vanilla",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 43,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": null,
+    "connections": "1101",
+    "hasDrop": true,
+    "requirements": ["GLOVE"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ]
+  },
+  {
+    "name": "Vanilla P6 M50",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P3 Floating 3x3 Bricks With Moas",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 50,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P6 M47",
+    "author": "palace6vanilla",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 47,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd", "NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "1000",
+    "isDropZone": true,
+    "requirements": ["GLOVE"],
+    "marioRequirements": [
+      ["GLOVE", "HAMMER"],
+      ["GLOVE", "TANOOKI"]
+    ],
+    "suppressWarnings": ["DropZoneNoRespawnPoint"]
+  },
+  {
+    "name": "Vanilla P6 M51",
+    "author": "palace6vanilla",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 51,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "requirements": ["FAIRY"]
+  },
+  {
+    "name": "Vanilla P6 M52",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P3 T Glove And Jump For Key",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 52,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1101"
+  },
+  {
+    "name": "Vanilla P6 M56",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P4 Vertical Elevator With Generators",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 56,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0110"
+  },
+  {
+    "name": "Passthrough Rebo Room",
+    "author": "palace6vanilla",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 53,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001",
+    "boss": "REBONACK"
+  },
+  {
+    "name": "Vanilla P6 M60",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P3 Inverse T With Jar And Door On Same Page",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 60,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1011",
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["KEY"],
+        "routes": [
+          {"to": ["EAST"]},
+          {"from": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Vanilla P6 M54",
+    "author": "palace6vanilla",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 54,
+    "group": "vanilla",
+    "tags": ["NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "1100",
+    "hasDrop": true
+  },
+  {
+    "name": "Vanilla P6 M59",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P3 Dig Stairs In Breakable Blocks For Key",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 59,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd", "NoKeyTransform"],
+    "targetPalaceNumber": null,
+    "connections": "0001"
+  },
+  {
+    "name": "Vanilla P6 M61",
+    "author": "palace6vanilla",
+    "duplicateGroup": "P3 Floating 3x3 Bricks With Moas",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 61,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P6 M57",
+    "author": "palace6vanilla",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 57,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0101",
+    "hasDrop": true,
+    "isDropZone": true,
+    "requirements": [
+      {
+        "target": "EXIT",
+        "requires": ["FAIRY"],
+        "routes": [
+          {"to": ["EAST"]}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Vanilla P6 M62",
+    "author": "palace6vanilla",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 62,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": null,
+    "enemies": "0D1E0E71467086118E72C62C0C",
+    "connections": "1000",
+    "isDropZone": true
+  },
+  {
+    "name": "GP Inverse T",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Inverse T",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 2,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1011"
+  },
+  {
+    "name": "GP Breakable Block Stairs And False Floor",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Breakable Block Stairs And False Floor",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 1,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "0101"
+  },
+  {
+    "name": "P7 Bridge 3",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Beer Bridge",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 3,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P7 M6",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Inverse T",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 6,
+    "group": "vanilla",
+    "tags": ["Easy"],
+    "targetPalaceNumber": 7,
+    "connections": "1011"
+  },
+  {
+    "name": "GP Scattered Breakable Blocks Deadend",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Scattered Breakable Blocks Deadend",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 4,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "connections": "1000"
+  },
+  {
+    "name": "Vanilla P7 M5",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Breakable Block Stairs And False Floor",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 5,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "0101"
+  },
+  {
+    "name": "Beer Bridge",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Beer Bridge",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 7,
+    "group": "vanilla",
+    "tags": ["Easy"],
+    "targetPalaceNumber": 7,
+    "connections": "1001"
+  },
+  {
+    "name": "Waffle Room",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Waffle Room",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 9,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "Fokka Statue Above Elevator",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Fokka Statue Above Elevator",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 8,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1100"
+  },
+  {
+    "name": "Vanilla P7 M10",
+    "author": "palace7vanilla",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 10,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1101",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "Vanilla P7 M12",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Waffle Room",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 12,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "Vanilla P7 M15",
+    "author": "palace7vanilla",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 15,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1010",
+    "requirements": ["FAIRY"]
+  },
+  {
+    "name": "Vanilla P7 M11",
+    "author": "palace7vanilla",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 11,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "1100",
+    "hasDrop": true,
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "GP Downstab Room",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Downstab Room",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 13,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1100",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "Vanilla P7 M14",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Breakable Block Stairs And False Floor",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 14,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "0101"
+  },
+  {
+    "name": "Vanilla P7 M36",
+    "author": "palace7vanilla",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 36,
+    "group": "vanilla",
+    "tags": ["Easy"],
+    "targetPalaceNumber": 7,
+    "connections": "1001",
+    "isDropZone": true
+  },
+  {
+    "name": "GP Elevator With Hidden Wall",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Elevator With Hidden Wall",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 16,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "0110"
+  },
+  {
+    "name": "Vanilla P7 M17",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Elevator With Hidden Wall",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 17,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "0110"
+  },
+  {
+    "name": "Vanilla P7 M35",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Waffle Room",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 35,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "P7 Bridge 37",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Beer Bridge",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 37,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P7 M18",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Elevator With Hidden Wall",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 18,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "0110"
+  },
+  {
+    "name": "GP Hallway With Curtains",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Hallway With Curtains",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 19,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0011"
+  },
+  {
+    "name": "Vanilla P7 M24",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Elevator With Hidden Wall",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 24,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "0110"
+  },
+  {
+    "name": "P7 Bridge 38",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Beer Bridge",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 38,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1001"
+  },
+  {
+    "name": "Vanilla P7 M22",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Inverse T",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 22,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1011"
+  },
+  {
+    "name": "Vanilla P7 M20",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Fokka Statue Above Elevator",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 20,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1100"
+  },
+  {
+    "name": "Another Crumble Bridge Over Lava Room in GP",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Another Crumble Bridge Over Lava Room in GP",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 39,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1100"
+  },
+  {
+    "name": "Vanilla P7 M21",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Breakable Block Stairs And False Floor",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 21,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "0101"
+  },
+  {
+    "name": "Vanilla P7 M23",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Fokka Statue Above Elevator",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 23,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1100"
+  },
+  {
+    "name": "Vanilla P7 M43",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Waffle Room",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 43,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "Vanilla P7 M25",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Waffle Room",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 25,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "Vanilla P7 M27",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Waffle Room",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 27,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0011",
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "Vanilla P7 M44",
+    "author": "palace7vanilla",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 44,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1001",
+    "requirements": ["FAIRY"]
+  },
+  {
+    "name": "Vanilla P7 M26",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Another Crumble Bridge Over Lava Room in GP",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 26,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1100"
+  },
+  {
+    "name": "Vanilla P7 M28",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Another Crumble Bridge Over Lava Room in GP",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 28,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1100"
+  },
+  {
+    "name": "L7 Bottom Side",
+    "author": "palace7vanilla",
+    "linkedRoomName": "L7 Top Side",
+    "enabled": false,
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 45,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "connections": "0101",
+    "hasDrop": true,
+    "requirements": ["GLOVE"]
+  },
+  {
+    "name": "L7 Top Side",
+    "author": "palace7vanilla",
+    "linkedRoomName": "L7 Bottom Side",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 45,
+    "group": "vanilla",
+    "tags": [],
+    "targetPalaceNumber": 7,
+    "connections": "1000",
+    "isDropZone": true,
+    "suppressWarnings": ["DropTilesInNonDropRoom", "WalkthroughWall"]
+  },
+  {
+    "name": "Vanilla P7 M29",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Hallway With Curtains",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 29,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0011"
+  },
+  {
+    "name": "Vanilla P7 M31",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Hallway With Curtains",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 31,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0011"
+  },
+  {
+    "name": "GP Drop Zone T-blocks That Might Have Red Jars",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Drop Zone T-blocks That Might Have Red Jars",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 48,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0001",
+    "isDropZone": true
+  },
+  {
+    "name": "Vanilla P7 M46",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Inverse T",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 46,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1011"
+  },
+  {
+    "name": "Vanilla P7 M30",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Another Crumble Bridge Over Lava Room in GP",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 30,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1100"
+  },
+  {
+    "name": "Vanilla P7 M32",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Downstab Room",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 32,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1100",
+    "requirements": [
+      ["GLOVE", "DOWNSTAB", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "Vanilla P7 M49",
+    "author": "palace7vanilla",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 49,
+    "group": "vanilla",
+    "tags": [],
+    "targetPalaceNumber": 7,
+    "connections": "1101",
+    "hasDrop": true
+  },
+  {
+    "name": "Vanilla P7 M42",
+    "author": "palace7vanilla",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 42,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1110"
+  },
+  {
+    "name": "Vanilla P7 M47",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Scattered Breakable Blocks Deadend",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 47,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "connections": "1000"
+  },
+  {
+    "name": "Vanilla P7 M33",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Elevator With Hidden Wall",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 33,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "0110"
+  },
+  {
+    "name": "Vanilla P7 M34",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Elevator With Hidden Wall",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 34,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "0110"
+  },
+  {
+    "name": "Vanilla P7 M52",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Drop Zone T-blocks That Might Have Red Jars",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 52,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0001",
+    "isDropZone": true
+  },
+  {
+    "name": "P7 Bridge 50",
+    "author": "palace7vanilla",
+    "duplicateGroup": "Beer Bridge",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 50,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1001"
+  },
+  {
+    "name": "GP segmented drop/1up room left side",
+    "author": "palace7vanilla",
+    "linkedRoomName": "GP segmented drop/1up room right side",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 41,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "targetPalaceNumber": 7,
+    "connections": "1100",
+    "hasDrop": true,
+    "requirements": [
+      ["GLOVE", "UPSTAB"]
+    ]
+  },
+  {
+    "name": "GP segmented drop/1up room right side",
+    "author": "palace7vanilla",
+    "linkedRoomName": "GP segmented drop/1up room left side",
+    "enabled": false,
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 41,
+    "group": "vanilla",
+    "tags": ["WalkthroughWall"],
+    "connections": "0001",
+    "suppressWarnings": ["DropTilesInNonDropRoom"]
+  },
+  {
+    "name": "Vanilla P7 M40",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Hallway With Curtains",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 40,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0011"
+  },
+  {
+    "name": "Vanilla P7 M51",
+    "author": "palace7vanilla",
+    "duplicateGroup": "GP Scattered Breakable Blocks Deadend",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 51,
+    "group": "vanilla",
+    "tags": ["LongDeadEnd"],
+    "targetPalaceNumber": 7,
+    "connections": "1000"
+  },
+  {
+    "name": "Vanilla P1 Entrance",
+    "author": "entrances",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 0,
+    "group": "vanilla",
+    "targetPalaceNumber": 1,
+    "connections": "0100",
+    "isEntrance": true
+  },
+  {
+    "name": "Vanilla P2 Entrance",
+    "author": "entrances",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 14,
+    "group": "vanilla",
+    "targetPalaceNumber": 2,
+    "connections": "0100",
+    "isEntrance": true
+  },
+  {
+    "name": "Vanilla P3 Entrance",
+    "author": "entrances",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 0,
+    "group": "vanilla",
+    "targetPalaceNumber": 3,
+    "connections": "0100",
+    "isEntrance": true
+  },
+  {
+    "name": "Vanilla P4 Entrance",
+    "author": "entrances",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 15,
+    "group": "vanilla",
+    "targetPalaceNumber": 4,
+    "connections": "0100",
+    "isEntrance": true
+  },
+  {
+    "name": "Vanilla P5 Entrance",
+    "author": "entrances",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 35,
+    "group": "vanilla",
+    "targetPalaceNumber": 5,
+    "connections": "0100",
+    "isEntrance": true
+  },
+  {
+    "name": "Vanilla P6 Entrance",
+    "author": "entrances",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 36,
+    "group": "vanilla",
+    "targetPalaceNumber": 6,
+    "connections": "0100",
+    "isEntrance": true
+  },
+  {
+    "name": "Vanilla GP Entrance",
+    "author": "entrances",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 0,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "0100",
+    "isEntrance": true
+  },
+  {
+    "name": "itemRooms M8",
+    "author": "itemRooms",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 8,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0001",
+    "hasItem": true
+  },
+  {
+    "name": "itemRooms M20",
+    "author": "itemRooms",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 20,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0001",
+    "hasItem": true
+  },
+  {
+    "name": "itemRooms M11",
+    "author": "itemRooms",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 11,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1000",
+    "hasItem": true
+  },
+  {
+    "name": "itemRooms M31",
+    "author": "itemRooms",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 31,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1000",
+    "hasItem": true
+  },
+  {
+    "name": "itemRooms M61",
+    "author": "itemRooms",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 61,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "0001",
+    "hasItem": true
+  },
+  {
+    "name": "Vanilla P6 Rebo Item Room",
+    "author": "itemRooms",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 44,
+    "group": "vanilla",
+    "targetPalaceNumber": null,
+    "connections": "1000",
+    "hasItem": true,
+    "boss": "REBONACK"
+  },
+  {
+    "name": "Vanilla Horsehead Room",
+    "author": "bossrooms",
+    "vanillaPalaceNumber": 1,
+    "vanillaMap": 13,
+    "group": "vanilla",
+    "targetPalaceNumber": 1,
+    "sideview": "20600E08E100D008208F23C829C8D40E8405E300D008A34992454103D80E9009",
+    "connections": "1000",
+    "isBossRoom": true,
+    "boss": "HORSEHEAD"
+  },
+  {
+    "name": "Vanilla Helmethead Room",
+    "author": "bossrooms",
+    "vanillaPalaceNumber": 2,
+    "vanillaMap": 34,
+    "group": "vanilla",
+    "targetPalaceNumber": 2,
+    "sideview": "20600E08E100D008208F23C829C8D40E8405E300D008A34992454103D80E9009",
+    "connections": "1000",
+    "isBossRoom": true,
+    "boss": "HELMETHEAD"
+  },
+  {
+    "name": "Vanilla Rebo Room",
+    "author": "bossrooms",
+    "vanillaPalaceNumber": 3,
+    "vanillaMap": 14,
+    "group": "vanilla",
+    "targetPalaceNumber": 3,
+    "sideview": "20600E08E100D008208F23C829C8D40E8405E300D008A34992454103D80E9009",
+    "connections": "1000",
+    "isBossRoom": true,
+    "boss": "REBONACK"
+  },
+  {
+    "name": "Vanilla Carock Room",
+    "author": "bossrooms",
+    "vanillaPalaceNumber": 4,
+    "vanillaMap": 28,
+    "group": "vanilla",
+    "targetPalaceNumber": 4,
+    "sideview": "20600E08E100D008208F23C829C8D40E8405E300D008A34992454103D80E9009",
+    "connections": "1000",
+    "isBossRoom": true,
+    "boss": "CAROCK"
+  },
+  {
+    "name": "Vanilla Gooma Room",
+    "author": "bossrooms",
+    "vanillaPalaceNumber": 5,
+    "vanillaMap": 41,
+    "group": "vanilla",
+    "targetPalaceNumber": 5,
+    "sideview": "20600E08E100D008208F23C829C8D40E8405E300D008A34992454103D80E9009",
+    "connections": "1000",
+    "isBossRoom": true,
+    "boss": "GOOMA"
+  },
+  {
+    "name": "Vanilla Barba Room",
+    "author": "bossrooms",
+    "vanillaPalaceNumber": 6,
+    "vanillaMap": 58,
+    "group": "vanilla",
+    "targetPalaceNumber": 6,
+    "sideview": "28600E08DD0CA220D108208FF012A322F311A222F312A321D20E8405DC08A34992454103D80E9009",
+    "connections": "1000",
+    "isBossRoom": true,
+    "boss": "BARBA"
+  },
+  {
+    "name": "Vanilla Dark Link Room",
+    "author": "bossrooms",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 54,
+    "group": "vanilla",
+    "targetPalaceNumber": 7,
+    "connections": "1000",
+    "isBossRoom": true,
+    "boss": "DARK_LINK"
+  },
+  {
+    "name": "thunderbird 1",
+    "author": "thunderbird",
+    "duplicateGroup": "tbirdRooms 1",
+    "vanillaPalaceNumber": 7,
+    "vanillaMap": 53,
+    "group": "VANILLA",
+    "targetPalaceNumber": 7,
+    "connections": "1001",
+    "boss": "THUNDERBIRD"
+  }
+]

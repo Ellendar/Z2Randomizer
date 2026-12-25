@@ -1,10 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="clr-namespace:CrossPlatformUI"
              xmlns:vmt="clr-namespace:CrossPlatformUI.ViewModels.Tabs"
              xmlns:behaviors="clr-namespace:CrossPlatformUI.Behaviors"
-             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
+             Design.Width="{x:Static ui:MainWindowSize.TabPreviewWidth}"
+             Design.Height="{x:Static ui:MainWindowSize.TabPreviewHeight}"
              x:Class="CrossPlatformUI.Views.Tabs.PresetsView"
              x:DataType="vmt:PresetsViewModel">
     <UserControl.Styles>
@@ -25,13 +25,13 @@
     </UserControl.Styles>
     <Grid ColumnDefinitions="3*,5*" Margin="4">
         <Grid Grid.Column="0" RowDefinitions="*,Auto">
-            <ListBox Grid.Row="0"
+            <ListBox Name="PresetList" Grid.Row="0"
                      ItemsSource="{Binding Presets}"
                      SelectedItem="{Binding SelectedPreset}">
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vmt:PresetItem">
                     <Grid>
-                        <TextBlock Text="{Binding Name}" IsVisible="{Binding IsCustom}" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                        <TextBlock Text="{Binding Name}" IsVisible="{Binding IsCustom}" Foreground="{DynamicResource Z2PrimaryBrush}"/>
                         <TextBlock Text="{Binding Name}" IsVisible="{Binding !IsCustom}"/>
                     </Grid>
                     </DataTemplate>
@@ -43,29 +43,31 @@
         </Grid>
 
         <Grid Grid.Column="1" Margin="16 0 0 0" RowDefinitions="Auto,Auto,Auto,*">
-            <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="18" FontWeight="Bold"/>
+            <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="{DynamicResource Z2PresetHeadingFontSize}" FontWeight="{DynamicResource Z2PresetHeadingFontWeight}"/>
 
             <TextBlock Grid.Row="1" Text="{Binding Description}"
                        TextWrapping="Wrap"
                        IsVisible="{Binding HasDescription}"/>
 
-            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0 8 0 16">
+            <StackPanel x:Name="PresetButtons" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0 8 0 16">
                 <Button Content="Load Preset" Command="{Binding LoadPreset}"/>
                 <Button Content="Update Preset" Command="{Binding UpdatePreset}"/>
                 <Button Content="Remove Preset" Command="{Binding RemovePreset}"/>
             </StackPanel>
 
             <Expander Grid.Row="3"
+                      Theme="{StaticResource Z2DiffExpander}"
                       Classes="DiffExpander"
-                      VerticalAlignment="Top"
+                      MinWidth="{Binding #PresetButtons.Bounds.Width}"
+                      HorizontalAlignment="Left" VerticalAlignment="Top"
                       IsVisible="{Binding HasDiff}"
                       IsExpanded="{Binding IsDiffExpanded, Mode=TwoWay}"
                       Header="Compare To Current Flags">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0 0">
-                    <ItemsControl ItemsSource="{Binding DiffRows}">
+                <ScrollViewer Theme="{StaticResource Z2ComboBoxScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0 0">
+                    <ItemsControl Theme="{StaticResource Z2DiffItems}" ItemsSource="{Binding DiffRows}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vmt:PresetDiffRow">
-                                <Grid ColumnDefinitions="3*,2*"
+                                <Grid ColumnDefinitions="310,*"
                                       Classes.diffRemoving="{Binding IsRemoving}"
                                       IsHitTestVisible="{Binding !IsRemoving}">
                                     <Interaction.Behaviors>

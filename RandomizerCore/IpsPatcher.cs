@@ -39,11 +39,11 @@ internal class IpsPatcher
                 fillValue = ipsData[ipsOffs++];
             }
 
-            if (expandRom && tgtOffs + size > ROM.VanillaChrRomOffs)
+            if (expandRom && tgtOffs + size > VanillaRom.ChrOffset)
             {
-                if (tgtOffs < ROM.VanillaChrRomOffs)
+                if (tgtOffs < VanillaRom.ChrOffset)
                 {
-                    int segSize = ROM.VanillaChrRomOffs - tgtOffs;
+                    int segSize = VanillaRom.ChrOffset - tgtOffs;
                     if (fillValue is not null)
                         Array.Fill<byte>(romData, (byte)fillValue, tgtOffs, segSize);
                     else
@@ -56,7 +56,7 @@ internal class IpsPatcher
                     size -= segSize;
                 }
 
-                tgtOffs += ROM.ChrRomOffset - ROM.VanillaChrRomOffs;
+                tgtOffs += ROM.ChrRomOffset - VanillaRom.ChrOffset;
             }
 
             if (fillValue is not null)

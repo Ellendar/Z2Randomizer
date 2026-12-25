@@ -1,3 +1,4 @@
+using Z2Randomizer.RandomizerCore.Diagnostics;
 ﻿#nullable enable
 
 using FtRandoLib.Importer;
@@ -33,6 +34,7 @@ internal enum Usage
     GameComplete,
     House,
     PalaceClear,
+    FinalPalaceClear,
 }
 
 /*internal  class LoggerAdapter : Logger
@@ -109,6 +111,7 @@ internal class Z2Importer : Importer
         new(0xd, "Great Palace", [Usage.GreatPalace]),
         new(0xf, "Game Complete", [Usage.GameComplete]),
         new(0x10, "Credits", [Usage.Credits]),
+        new(0x11, "Final Palace Clear", [Usage.FinalPalaceClear]),
         new(0x12, "Last Boss", [Usage.LastBoss]),
     };
 
@@ -212,6 +215,7 @@ internal class MusicRandomizer
             { Usage.GameComplete, 1 },
             { Usage.House, 1 },
             { Usage.PalaceClear, 1 },
+            { Usage.FinalPalaceClear, 1 },
         };
         var selUsesSongs = _imptr.SelectUsesSongs<Usage>(
             usesSongs, numUsageSongs, _shuffler);
@@ -261,9 +265,7 @@ internal class MusicRandomizer
 
     void WriteLogLine(string? line)
     {
-#if DEBUG
-        Console.WriteLine(line);
-#endif
+        Diag.Block("music", line ?? string.Empty);
         _spoilerSb.AppendLine(line);
     }
 
@@ -339,6 +341,7 @@ internal class MusicRandomizer
             { Usage.LastBoss, 0x12 },
             { Usage.Credits, 0x10 },
             { Usage.GameComplete, 0xf },
+            { Usage.FinalPalaceClear, 0x11 },
         };
 
         SongMap songMap = new();

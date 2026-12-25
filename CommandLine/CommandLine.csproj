@@ -27,8 +27,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="README.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <None Update="DefaultPlayerOptions.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
     </None>
   </ItemGroup>
 

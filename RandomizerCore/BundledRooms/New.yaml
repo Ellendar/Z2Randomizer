@@ -1,0 +1,68 @@
+# Candidates for upcoming room pools?
+
+- name: aaron2u2 Segmented Drop/Lava LEFT
+  author: aaron2u2
+  linked_room_name: aaron2u2 Segmented Drop/Lava RIGHT
+  enabled: true
+  target_palace_number: null
+  sideview: "18600E10DA80505D6001B8F5D60FDF80F014505D6D02D10E"
+  enemies: "0D4A1644D75E0E5C8E0C860E06"
+  connections: "1100"
+  has_drop: true
+- name: aaron2u2 Segmented Drop/Lava RIGHT
+  author: aaron2u2
+  linked_room_name: aaron2u2 Segmented Drop/Lava LEFT
+  enabled: false
+  connections: "0001"
+
+- name: Rebo Dropthrough Item Room
+  author: aaron2u2 / initsu
+  # Fixes from the submitted room to get it working in 5.3:
+  # * Extended a bridge out to the center so you are forced to go far enough left to trigger the boss before going right. (This is probably only needed due to how bosses are triggered when entered from the right, but I'm not gonna change that.)
+  # * Moved item slightly so you can peek it from above.
+  # * Made the underpass to the right of the center to only be 2 tiles high, so you wont respawn there and be able to bypass the boss on death.
+  #   (This makes the fight quite different, which we will see if players like or not... probably not.)
+  enabled: true
+  tags:
+  - Expert
+  target_palace_number: null
+  sideview: "25600F10C7FFD8805066A06FC8FF716FA766B6517366D70E8005D20CA24581C1920F05D50F"
+  enemies: "037A60"
+  connections: "0100"
+  has_drop: true
+  is_drop_zone: true
+  has_item: true
+  boss: REBONACK
+  suppress_warnings:
+  - "NoDropTilesInDropRoom" # Validation doesn't understand that the crumble bridge will lead to a drop
+
+- name: Rebo Dropthrough Item Room Better
+  author: aaron2u2 / initsu
+  # Changes from "Rebo Dropthrough Item Room"
+  # * Moved the boss one page right
+  # * Remove locked door (since we would have have boss/door/ item overlapping on pages)
+  enabled: true
+  tags:
+  - Expert
+  target_palace_number: null
+  sideview: "2F600F10DF845609D1806067A069B057C0F9580970C3A26FC0FF530970C3590970C3D40ED20CA24581C1930F0ED40F"
+  enemies: "037AA0"
+  connections: "0100"
+  has_drop: true
+  is_drop_zone: true
+  has_item: true
+  boss: REBONACK
+  suppress_warnings:
+  - "NoDropTilesInDropRoom" # Validation doesn't understand that the crumble bridge will lead to a drop
+
+- name: Intersecting Halves v2
+  author: Dudude Dude / initsu
+  # Changed v2:
+  # * Fixed elevator position.
+  # * Made it into a 3-page room to keep it symmetric.
+  # * Removed generator and curtains.
+  # * Swapped side of key & jar to compensate for going right generally being better
+  target_palace_number: null
+  sideview: "3B400008D00970739075D400532862C4360960C45152D30C6102D10DA025F25000F1D40C6001D200400F0850523309502860C466C49475D2097073"
+  enemies: "071F057C197399"
+  connections: "1111"

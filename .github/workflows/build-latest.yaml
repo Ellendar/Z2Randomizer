@@ -4,9 +4,11 @@ on:
   push:
     branches:
     - main
+    - sgl
     - testing
     - extras
-    - sgl
+    - next
+    - keylogic
     - '5.2'
     - '5.3'
 
@@ -21,23 +23,25 @@ jobs:
     strategy:
       matrix:
         platform: [
-          { os: windows-latest, arch: x64 },
-          { os: macos-14, arch: arm64 },
-          { os: ubuntu-latest, arch: x64 },
+          { os: windows-latest, arch: x64, runtime: win-x64 },
+          #{ os: macos-latest, arch: arm64, runtime: osx-arm64 },
+          { os: ubuntu-latest, arch: x64, runtime: linux-x64 },
         ]
         dotnet-version: [ '10.0.x' ]
 
     runs-on: ${{ matrix.platform.os }}
     steps:
       - name: Checkout codebase
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
       - name: Setup dotnet ${{ matrix.dotnet-version }}
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ matrix.dotnet-version }}
+          cache: true
+          cache-dependency-path: Directory.Packages.props
 
       - name: Build Desktop
         run: dotnet publish -c Release -o CrossPlatformUI.Desktop/bin/publish CrossPlatformUI.Desktop/CrossPlatformUI.Desktop.csproj
@@ -50,3 +54,24 @@ jobs:
           path: |
             CrossPlatformUI.Desktop/bin/publish
             !**/*.pdb
+
+      - name: Publish command-line tools
+        id: tools
+        shell: pwsh
+        run: .github/scripts/PublishTools.ps1 -Runtime '${{ matrix.platform.runtime }}' -OutputDirectory (Join-Path $env:RUNNER_TEMP 'command-line-tools') -SkipArchive -IncludeAggregateRooms
+
+      - name: Upload CommandLine
+        uses: actions/upload-artifact@v7
+        with:
+          name: CommandLine-${{ matrix.platform.runtime }}
+          path: ${{ steps.tools.outputs.command_line_directory }}
+          compression-level: 9
+          if-no-files-found: error
+
+      - name: Upload AggregateRooms
+        uses: actions/upload-artifact@v7
+        with:
+          name: AggregateRooms-${{ matrix.platform.runtime }}
+          path: ${{ steps.tools.outputs.aggregate_rooms_directory }}
+          compression-level: 9
+          if-no-files-found: error

@@ -734,38 +734,12 @@
             "ProjectOutputGroupRegister" = "3:1"
             "OutputConfiguration" = "8:"
             "OutputGroupCanonicalName" = "8:PublishItems"
+            "PublishProfilePath" = "8:Properties\\PublishProfiles\\Installer.pubxml"
             "OutputProjectGuid" = "8:{5277C962-4F26-422B-9982-3F1EE81E0975}"
             "ShowKeyOutput" = "11:TRUE"
                 "ExcludeFilters"
                 {
-                }
-            }
-            "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_CC3FBD0612D549369AEFB816918B6EC0"
-            {
-            "SourcePath" = "8:"
-            "TargetName" = "8:"
-            "Tag" = "8:"
-            "Folder" = "8:_51806C01B8D64B42A818C785B04699D1"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
-            "IsolateTo" = "8:"
-            "ProjectOutputGroupRegister" = "3:1"
-            "OutputConfiguration" = "8:"
-            "OutputGroupCanonicalName" = "8:PublishItems"
-            "OutputProjectGuid" = "8:{EBFA8512-1EA5-4D8C-B4AC-AB5B48A6D568}"
-            "ShowKeyOutput" = "11:TRUE"
-                "ExcludeFilters"
-                {
+                "ExcludeFilter" = "8:*.pdb"
                 }
             }
         }

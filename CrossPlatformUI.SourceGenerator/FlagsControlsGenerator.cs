@@ -17,7 +17,7 @@ namespace CrossPlatformUI.SourceGenerator;
 ///
 /// - <c>bool</c> / <c>bool?</c>  →  <c>Z2CheckBox</c>
 /// - Enum  →  <c>Z2ComboBox</c>
-/// - <c>int</c> / <c>int?</c> with <c>[Minimum]</c> + <c>[Maximum]</c>  →  <c>Z2NumericUpDown</c>
+/// - <c>int</c> with <c>[Minimum]</c> + <c>[Maximum]</c>  →  <c>Z2NumericUpDown</c>
 ///
 /// A <c>[UiNumericPair]</c> field is just an ordinary numeric: the two ends are two
 /// separate boxes, cross-limited through <c>PartnerFlag</c> so each box's far bound
@@ -587,11 +587,7 @@ public sealed class FlagsControlsGenerator : IIncrementalGenerator
                     "            Numeric = new global::CrossPlatformUI.Controls.NumericMember");
                 sb.AppendLine("            {");
                 sb.AppendLine($"                Read = c => c.{name},");
-                sb.AppendLine(
-                    field.IsNumericNullable
-                        ? $"                Write = (c, v) => c.{name} = v,"
-                        : "                Write = (c, v) => { if (v is { } value) c." +
-                          $"{name} = value; }},");
+                sb.AppendLine($"                Write = (c, v) => c.{name} = v,");
                 sb.AppendLine($"                Minimum = {field.NumericMinimum ?? 0},");
                 sb.AppendLine($"                Maximum = {field.NumericMaximum ?? 0},");
                 sb.AppendLine("            },");
@@ -802,20 +798,6 @@ public sealed class FlagsControlsGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// True for <c>int?</c>. <c>int</c> alone is checked via
-    /// <see cref="SpecialType.System_Int32"/> at the call site.
-    /// </summary>
-    private static bool IsNullableInt(ITypeSymbol type)
-    {
-        return type is INamedTypeSymbol
-        {
-            OriginalDefinition.SpecialType: SpecialType.System_Nullable_T
-        } nullable &&
-        nullable.TypeArguments[0].SpecialType ==
-        SpecialType.System_Int32;
-    }
-
-    /// <summary>
     /// Reads the integer constructor argument of an attribute like
     /// <c>[Minimum(n)]</c>/<c>[Maximum(n)]</c>, or null when absent/malformed.
     /// </summary>
@@ -839,7 +821,7 @@ public sealed class FlagsControlsGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// Recognizes a numeric config field: <c>int</c>/<c>int?</c> with both a
+    /// Recognizes a numeric config field: <c>int</c> with both a
     /// <c>[Minimum]</c> and a <c>[Maximum]</c>. Carries the optional
     /// <c>[UiNumericPair(partner)]</c> matching info when the field is one end
     /// of a Min/Max pair.
@@ -850,11 +832,7 @@ public sealed class FlagsControlsGenerator : IIncrementalGenerator
     {
         candidate = null!;
 
-        var isNullable = IsNullableInt(property.Type);
-        var isInt = isNullable ||
-            property.Type.SpecialType == SpecialType.System_Int32;
-
-        if (!isInt)
+        if (property.Type.SpecialType != SpecialType.System_Int32)
             return false;
 
         var min = IntAttributeValue(property, MinimumAttribute);
@@ -866,7 +844,6 @@ public sealed class FlagsControlsGenerator : IIncrementalGenerator
         candidate = new NumericCandidate
         {
             PropertyName = property.Name,
-            IsNullable = isNullable,
             Minimum = min.Value,
             Maximum = max.Value,
             IsDifficultyOnly = property.GetAttributes()
@@ -941,14 +918,12 @@ public sealed class FlagsControlsGenerator : IIncrementalGenerator
             yield return new ControlFieldInfo
             {
                 PropertyName = candidate.PropertyName,
-                IsNullable = candidate.IsNullable,
                 Kind = ControlKind.Numeric,
                 TooltipResourceName =
                     candidate.TooltipOverride ?? candidate.PropertyName + "ToolTip",
                 IsDifficultyOnly = candidate.IsDifficultyOnly,
                 NumericMinimum = candidate.Minimum,
                 NumericMaximum = candidate.Maximum,
-                IsNumericNullable = candidate.IsNullable,
                 PartnerPropertyName = partnerProperty,
                 IsMinEnd = isMinEnd,
                 CaptionResourceKey = candidate.PropertyName + "Caption",
@@ -1071,7 +1046,6 @@ public sealed class ControlFieldInfo
     // [Maximum], served by the shared Z2NumericUpDown.
     public int? NumericMinimum { get; set; }
     public int? NumericMaximum { get; set; }
-    public bool IsNumericNullable { get; set; }
 
     // A [UiNumericPair] end: the partner field this box cross-limits against,
     // which end this is, and the optional lazy caption/shared-tooltip resource
@@ -1083,12 +1057,11 @@ public sealed class ControlFieldInfo
 }
 
 /// <summary>
-/// A collected int/int? config field awaiting emission.
+/// A collected int config field awaiting emission.
 /// </summary>
 public sealed class NumericCandidate
 {
     public string PropertyName { get; set; } = string.Empty;
-    public bool IsNullable { get; set; }
     public int Minimum { get; set; }
     public int Maximum { get; set; }
     /// <summary>The other end of the pair, as <c>nameof(otherField)</c>, or null for a lone numeric.</summary>

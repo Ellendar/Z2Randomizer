@@ -4,6 +4,23 @@
 
 .include "z2r.inc"
 .import SwapCHR
+.import IncKeysForCurrentPalace
+
+; Palace 1/2/5
+HORSEHEAD = $20
+HELMETHEAD = $21
+GOOMA = $21
+HELMETHEAD_FLOATING_HEAD = $22
+
+; Palace 3/4/6
+REBO_UNHORSED = $0a
+REBONAK = $20
+BARBA = $21
+CAROCK = $22
+
+; Great Palace
+THUNDERBIRD = $22
+DARK_LINK = $23
 
 ; ElevatorBossFix
 ; ===============
@@ -57,7 +74,7 @@ ElevatorBossFix:
     cpy #8
     bne +
         ; increment number of keys and carry on
-        inc Keys
+        jsr IncKeysForCurrentPalace
         jmp $e797  ; always overwritten by full_item_shuffle anyway
     +
     ; Otherwise continue to $E7BB which is the start of the get item code
@@ -309,6 +326,44 @@ ResetRedPalettePayload:
     .byte $3f, $18, $04, $0f, $06, $16, $30, $ff
 
 
+; Multiple Bosses Per Palace (author initsu)
+; ==========================================
+; Barba, Carock, and Thunderbird stay dead after a double K.O. Vanilla
+; records that state by enemy type, which also makes another room with
+; the same boss start dead and drop the key.
+;
+; This patch solves this by using the room's page 0 item presence bit to
+; store the boss death instead of the global RAM value. This happens to
+; change the behavior that the double-K.O will be remembered on a Game Over.
+; I think this is acceptable in order to save space and RAM by re-using
+; existing methods.
+
+.segment "PRG7"
+
+CheckItemPresenceBitXInRoom := $c2a6
+ClearItemPresenceBitXInRoom := $c295
+
+.reloc
+RecordBossDefeat:
+    ldx #$00
+    jsr ClearItemPresenceBitXInRoom
+
+SetBossDefeated:
+    ldx EnemyIndex
+    ldy EnemyType,x
+    lda #$ff                          ; this is the boss-key-drop state
+    sta EnemySizeCodesRamCopy,y
+    rts
+
+; Called after boss init writes its normal size code.
+RestoreBossDefeatFlag:
+    ldx #$00
+    jsr CheckItemPresenceBitXInRoom
+    beq SetBossDefeated
+    ldx EnemyIndex
+    rts
+
+
 ; FixThunderbirdThunderDeath (author bkpkt_patrick)
 ; =================================================
 ; Don't soft-lock if tbird is killed by thunder
@@ -316,7 +371,7 @@ ResetRedPalettePayload:
 
 ExplosionHandler := $dcae
 TbirdDeathHandler := $a3db
-TbirdDeathFlag := $6e3f
+TbirdDeathFlag := EnemySizeCodesRamCopy + THUNDERBIRD
 
 .org $d5f5
     .word FixedTbirdExplosionHandler
@@ -328,7 +383,7 @@ FixedTbirdExplosionHandler:
     bne @Explosion
 
     lda EnemyType,x
-    cmp #$22
+    cmp #THUNDERBIRD
     bne @Explosion
 
     ; let an in-progress tbird death sequence continue
@@ -414,25 +469,51 @@ PinCarockSpriteSlot:
     jmp $b20d  ; continue to original jsr
 
 
+; HorizontalBossBars (author initsu)
+; ============================================
+.if HORIZONTAL_BOSS_BARS_GP
+
+; Horizontal HP bar
+HP_X_STEP = $0a
+HP_X_START = $81 + HP_X_STEP * 4
+HP_Y = $d0
+
+;.segment "PRG4"
+;.org $9c53 -- can copy-paste code here if we want horizontal HP bars for all palaces
+
+.segment "PRG5"
+.org $a4f7
+    lda #HP_X_START
+    sta zp_00
+    lda #$70
+    dey
+    bmi @KeepTile70
+        lda #$6e
+    @KeepTile70:
+    sta $02c1,X
+    lda #$01
+    sta $02c2,X
+    lda #HP_Y
+    sta $02c0,X
+    lda zp_00
+    sbc #HP_X_STEP
+    sta zp_00
+    sta $02c3,X
+.assert * = $a518
+.endif
+
 ; BossEnterGoingLeftFix (author initsu)
 ; =====================================
 .segment "PRG4"
-
-REBO_UNHORSED = $0a
-REBONAK = $20
-BARBA = $21
-CAROCK = $22
 
 ; Replacing this subroutine to remove hardcoding of page 1
 bank4_Enemy_Init_Routines_Horsehead__Rebonack := $bca1
 .org bank4_Enemy_Init_Routines_Horsehead__Rebonack
 FREE_UNTIL $bcbc
 
-CheckItemPresenceBitXInRoom := $c2a6
-
 .reloc
 BossCheckPresenceBit:
-    ; output: carry set if this boss is already dead (slot freed)
+    ; output: carry set if the room's boss is dead and the key is grabbed
     lda EnemyXPositionHi,x
     tax
     jsr CheckItemPresenceBitXInRoom
@@ -463,25 +544,45 @@ BossCheckBitsAndSetup:
 .org $bc7e
     jsr BossCheckBitsAndSetup
 
+P346DrawBossAndCheckCollision := $b1de
+P346BossKillingBlow := $b1fc
+.org $b202                       ; replace the size-code store
+    jsr RecordBossDefeat
+
+P346EnemySizeCodes := $aa1d
+
+.reloc
+RestoreP346BossDefeatFlag:
+    ldy EnemyType,x
+    lda P346EnemySizeCodes,y
+    sta EnemySizeCodesRamCopy,y
+    jmp RestoreBossDefeatFlag
+
 ; replace vanilla hardcoded page 1 code
 P346RebonackInitRoutine := $af91
 .org P346RebonackInitRoutine
     jsr BossCheckPresenceBit
-    bcs @Done
+    bcs @RebonackInitDone
     lda #$00
     sta EnemySizeCodesRamCopy+REBO_UNHORSED   ; reset "size code" in case another Rebo has previously been killed in the palace
     sta $0504,x                     ; clear timer (like vanilla)
-    lda #$ac                        ; rebo vanilla X start position
+    lda #$ac                        ; rebo vanilla Y start position
     sta EnemyYPositionLo,x
-    inc EnemyXPositionHi,x          ; push Rebo one page right (off-screen if coming from the left)
-@Done:
+    inc EnemyXPositionHi,x          ; push Rebo one page right
+    lda #$20                        ; rebo vanilla X start position
+    sta EnemyXPositionLo,x
+@RebonackInitDone:
     rts
 FREE_UNTIL $afb3                    ; $afb3 is used in a couple of places as the closest RTS - must keep
 
 P346BarbaInitRoutine := $b0fe
 P346CarockInitRoutine := $b107    ; also drop-through from Barba routine
 .org P346CarockInitRoutine
-    jmp BossCheckPresenceBit
+    jsr BossCheckPresenceBit
+    bcs @BarbaCarockInitDone
+    jmp RestoreP346BossDefeatFlag
+@BarbaCarockInitDone:
+    rts
 FREE_UNTIL $b115
 
 P125BossRoutineStart := $be8b   ; (Horsehead/Helmethead/Gooma)
@@ -645,7 +746,11 @@ CrystalCheckIfBossDead:
 
 .segment "PRG5"
 
+DarkLinkInit := $9796
+DarkLinkTrigger := $97c6
 DrawThunderbird := $9ebf
+ThunderbirdInit := $a33b
+ThunderbirdInit_PresenceBitIsSet := $a349
 ThunderbirdMainRoutineStart := $a359
 ThunderbirdMainRoutine := $a36b
 
@@ -653,6 +758,22 @@ ThunderbirdMainRoutine := $a36b
 ; when entering from the right as well.
 .org $94d1
     .word ThunderbirdFixedScrollCheck
+
+.org ThunderbirdInit_PresenceBitIsSet
+    jmp RestoreThunderbirdDefeatFlag
+FREE_UNTIL $a34f
+
+.reloc
+RestoreThunderbirdDefeatFlag:
+    lda #$08                       ; command replaced by hook
+    sta EnemyYVelocity,x           ; command replaced by hook
+    lda #$00                       ; Thunderbird's normal "size code" ($FF when dead)
+    sta TbirdDeathFlag
+    jmp RestoreBossDefeatFlag
+
+ThunderbirdBossKillingBlow := $a3e1
+.org $a3e5                       ; Thunderbird death, including death by Thunder
+    jsr RecordBossDefeat
 
 ; Only clear projectiles when Thunderbird dies. Saves a lot of bytes - no logic change
 ; (Also makes it possible to put a King Bot in the empty space behind Thunderbird ;) )
